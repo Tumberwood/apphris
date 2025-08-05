@@ -33,3 +33,48 @@
 <script src="../public/dist//js/demo.js"></script>
 <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
 <script src="../public/dist//js/pages/dashboard.js"></script>
+
+
+<script>
+    $(document).ready(function () {
+    const customize = {{{json customize}}};
+
+    // Misal daftar properti dan kelas CSS terkait yang ingin di-sync
+    const settings = [
+        { key: 'dark_mode', label: 'Dark Mode', className: 'dark-mode', elementSelector: 'body' },
+        { key: 'layout_navbar_fixed', label: 'Fixed Header', className: 'layout-navbar-fixed', elementSelector: 'body' },
+        { key: 'dropdown_legacy', label: 'Dropdown Legacy Offset', className: 'dropdown-legacy', elementSelector: '.main-header' },
+        { key: 'no_border', label: 'No border', className: 'border-bottom-0', elementSelector: '.main-header' },
+        { key: 'sidebar_collapse', label: 'Collapsed', className: 'sidebar-collapse', elementSelector: 'body' },
+        { key: 'layout_fixed', label: 'Fixed Sidebar', className: 'layout-fixed', elementSelector: 'body' },
+        { key: 'sidebar_mini', label: 'Sidebar Mini', className: 'sidebar-mini', elementSelector: 'body' },
+        { key: 'sidebar_mini_md', label: 'Sidebar Mini MD', className: 'sidebar-mini-md', elementSelector: 'body' },
+        { key: 'sidebar_mini_xs', label: 'Sidebar Mini XS', className: 'sidebar-mini-xs', elementSelector: 'body' },
+        { key: 'nav_flat', label: 'Nav Flat Style', className: 'nav-flat', elementSelector: '.nav-sidebar' },
+        { key: 'nav_legacy', label: 'Nav Legacy Style', className: 'nav-legacy', elementSelector: '.nav-sidebar' },
+        { key: 'nav_compact', label: 'Nav Compact', className: 'nav-compact', elementSelector: '.nav-sidebar' },
+        { key: 'nav_child_indent', label: 'Nav Child Indent', className: 'nav-child-indent', elementSelector: '.nav-sidebar' },
+        { key: 'nav_collapse_hide_child', label: 'Nav Child Hide on Collapse', className: 'nav-collapse-hide-child', elementSelector: '.nav-sidebar' },
+        { key: 'sidebar_no_expand', label: 'Disable Hover/Focus Auto-Expand', className: 'sidebar-no-expand', elementSelector: '.main-sidebar' },
+        { key: 'layout_footer_fixed', label: 'Fixed Footer', className: 'layout-footer-fixed', elementSelector: 'body' },
+    ];
+
+    settings.forEach(({ key, label, className, elementSelector }) => {
+        const val = customize[key];
+        const $element = $(elementSelector);
+
+        if (val === 1) {
+        $element.addClass(className);
+        } else {
+        $element.removeClass(className);
+        }
+
+        // Centang checkbox yang labelnya sesuai
+        $('input[type="checkbox"]').each(function () {
+        if ($(this).next('span').text().trim() === label) {
+            $(this).prop('checked', val === 1);
+        }
+        });
+    });
+    });
+</script>

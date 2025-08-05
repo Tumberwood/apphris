@@ -4,6 +4,7 @@ const dotenv = require('dotenv');
 const hbs = require('hbs');
 const path = require('path');
 const menusModel = require('./models/core/menus');
+const db = require('./utils/db');
 
 dotenv.config();
 
@@ -113,8 +114,24 @@ app.get('/register', redirectIfLoggedIn, (req, res) => res.render('core/register
 app.get('/login', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 
 app.get('/dashboard', isLoggedIn, (req, res) => {
-  res.render('core/dashboard', {
-    userName: req.session.userName,
+  const userId = req.session.userId;
+
+  db.query('SELECT * FROM user_customize WHERE id_users = ?', [userId], (err, results) => {
+    if (err) {
+      console.log(err);
+      return res.render('core/dashboard', {
+        userName: req.session.userName,
+        customize: null,
+        message: 'Gagal mengambil data user customize'
+      });
+    }
+
+    const customizeData = results.length > 0 ? results[0] : null;
+
+    res.render('core/dashboard', {
+      userName: req.session.userName,
+      customize: customizeData,
+    });
   });
 });
 
