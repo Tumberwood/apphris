@@ -272,11 +272,11 @@ app.post('/:page/nonaktif/:id', async (req, res) => {
   const model = require(modelFile);
 
   try {
-    if (typeof model.updateMenu === 'function') {
-      await model.updateMenu(id, { is_active: 0 });
+    if (typeof model.nonaktifMenu === 'function') {
+      await model.nonaktifMenu(id, { is_active: 0 });
       res.redirect(`/${page}`);
     } else {
-      res.status(400).send('updateMenu function not found in model');
+      res.status(400).send('nonaktifMenu function not found in model');
     }
   } catch (err) {
     console.error(`NONAKTIF error on /${page}/nonaktif/${id}:`, err);
