@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard</title>
+
+  <!-- AdminLTE CSS CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="hold-transition sidebar-mini">
+<div class="wrapper">
+  <!-- Navbar -->
+  {{> navbar}}
+
+  <!-- Sidebar -->
+  {{> sidebar}}
+
+  <!-- Content Wrapper -->
+  <div class="content-wrapper p-3">
+    <section class="content-header">
+      <h1>Welcome, {{userName}}!</h1>
+    </section>
+
+    <section class="content mt-3">
+      <div class="container-fluid">
+        <h3>DEBUG menus:</h3>
+        <pre>{{json menus}}</pre>
+        <p>Ini adalah halaman dashboard setelah login.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Load jQuery dulu -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Baru load AdminLTE -->
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+</body>
+</html>

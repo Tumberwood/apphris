@@ -1,0 +1,65 @@
+{{> navbar}}
+
+<h2>Kelola Menu</h2>
+
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Judul</th>
+      <th>Path</th>
+      <th>Icon</th>
+      <th>Aktif</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{#each menus}}
+      <tr>
+        <td>{{this.title}}</td>
+        <td>{{this.path}}</td>
+        <td>{{this.icon}}</td>
+        <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
+        <td>
+          <a href="/menu?edit={{this.id}}" class="btn btn-warning btn-sm">Edit</a>
+          <a href="/menu/delete/{{this.id}}" class="btn btn-danger btn-sm" onclick="return confirm('Hapus menu ini?')">Hapus</a>
+        </td>
+      </tr>
+    {{/each}}
+  </tbody>
+</table>
+
+<hr />
+
+<h3>{{#if editMenu}}Edit Menu{{else}}Tambah Menu Baru{{/if}}</h3>
+
+<form method="POST" action="/menu">
+  {{#if editMenu}}
+    <input type="hidden" name="id" value="{{editMenu.id}}" />
+  {{/if}}
+
+  <div class="mb-3">
+    <label for="title" class="form-label">Judul Menu</label>
+    <input type="text" name="title" id="title" class="form-control" value="{{editMenu.title}}" required />
+  </div>
+
+  <div class="mb-3">
+    <label for="path" class="form-label">Path</label>
+    <input type="text" name="path" id="path" class="form-control" value="{{editMenu.path}}" required />
+  </div>
+
+  <div class="mb-3">
+    <label for="icon" class="form-label">Icon</label>
+    <input type="text" name="icon" id="icon" class="form-control" value="{{editMenu.icon}}" />
+    <small class="form-text text-muted">Contoh: fas fa-home</small>
+  </div>
+
+  <div class="mb-3 form-check">
+    <input type="checkbox" name="is_active" id="is_active" class="form-check-input" 
+      {{#if editMenu.is_active}}checked{{/if}} />
+    <label for="is_active" class="form-check-label">Aktif</label>
+  </div>
+
+  <button type="submit" class="btn btn-primary">
+    {{#if editMenu}}Update Menu{{else}}Tambah Menu{{/if}}
+  </button>
+</form>
