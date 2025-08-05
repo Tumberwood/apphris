@@ -3,21 +3,21 @@ const session = require('express-session');
 const dotenv = require('dotenv');
 const hbs = require('hbs');
 const path = require('path');
-const menusModel = require('./models/menus'); // pastikan sudah ada
+const menusModel = require('./models/core/menus');
 
 dotenv.config();
 
 const app = express();
 
-// Setup partials
+// Setup partials layout untuk hbs
 hbs.registerPartials(path.join(__dirname, 'views/layouts'));
 
-// Helper untuk debug json di HBS
+// Helper untuk debugging JSON di template hbs
 hbs.registerHelper('json', function(context) {
   return JSON.stringify(context, null, 2);
 });
 
-// Fungsi buat ubah array menu flat jadi tree
+// Fungsi ubah array flat menu jadi tree berdasarkan parent-child relationship
 function buildMenuTree(menus) {
   const map = {};
   const roots = [];
@@ -37,19 +37,16 @@ function buildMenuTree(menus) {
   return roots;
 }
 
-// Fungsi untuk menandai menu yang aktif berdasarkan req.path
+// Fungsi untuk tandai menu aktif berdasarkan current path
 function markActiveMenus(menus, currentPath) {
   return menus.map(menu => {
-    // cek menu utama aktif jika link sama dengan currentPath
     const isActive = menu.link === currentPath;
 
-    // cek anak-anak menu, tandai yang aktif juga
     const children = (menu.children || []).map(child => ({
       ...child,
       active: child.link === currentPath
     }));
 
-    // jika ada anak yang aktif, parent juga aktif
     const parentActive = children.some(child => child.active);
 
     return {
@@ -60,24 +57,24 @@ function markActiveMenus(menus, currentPath) {
   });
 }
 
-// View engine
+// Set view engine ke hbs
 app.set('view engine', 'hbs');
 
-// Middleware parsing
+// Middleware untuk parsing form URL-encoded dan JSON
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
-// Static folder
+// Folder statis untuk public assets
 app.use('/public', express.static(path.join(__dirname, 'public')));
 
 // Session setup
 app.use(session({
-  secret: 'secret_key_anda',
+  secret: process.env.SESSION_SECRET || 'secret_key_anda',
   resave: false,
-  saveUninitialized: true
+  saveUninitialized: true,
 }));
 
-// Middleware inject user & menus ke res.locals
+// Middleware inject data user dan menus ke res.locals agar bisa diakses di semua view
 app.use((req, res, next) => {
   res.locals.user = req.session.userName || null;
 
@@ -98,26 +95,26 @@ app.use((req, res, next) => {
   }
 });
 
-// Middleware auth
+// Middleware cek apakah user sudah login
 function isLoggedIn(req, res, next) {
-  if (req.session.loggedin) next();
-  else res.redirect('/login');
+  if (req.session.loggedin) return next();
+  res.redirect('/login');
 }
 
+// Middleware redirect jika user sudah login supaya tidak bisa akses halaman login/register
 function redirectIfLoggedIn(req, res, next) {
   if (req.session.loggedin) return res.redirect('/dashboard');
   next();
 }
 
-// Routes
-app.get('/', redirectIfLoggedIn, (req, res) => res.render('index'));
-app.get('/register', redirectIfLoggedIn, (req, res) => res.render('register'));
-app.get('/login', redirectIfLoggedIn, (req, res) => res.render('login'));
+// Routes halaman utama dan autentikasi
+app.get('/', redirectIfLoggedIn, (req, res) => res.render('core/index'));
+app.get('/register', redirectIfLoggedIn, (req, res) => res.render('core/register'));
+app.get('/login', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 
 app.get('/dashboard', isLoggedIn, (req, res) => {
-  // menus sudah ada di res.locals
-  res.render('dashboard', {
-    userName: req.session.userName
+  res.render('core/dashboard', {
+    userName: req.session.userName,
   });
 });
 
@@ -125,13 +122,15 @@ app.get('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/login'));
 });
 
-// Auth handlers (sesuaikan dengan model kamu)
-const handleRegister = require('./models/register');
-const handleLogin = require('./models/login');
+// Import handler register dan login dari model
+const handleRegister = require('./models/core/register');
+const handleLogin = require('./models/core/login');
 
+// Routes untuk proses register dan login
 app.post('/auth/register', handleRegister);
 app.post('/auth/login', handleLogin);
 
+// Jalankan server di port 5000
 app.listen(5000, () => {
   console.log('Server berjalan di http://localhost:5000');
 });

@@ -1,4 +1,4 @@
-const db = require('../utils/db');
+const db = require('../../utils/db');
 const bcrypt = require('bcryptjs');
 
 module.exports = async function handleRegister(req, res) {
@@ -26,7 +26,7 @@ module.exports = async function handleRegister(req, res) {
         if (err2) return console.log(err2);
 
         // Semua berhasil
-        res.render('register', { message: 'Registrasi berhasil!' });
+        res.render('core/register', { message: 'Registrasi berhasil!' });
       });
     });
   });

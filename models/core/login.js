@@ -1,4 +1,4 @@
-const db = require('../utils/db');
+const db = require('../../utils/db');
 const bcrypt = require('bcryptjs');
 
 module.exports = async function handleLogin(req, res) {
