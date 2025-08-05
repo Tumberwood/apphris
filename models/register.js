@@ -15,9 +15,19 @@ module.exports = async function handleRegister(req, res) {
 
     const hashedPassword = await bcrypt.hash(password, 8);
 
-    db.query('INSERT INTO users SET ?', { name, username, email, password: hashedPassword }, (err) => {
+    // Insert ke tabel users
+    db.query('INSERT INTO users SET ?', { name, username, email, password: hashedPassword }, (err, result) => {
       if (err) return console.log(err);
-      res.render('register', { message: 'Registrasi berhasil!' });
+
+      const insertedUserId = result.insertId; // <--- dapatkan id terakhir
+
+      // Insert ke tabel user_customize
+      db.query('INSERT INTO user_customize SET ?', { id_users: insertedUserId }, (err2) => {
+        if (err2) return console.log(err2);
+
+        // Semua berhasil
+        res.render('register', { message: 'Registrasi berhasil!' });
+      });
     });
   });
 };
