@@ -75,26 +75,37 @@ app.use(session({
   saveUninitialized: true,
 }));
 
-// Middleware inject data user dan menus ke res.locals agar bisa diakses di semua view
 app.use((req, res, next) => {
-  res.locals.user = req.session.userName || null;
+  res.locals.userName = req.session.userName || null;
 
-  if (req.session.loggedin) {
-    menusModel.getMenus((err, menus) => {
-      if (err) {
-        res.locals.menus = [];
-        return next();
-      }
+  if (!req.session.loggedin) {
+    res.locals.menus = [];
+    res.locals.customize = null;
+    return next();
+  }
 
+  menusModel.getMenus((err, menus) => {
+    if (err) {
+      res.locals.menus = [];
+    } else {
       const tree = buildMenuTree(menus);
       res.locals.menus = markActiveMenus(tree, req.path);
-      next();
+    }
+
+    const userId = req.session.userId;
+    db.query('SELECT * FROM user_customize WHERE id_users = ?', [userId], (err, results) => {
+      if (err) {
+        console.log(err);
+        res.locals.customize = null;
+      } else {
+        res.locals.customize = results.length > 0 ? results[0] : null;
+      }
+
+      next(); // lanjut ke route berikutnya
     });
-  } else {
-    res.locals.menus = [];
-    next();
-  }
+  });
 });
+
 
 // Middleware cek apakah user sudah login
 function isLoggedIn(req, res, next) {
@@ -114,25 +125,7 @@ app.get('/register', redirectIfLoggedIn, (req, res) => res.render('core/register
 app.get('/login', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 
 app.get('/dashboard', isLoggedIn, (req, res) => {
-  const userId = req.session.userId;
-
-  db.query('SELECT * FROM user_customize WHERE id_users = ?', [userId], (err, results) => {
-    if (err) {
-      console.log(err);
-      return res.render('core/dashboard', {
-        userName: req.session.userName,
-        customize: null,
-        message: 'Gagal mengambil data user customize'
-      });
-    }
-
-    const customizeData = results.length > 0 ? results[0] : null;
-
-    res.render('core/dashboard', {
-      userName: req.session.userName,
-      customize: customizeData,
-    });
-  });
+  res.render('core/dashboard');
 });
 
 app.get('/logout', (req, res) => {
