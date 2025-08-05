@@ -39,9 +39,14 @@
                   <td>{{this.user}}</td>
                   <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
                   <td>
-                    <a href="/menus?edit={{this.id}}" class="btn btn-warning btn-sm">Edit</a>
+                    <a href="/menus?edit={{this.id}}" class="btn btn-warning btn-sm">
+                      <i class="fas fa-edit"></i> Edit
+                    </a>
+
                     <form action="/menus/nonaktif/{{this.id}}" method="POST" style="display:inline;" onsubmit="return confirm('Nonaktifkan menu ini?')">
-                      <button type="submit" class="btn btn-warning btn-sm">Nonaktifkan</button>
+                      <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fas fa-ban"></i> Nonaktif
+                      </button>
                     </form>
 
                   </td>

@@ -6,6 +6,7 @@ const path = require('path');
 const fs = require('fs'); // <= Penting, tambahkan ini
 const menusModel = require('./models/core/menus');
 const db = require('./utils/db');
+const ActivityLogger = require('./utils/activityLogger');
 
 dotenv.config();
 
@@ -195,7 +196,7 @@ app.get('/:page', async (req, res) => {
 });
 
 // // Universal POST for insert / update
-app.post('/:page', async (req, res) => {
+app.post('/:page', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
   const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
@@ -218,13 +219,24 @@ app.post('/:page', async (req, res) => {
     // Pisahkan id dari data lain
     const { id, ...data } = payload;
 
+    let insertedOrUpdatedId = id;
+    let actionType = '';
+    let desc = '';
+
     if (id && typeof model.updateMenu === 'function') {
       await model.updateMenu(id, data);
+      insertedOrUpdatedId = id;
+      actionType = 'EDIT';
     } else if (typeof model.insertMenu === 'function') {
-      await model.insertMenu(data);
+      insertedOrUpdatedId = await model.insertMenu(data); // dapatkan insertId
+      actionType = 'CREATE';
     } else {
       return res.status(400).send('Fungsi insert/update tidak ditemukan di model');
-    }
+    }    
+
+    // Logging aktivitas
+    const logger = new ActivityLogger(page, res.locals);
+    await logger.log(actionType, insertedOrUpdatedId, desc);
 
     res.redirect(`/${page}`);
   } catch (err) {
@@ -233,9 +245,8 @@ app.post('/:page', async (req, res) => {
   }
 });
 
-
 // Universal POST for delete
-app.post('/:page/delete/:id', async (req, res) => {
+app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const id = req.params.id;
   const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
@@ -260,7 +271,7 @@ app.post('/:page/delete/:id', async (req, res) => {
 });
 
 // Universal POST for nonaktif (set is_active = 0)
-app.post('/:page/nonaktif/:id', async (req, res) => {
+app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const id = req.params.id;
   const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
@@ -273,7 +284,12 @@ app.post('/:page/nonaktif/:id', async (req, res) => {
 
   try {
     if (typeof model.nonaktifMenu === 'function') {
-      await model.nonaktifMenu(id, { is_active: 0 });
+      await model.nonaktifMenu(id);
+
+      // Logging aktivitas
+      const logger = new ActivityLogger(page, res.locals); // `res.locals` biasanya sudah menyimpan user info
+      await logger.log('NONAKTIF', id, ``);
+      
       res.redirect(`/${page}`);
     } else {
       res.status(400).send('nonaktifMenu function not found in model');
