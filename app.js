@@ -151,3 +151,29 @@ app.post('/auth/login', handleLogin);
 app.listen(5000, () => {
   console.log('Server berjalan di http://localhost:5000');
 });
+
+app.post('/update-customize', isLoggedIn, (req, res) => {
+  const userId = req.session.userId;
+  const { key, value } = req.body;
+
+  // Validasi input (supaya gak sembarang kolom)
+  const allowedKeys = [
+    'dark_mode', 'layout_navbar_fixed', 'dropdown_legacy', 'no_border', 'sidebar_collapse',
+    'layout_fixed', 'sidebar_mini', 'sidebar_mini_md', 'sidebar_mini_xs',
+    'nav_flat', 'nav_legacy', 'nav_compact', 'nav_child_indent', 'nav_collapse_hide_child',
+    'sidebar_no_expand', 'layout_footer_fixed'
+  ];
+
+  if (!allowedKeys.includes(key)) {
+    return res.status(400).send('Invalid key');
+  }
+
+  const sql = `UPDATE user_customize SET ${key} = ? WHERE id_users = ?`;
+  db.query(sql, [value, userId], (err) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).send('Update failed');
+    }
+    res.send('OK');
+  });
+});
