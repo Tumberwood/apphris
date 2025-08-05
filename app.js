@@ -3,6 +3,7 @@ const session = require('express-session');
 const dotenv = require('dotenv');
 const hbs = require('hbs');
 const path = require('path');
+const fs = require('fs'); // <= Penting, tambahkan ini
 const menusModel = require('./models/core/menus');
 const db = require('./utils/db');
 
@@ -75,8 +76,10 @@ app.use(session({
   saveUninitialized: true,
 }));
 
+// Middleware inject data ke res.locals agar bisa diakses di semua view
 app.use((req, res, next) => {
   res.locals.userName = req.session.userName || null;
+  res.locals.userId = req.session.userId || null;
 
   if (!req.session.loggedin) {
     res.locals.menus = [];
@@ -106,7 +109,6 @@ app.use((req, res, next) => {
   });
 });
 
-
 // Middleware cek apakah user sudah login
 function isLoggedIn(req, res, next) {
   if (req.session.loggedin) return next();
@@ -128,6 +130,10 @@ app.get('/dashboard', isLoggedIn, (req, res) => {
   res.render('core/dashboard');
 });
 
+app.get('/menus', isLoggedIn, (req, res) => {
+  res.render('core/menus');
+});
+
 app.get('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/login'));
 });
@@ -135,16 +141,13 @@ app.get('/logout', (req, res) => {
 // Import handler register dan login dari model
 const handleRegister = require('./models/core/register');
 const handleLogin = require('./models/core/login');
+const { getCipherInfo } = require('crypto');
 
 // Routes untuk proses register dan login
 app.post('/auth/register', handleRegister);
 app.post('/auth/login', handleLogin);
 
-// Jalankan server di port 5000
-app.listen(5000, () => {
-  console.log('Server berjalan di http://localhost:5000');
-});
-
+// Route untuk update customize setting user
 app.post('/update-customize', isLoggedIn, (req, res) => {
   const userId = req.session.userId;
   const { key, value } = req.body;
@@ -169,4 +172,119 @@ app.post('/update-customize', isLoggedIn, (req, res) => {
     }
     res.send('OK');
   });
+});
+
+// Universal GET route
+app.get('/:page', async (req, res) => {
+  const page = req.params.page;
+  const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
+  const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
+  const coreView = path.join(__dirname, 'views', 'core', `${page}.hbs`);
+  const customView = path.join(__dirname, 'views', 'custom', `${page}.hbs`);
+
+  let modelFile = fs.existsSync(coreModel) ? coreModel : fs.existsSync(customModel) ? customModel : null;
+  let viewFile = fs.existsSync(coreView) ? coreView : fs.existsSync(customView) ? customView : null;
+
+  if (!modelFile || !viewFile) return res.status(404).send('Page not found');
+
+  const model = require(modelFile);
+  const data = typeof model.getData === 'function' ? await model.getData() : {};
+
+  const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile).replace(/\\/g, '/').replace(/\.hbs$/, '');
+  res.render(viewRelativePath, { ...data });
+});
+
+// // Universal POST for insert / update
+app.post('/:page', async (req, res) => {
+  const page = req.params.page;
+  const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
+  const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
+  const modelFile = fs.existsSync(coreModel) ? coreModel : fs.existsSync(customModel) ? customModel : null;
+
+  if (!modelFile) return res.status(404).send('Model not found');
+
+  const model = require(modelFile);
+
+  try {
+    // Salin semua data dari req.body
+    const payload = { ...req.body };
+
+    // Normalisasi nilai checkbox (yang 'on' jadi 1, yang undefined jadi 0)
+    for (const key in payload) {
+      if (payload[key] === 'on') payload[key] = 1;
+      else if (payload[key] === undefined) payload[key] = 0;
+    }
+
+    // Pisahkan id dari data lain
+    const { id, ...data } = payload;
+
+    if (id && typeof model.updateMenu === 'function') {
+      await model.updateMenu(id, data);
+    } else if (typeof model.insertMenu === 'function') {
+      await model.insertMenu(data);
+    } else {
+      return res.status(400).send('Fungsi insert/update tidak ditemukan di model');
+    }
+
+    res.redirect(`/${page}`);
+  } catch (err) {
+    console.error(`POST error on /${page}:`, err);
+    res.status(500).send('Gagal menyimpan data.');
+  }
+});
+
+
+// Universal POST for delete
+app.post('/:page/delete/:id', async (req, res) => {
+  const page = req.params.page;
+  const id = req.params.id;
+  const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
+  const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
+  const modelFile = fs.existsSync(coreModel) ? coreModel : fs.existsSync(customModel) ? customModel : null;
+
+  if (!modelFile) return res.status(404).send('Model not found');
+
+  const model = require(modelFile);
+
+  try {
+    if (typeof model.deleteMenu === 'function') {
+      await model.deleteMenu(id);
+      res.redirect(`/${page}`);
+    } else {
+      res.status(400).send('deleteMenu function not found in model');
+    }
+  } catch (err) {
+    console.error(`DELETE error on /${page}/delete/${id}:`, err);
+    res.status(500).send('Gagal menghapus data.');
+  }
+});
+
+// Universal POST for nonaktif (set is_active = 0)
+app.post('/:page/nonaktif/:id', async (req, res) => {
+  const page = req.params.page;
+  const id = req.params.id;
+  const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
+  const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
+  const modelFile = fs.existsSync(coreModel) ? coreModel : fs.existsSync(customModel) ? customModel : null;
+
+  if (!modelFile) return res.status(404).send('Model not found');
+
+  const model = require(modelFile);
+
+  try {
+    if (typeof model.updateMenu === 'function') {
+      await model.updateMenu(id, { is_active: 0 });
+      res.redirect(`/${page}`);
+    } else {
+      res.status(400).send('updateMenu function not found in model');
+    }
+  } catch (err) {
+    console.error(`NONAKTIF error on /${page}/nonaktif/${id}:`, err);
+    res.status(500).send('Gagal menonaktifkan data.');
+  }
+});
+
+// Jalankan server di port 5000
+app.listen(5000, () => {
+  console.log('Server berjalan di http://localhost:5000');
 });

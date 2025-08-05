@@ -14,31 +14,60 @@ exports.getMenus = (callback) => {
   });
 };
 
-// Ambil 1 menu by ID
+// Ambil menu is_need_login = 1
+exports.getPagesNeedLogin = async () => {
+  const query = 'SELECT * FROM menus WHERE is_active = 1 AND is_need_login = 1 ORDER BY id ASC';
+  const results = await queryAsync(query);
+  return results;
+};
+
+
+// Helper Promise wrapper
+function queryAsync(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.query(sql, params, (err, results) => {
+      if (err) return reject(err);
+      resolve(results);
+    });
+  });
+}
+
+// Ambil semua menu aktif
+exports.getData = async () => {
+  const rows = await queryAsync('SELECT * FROM menus WHERE is_active = 1 ORDER BY id ASC');
+  return { menus: rows };
+};
+
+// Ambil satu menu untuk edit
 exports.getMenuById = async (id) => {
-  const [rows] = await db.execute('SELECT * FROM menus WHERE id = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM menus WHERE id = ?', [id]);
   return rows[0];
 };
 
-// Simpan menu baru
+// Insert menu baru
 exports.insertMenu = async (menu) => {
-  const { title, link, icon, is_active } = menu;
-  await db.execute(
-    'INSERT INTO menus (title, link, icon, is_active) VALUES (?, ?, ?, ?)',
-    [title, link, icon || null, is_active ? 1 : 0]
+  const { title, link, icon, urutan } = menu;
+  await queryAsync(
+    'INSERT INTO menus (title, link, icon, urutan) VALUES (?, ?, ?, ?)',
+    [title, link, icon, urutan]
   );
 };
 
-// Update menu
+// Update menu yang sudah ada
 exports.updateMenu = async (id, menu) => {
-  const { title, link, icon, is_active } = menu;
-  await db.execute(
-    'UPDATE menus SET title = ?, link = ?, icon = ?, is_active = ? WHERE id = ?',
-    [title, link, icon || null, is_active ? 1 : 0, id]
+  const { title, link, icon, urutan } = menu;
+  await queryAsync(
+    'UPDATE menus SET title = ?, link = ?, icon = ?, urutan = ? WHERE id = ?',
+    [title, link, icon, urutan, id]
   );
 };
 
-// Hapus menu
+// Hapus menu permanen
 exports.deleteMenu = async (id) => {
-  await db.execute('DELETE FROM menus WHERE id = ?', [id]);
+  await queryAsync('DELETE FROM menus WHERE id = ?', [id]);
+};
+
+// Nonaktifkan menu (ubah is_active jadi 0)
+exports.nonaktifMenu = async (id) => {
+  await queryAsync('UPDATE menus SET is_active = 0 WHERE id = ?', [id]);
 };

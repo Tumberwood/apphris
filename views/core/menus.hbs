@@ -1,65 +1,95 @@
-{{> navbar}}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+    {{userName}}</title>
 
-<h2>Kelola Menu</h2>
+    {{> template_css}}
+  <body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
 
-<table class="table table-bordered">
-  <thead>
-    <tr>
-      <th>Judul</th>
-      <th>Path</th>
-      <th>Icon</th>
-      <th>Aktif</th>
-      <th>Aksi</th>
-    </tr>
-  </thead>
-  <tbody>
-    {{#each menus}}
-      <tr>
-        <td>{{this.title}}</td>
-        <td>{{this.path}}</td>
-        <td>{{this.icon}}</td>
-        <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
-        <td>
-          <a href="/menu?edit={{this.id}}" class="btn btn-warning btn-sm">Edit</a>
-          <a href="/menu/delete/{{this.id}}" class="btn btn-danger btn-sm" onclick="return confirm('Hapus menu ini?')">Hapus</a>
-        </td>
-      </tr>
-    {{/each}}
-  </tbody>
-</table>
+      {{> navbar_admin}}
+      {{> sidebar_admin}}
 
-<hr />
+      <div class="content-wrapper">
+        <div class="container">
+          <h2>Kelola Menu</h2>
 
-<h3>{{#if editMenu}}Edit Menu{{else}}Tambah Menu Baru{{/if}}</h3>
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>Judul</th>
+                <th>Link</th>
+                <th>Icon</th>
+                <th>Urutan</th>
+                <th>User</th>
+                <th>Aktif</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each menus}}
+                <tr>
+                  <td>{{this.title}}</td>
+                  <td>{{this.link}}</td>
+                  <td>{{this.icon}}</td>
+                  <td>{{this.urutan}}</td>
+                  <td>{{this.user}}</td>
+                  <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
+                  <td>
+                    <a href="/menu?edit={{this.id}}" class="btn btn-warning btn-sm">Edit</a>
+                    <a href="/menu/delete/{{this.id}}" class="btn btn-danger btn-sm" onclick="return confirm('Hapus menu ini?')">Hapus</a>
+                  </td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
 
-<form method="POST" action="/menu">
-  {{#if editMenu}}
-    <input type="hidden" name="id" value="{{editMenu.id}}" />
-  {{/if}}
+          <hr />
 
-  <div class="mb-3">
-    <label for="title" class="form-label">Judul Menu</label>
-    <input type="text" name="title" id="title" class="form-control" value="{{editMenu.title}}" required />
-  </div>
+          <h3>{{#if editMenu}}Edit Menu{{else}}Tambah Menu Baru{{/if}}</h3>
 
-  <div class="mb-3">
-    <label for="path" class="form-label">Path</label>
-    <input type="text" name="path" id="path" class="form-control" value="{{editMenu.path}}" required />
-  </div>
+          <form method="POST" action="/menus">
+            {{#if editMenu}}
+              <input type="hidden" name="id" value="{{editMenu.id}}" />
+            {{/if}}
 
-  <div class="mb-3">
-    <label for="icon" class="form-label">Icon</label>
-    <input type="text" name="icon" id="icon" class="form-control" value="{{editMenu.icon}}" />
-    <small class="form-text text-muted">Contoh: fas fa-home</small>
-  </div>
+            <div class="mb-3">
+              <label for="title" class="form-label">Judul Menu</label>
+              <input type="text" name="title" id="title" class="form-control" value="{{editMenu.title}}" required />
+            </div>
 
-  <div class="mb-3 form-check">
-    <input type="checkbox" name="is_active" id="is_active" class="form-check-input" 
-      {{#if editMenu.is_active}}checked{{/if}} />
-    <label for="is_active" class="form-check-label">Aktif</label>
-  </div>
+            <div class="mb-3">
+              <label for="link" class="form-label">Link</label>
+              <input type="text" name="link" id="link" class="form-control" value="{{editMenu.link}}" required />
+            </div>
 
-  <button type="submit" class="btn btn-primary">
-    {{#if editMenu}}Update Menu{{else}}Tambah Menu{{/if}}
-  </button>
-</form>
+            <div class="mb-3">
+              <label for="icon" class="form-label">Icon</label>
+              <input type="text" name="icon" id="icon" class="form-control" value="{{editMenu.icon}}" />
+              <small class="form-text text-muted">Contoh: fas fa-home</small>
+            </div>
+
+            <div class="mb-3">
+              <label for="urutan" class="form-label">Urutan</label>
+              <input type="number" name="urutan" id="urutan" class="form-control" value="{{editMenu.urutan}}" required/>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              {{#if editMenu}}Update Menu{{else}}Tambah Menu{{/if}}
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {{{body}}}  <!-- Ini tempat konten halaman render -->
+
+      {{> footer}}  <!-- Ini partial footer akan disisipkan -->
+      <!-- /.control-sidebar -->
+    </div>
+    <!-- ./wrapper -->
+    {{> template_js}}  <!-- Ini partial footer akan disisipkan -->
+  </body>
+</html>
