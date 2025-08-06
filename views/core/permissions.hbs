@@ -34,18 +34,22 @@
               <td>{{this.nama}}</td>
               <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
               <td>
-                <button 
-                  class="btn btn-info btn-sm btnViewPermission"
-                  data-id="{{this.id}}" 
-                  data-nama="{{this.nama}}"
+                <!-- Tombol View -->
+                <button
+                  type="button"
+                  class="btn btn-info btn-sm"
+                  data-toggle="modal"
+                  data-target="#viewPermissionModal{{this.id}}"
                 >
                   <i class="fas fa-eye"></i> View
                 </button>
 
-                <button 
-                  class="btn btn-warning btn-sm btnEditPermission" 
-                  data-id="{{this.id}}" 
-                  data-nama="{{this.nama}}"
+                <!-- Tombol Edit -->
+                <button
+                  type="button"
+                  class="btn btn-warning btn-sm"
+                  data-toggle="modal"
+                  data-target="#editPermissionModal{{this.id}}"
                 >
                   <i class="fas fa-edit"></i> Edit
                 </button>
@@ -60,117 +64,167 @@
                     <i class="fas fa-ban"></i> Nonaktif
                   </button>
                 </form>
+
+                <!-- Modal View Permission -->
+                <div
+                  class="modal fade"
+                  id="viewPermissionModal{{this.id}}"
+                  tabindex="-1"
+                  role="dialog"
+                  aria-labelledby="viewPermissionModalLabel{{this.id}}"
+                  aria-hidden="true"
+                >
+                  <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title" id="viewPermissionModalLabel{{this.id}}">View Permission</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                      </div>
+
+                      <div class="modal-body">
+                        <div class="form-group">
+                          <label>Judul Permission</label>
+                          <input type="text" class="form-control" value="{{this.nama}}" readonly />
+                        </div>
+                      </div>
+
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Modal Edit Permission -->
+                <div
+                  class="modal fade"
+                  id="editPermissionModal{{this.id}}"
+                  tabindex="-1"
+                  role="dialog"
+                  aria-labelledby="editPermissionModalLabel{{this.id}}"
+                  aria-hidden="true"
+                >
+                  <div class="modal-dialog" role="document">
+                    <form method="POST" action="/permissions" class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title" id="editPermissionModalLabel{{this.id}}">Edit Permission</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                      </div>
+
+                      <div class="modal-body">
+                        <input type="hidden" name="id" value="{{this.id}}" />
+                        <div class="form-group">
+                          <label>Judul Permission</label>
+                          <input
+                            type="text"
+                            name="nama"
+                            class="form-control"
+                            required
+                            value="{{this.nama}}"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Update Permission</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+
               </td>
             </tr>
             {{/each}}
           </tbody>
         </table>
 
-      </div>
-    </div>
+        <!-- Modal Add Permission (single modal) -->
+        <button
+          type="button"
+          class="btn btn-success mb-3"
+          data-toggle="modal"
+          data-target="#addPermissionModal"
+        >
+          <i class="fas fa-plus"></i> Add Permission
+        </button>
 
-    <!-- Modal Form Add/Edit/View Permission -->
-    <div class="modal fade" id="permissionModal" tabindex="-1" role="dialog" aria-labelledby="permissionModalLabel" aria-hidden="true">
-      <div class="modal-dialog" role="document">
-        <form id="permissionForm" method="POST" action="/permissions" class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="permissionModalLabel">Tambah Permission Baru</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
+        <div
+          class="modal fade"
+          id="addPermissionModal"
+          tabindex="-1"
+          role="dialog"
+          aria-labelledby="addPermissionModalLabel"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog" role="document">
+            <form method="POST" action="/permissions" class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="addPermissionModalLabel">Tambah Permission Baru</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+
+              <div class="modal-body">
+                <div class="form-group">
+                  <label>Judul Permission</label>
+                  <input
+                    type="text"
+                    name="nama"
+                    class="form-control"
+                    required
+                    value=""
+                  />
+                </div>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Tambah Permission</button>
+              </div>
+            </form>
           </div>
+        </div>
 
-          <div class="modal-body">
-            <input type="hidden" name="id" id="permissionId" />
-
-            <div class="form-group">
-              <label for="permissionNama">Judul Permission</label>
-              <input
-                type="text"
-                name="nama"
-                id="permissionNama"
-                class="form-control"
-                required
-              />
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-primary" id="btnSubmitForm">Tambah Permission</button>
-          </div>
-        </form>
       </div>
     </div>
 
     {{{body}}}
 
     {{> footer}}
-
   </div>
 
   {{> template_js}}
 
   <script>
     $(document).ready(function () {
-      // Inisialisasi DataTable
       $('#permissionsTable').DataTable({
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 100],
         order: [[0, 'asc']],
-        dom: 
-          "<'row mb-2'<'col-sm-6'l>>" + 
-          "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" + 
-          "<'row'<'col-sm-12'tr>>" + 
-          "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>", 
+        dom:
+          "<'row mb-2'<'col-sm-6'l>>" +
+          "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+          "<'row'<'col-sm-12'tr>>" +
+          "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
         buttons: [
           {
             extend: 'collection',
             text: 'Tools',
-            buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis']
+            buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis'],
           },
-          {
-            text: '<i class="fas fa-plus"></i> Add Permission',
-            className: 'btn btn-success',
-            action: function () {
-              $('#permissionModalLabel').text('Tambah Permission Baru');
-              $('#btnSubmitForm').text('Tambah Permission');
-              $('#permissionId').val('');
-              $('#permissionNama').val('');
-              $('#permissionNama').prop('readonly', false);
-              $('#btnSubmitForm').show();
-              $('#permissionModal').modal('show'); // Bootstrap 4 way
-            }
-          }
-        ]
+        ],
+      });
+      
+      $('#addPermissionModal').on('shown.bs.modal', function () {
+        $(this).find('input[name="nama"]').trigger('focus');
       });
 
-      // Tombol Edit Permission: isi form dan buka modal (editable)
-      $(document).on('click', '.btnEditPermission', function () {
-        const id = $(this).data('id');
-        const nama = $(this).data('nama');
-
-        $('#permissionModalLabel').text('Edit Permission');
-        $('#btnSubmitForm').text('Update Permission');
-        $('#permissionId').val(id);
-        $('#permissionNama').val(nama);
-        $('#permissionNama').prop('readonly', false);
-        $('#btnSubmitForm').show();
-        $('#permissionModal').modal('show');
-      });
-
-      // Tombol View Permission: isi form dan buka modal (readonly)
-      $(document).on('click', '.btnViewPermission', function () {
-        const id = $(this).data('id');
-        const nama = $(this).data('nama');
-
-        $('#permissionModalLabel').text('View Permission');
-        $('#permissionId').val(id);
-        $('#permissionNama').val(nama);
-        $('#permissionNama').prop('readonly', true);
-        $('#btnSubmitForm').hide();
-        $('#permissionModal').modal('show');
-      });
     });
   </script>
 </body>
