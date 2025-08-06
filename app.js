@@ -3,8 +3,7 @@ const session = require('express-session');
 const dotenv = require('dotenv');
 const hbs = require('hbs');
 const path = require('path');
-const fs = require('fs'); // <= Penting, tambahkan ini
-const menusModel = require('./models/core/menus');
+const fs = require('fs'); // Penting
 const db = require('./utils/db');
 const ActivityLogger = require('./utils/activityLogger');
 
@@ -60,14 +59,30 @@ function markActiveMenus(menus, currentPath) {
   });
 }
 
+// Fungsi load model dengan hapus cache agar reload setiap kali dipanggil
+function loadModel(modelPath) {
+  delete require.cache[require.resolve(modelPath)];
+  return require(modelPath);
+}
+
+// Untuk models/core dan models/custom yang dinamis
+function loadDynamicModel(page) {
+  const coreModelPath = path.join(__dirname, 'models', 'core', `${page}.js`);
+  const customModelPath = path.join(__dirname, 'models', 'custom', `${page}.js`);
+
+  if (fs.existsSync(coreModelPath)) return loadModel(coreModelPath);
+  if (fs.existsSync(customModelPath)) return loadModel(customModelPath);
+  return null;
+}
+
 // Set view engine ke hbs
 app.set('view engine', 'hbs');
 
-// Middleware untuk parsing form URL-encoded dan JSON
+// Middleware parsing
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
-// Folder statis untuk public assets
+// Static folder
 app.use('/public', express.static(path.join(__dirname, 'public')));
 
 // Session setup
@@ -77,7 +92,7 @@ app.use(session({
   saveUninitialized: true,
 }));
 
-// Middleware inject data ke res.locals agar bisa diakses di semua view
+// Middleware inject data ke res.locals untuk semua view
 app.use((req, res, next) => {
   res.locals.userName = req.session.userName || null;
   res.locals.userId = req.session.userId || null;
@@ -87,6 +102,9 @@ app.use((req, res, next) => {
     res.locals.customize = null;
     return next();
   }
+
+  // Karena menusModel statis di awal, kita ganti jadi dinamis juga biar reload saat dev
+  const menusModel = loadModel(path.join(__dirname, 'models/core/menus'));
 
   menusModel.getMenus((err, menus) => {
     if (err) {
@@ -104,19 +122,18 @@ app.use((req, res, next) => {
       } else {
         res.locals.customize = results.length > 0 ? results[0] : null;
       }
-
-      next(); // lanjut ke route berikutnya
+      next();
     });
   });
 });
 
-// Middleware cek apakah user sudah login
+// Middleware cek login
 function isLoggedIn(req, res, next) {
   if (req.session.loggedin) return next();
   res.redirect('/login');
 }
 
-// Middleware redirect jika user sudah login supaya tidak bisa akses halaman login/register
+// Middleware redirect jika sudah login
 function redirectIfLoggedIn(req, res, next) {
   if (req.session.loggedin) return res.redirect('/dashboard');
   next();
@@ -131,26 +148,23 @@ app.get('/dashboard', isLoggedIn, (req, res) => {
   res.render('core/dashboard');
 });
 
-
 app.get('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/login'));
 });
 
-// Import handler register dan login dari model
+// Import handler register dan login dari model (tidak perlu reload karena ini fixed)
 const handleRegister = require('./models/core/register');
 const handleLogin = require('./models/core/login');
-const { getCipherInfo } = require('crypto');
 
 // Routes untuk proses register dan login
 app.post('/auth/register', handleRegister);
 app.post('/auth/login', handleLogin);
 
-// Route untuk update customize setting user
+// Route update customize setting user
 app.post('/update-customize', isLoggedIn, (req, res) => {
   const userId = req.session.userId;
   const { key, value } = req.body;
 
-  // Validasi input (supaya gak sembarang kolom)
   const allowedKeys = [
     'dark_mode', 'layout_navbar_fixed', 'dropdown_legacy', 'no_border', 'sidebar_collapse',
     'layout_fixed', 'sidebar_mini', 'sidebar_mini_md', 'sidebar_mini_xs',
@@ -172,48 +186,44 @@ app.post('/update-customize', isLoggedIn, (req, res) => {
   });
 });
 
-// Universal GET route
+// Universal GET route (dengan loadModel supaya reload model terbaru)
 app.get('/:page', isLoggedIn, async (req, res) => {
   const page = req.params.page;
-  const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
-  const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
+
+  // Cari model dan view
   const coreView = path.join(__dirname, 'views', 'core', `${page}.hbs`);
   const customView = path.join(__dirname, 'views', 'custom', `${page}.hbs`);
+  const viewFile = fs.existsSync(coreView) ? coreView : fs.existsSync(customView) ? customView : null;
 
-  let modelFile = fs.existsSync(coreModel) ? coreModel : fs.existsSync(customModel) ? customModel : null;
-  let viewFile = fs.existsSync(coreView) ? coreView : fs.existsSync(customView) ? customView : null;
+  if (!viewFile) return res.status(404).send('Page not found');
 
-  if (!modelFile || !viewFile) return res.status(404).send('Page not found');
+  const model = loadDynamicModel(page);
+  if (!model) return res.status(404).send('Model not found');
 
-  const model = require(modelFile);
   const data = typeof model.getData === 'function' ? await model.getData() : {};
 
+  // Hitung relative view path dari folder views, hilangkan ekstensi .hbs
   const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile).replace(/\\/g, '/').replace(/\.hbs$/, '');
+
   res.render(viewRelativePath, { ...data });
 });
 
-// // Universal POST for insert / update
+// Universal POST untuk insert/update (pakai loadModel agar reload)
 app.post('/:page', isLoggedIn, async (req, res) => {
   const page = req.params.page;
-  const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
-  const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
-  const modelFile = fs.existsSync(coreModel) ? coreModel : fs.existsSync(customModel) ? customModel : null;
 
-  if (!modelFile) return res.status(404).send('Model not found');
-
-  const model = require(modelFile);
+  const model = loadDynamicModel(page);
+  if (!model) return res.status(404).send('Model not found');
 
   try {
-    // Salin semua data dari req.body
     const payload = { ...req.body };
 
-    // Normalisasi nilai checkbox (yang 'on' jadi 1, yang undefined jadi 0)
+    // Normalisasi checkbox 'on' jadi 1 dan undefined jadi 0
     for (const key in payload) {
       if (payload[key] === 'on') payload[key] = 1;
       else if (payload[key] === undefined) payload[key] = 0;
     }
 
-    // Pisahkan id dari data lain
     const { id, ...data } = payload;
 
     let insertedOrUpdatedId = id;
@@ -225,11 +235,11 @@ app.post('/:page', isLoggedIn, async (req, res) => {
       insertedOrUpdatedId = id;
       actionType = 'EDIT';
     } else if (typeof model.insertData === 'function') {
-      insertedOrUpdatedId = await model.insertData(data); // dapatkan insertId
+      insertedOrUpdatedId = await model.insertData(data);
       actionType = 'CREATE';
     } else {
       return res.status(400).send('Fungsi insert/update tidak ditemukan di model');
-    }    
+    }
 
     // Logging aktivitas
     const logger = new ActivityLogger(page, res.locals);
@@ -242,17 +252,13 @@ app.post('/:page', isLoggedIn, async (req, res) => {
   }
 });
 
-// Universal POST for delete
+// Universal POST untuk delete (pakai loadModel)
 app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const id = req.params.id;
-  const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
-  const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
-  const modelFile = fs.existsSync(coreModel) ? coreModel : fs.existsSync(customModel) ? customModel : null;
 
-  if (!modelFile) return res.status(404).send('Model not found');
-
-  const model = require(modelFile);
+  const model = loadDynamicModel(page);
+  if (!model) return res.status(404).send('Model not found');
 
   try {
     if (typeof model.deleteData === 'function') {
@@ -267,26 +273,22 @@ app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
   }
 });
 
-// Universal POST for nonaktif (set is_active = 0)
+// Universal POST untuk nonaktif (set is_active = 0)
 app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const id = req.params.id;
-  const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
-  const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
-  const modelFile = fs.existsSync(coreModel) ? coreModel : fs.existsSync(customModel) ? customModel : null;
 
-  if (!modelFile) return res.status(404).send('Model not found');
-
-  const model = require(modelFile);
+  const model = loadDynamicModel(page);
+  if (!model) return res.status(404).send('Model not found');
 
   try {
     if (typeof model.nonaktifData === 'function') {
       await model.nonaktifData(id);
 
       // Logging aktivitas
-      const logger = new ActivityLogger(page, res.locals); // `res.locals` biasanya sudah menyimpan user info
+      const logger = new ActivityLogger(page, res.locals);
       await logger.log('NONAKTIF', id, ``);
-      
+
       res.redirect(`/${page}`);
     } else {
       res.status(400).send('nonaktifData function not found in model');

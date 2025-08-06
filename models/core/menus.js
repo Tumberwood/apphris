@@ -34,8 +34,15 @@ function queryAsync(sql, params = []) {
 
 // Ambil semua menu aktif
 exports.getData = async () => {
-  const rows = await queryAsync('SELECT * FROM menus WHERE is_active = 1 ORDER BY id ASC');
-  console.log('menus_table rows:', rows); // DEBUG
+  const rows = await queryAsync(`
+    SELECT 
+      a.*,
+      b.title parent_name
+    FROM menus a
+    LEFT JOIN menus b on b.id = a.parent
+    WHERE a.is_active = 1 
+    ORDER BY a.id ASC
+  `);
   return { menus_table: rows };
 };
 
@@ -47,10 +54,10 @@ exports.getDataById = async (id) => {
 
 // Insert menu baru
 exports.insertData = async (menu) => {
-  const { title, link, icon, urutan, parent } = menu;
+  const { title, link, icon, urutan, parent, dropdown } = menu;
   const result = await queryAsync(
-    'INSERT INTO menus (title, link, icon, urutan, parent) VALUES (?, ?, ?, ?, ?)',
-    [title, link, icon, urutan, parent]
+    'INSERT INTO menus (title, link, icon, urutan, parent, dropdown) VALUES (?, ?, ?, ?, ?, ?)',
+    [title, link, icon, urutan, parent, dropdown]
   );
   return result.insertId; // insertId ini akan ada dari mysql
 };
@@ -58,10 +65,10 @@ exports.insertData = async (menu) => {
 
 // Update menu yang sudah ada
 exports.updateData = async (id, menu) => {
-  const { title, link, icon, urutan, parent } = menu;
+  const { title, link, icon, urutan, parent, dropdown } = menu;
   await queryAsync(
-    'UPDATE menus SET title = ?, link = ?, icon = ?, urutan = ?, parent = ? WHERE id = ?',
-    [title, link, icon, urutan, parent, id]
+    'UPDATE menus SET title = ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
+    [title, link, icon, urutan, parent, dropdown, id]
   );
 };
 
