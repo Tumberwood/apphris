@@ -6,7 +6,7 @@
   <title>{{userName}}</title>
 
   {{> template_css}}
-
+  <!-- Pastikan Bootstrap 4 CSS sudah include di template_css -->
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
   <div class="wrapper">
@@ -17,8 +17,8 @@
       <div class="container">
         <br>
         <h2>Menu</h2>
-        {{!-- <pre>{{json this}}</pre> --}}
-        <table id="menusTable" class="table table-bordered">
+
+        <table id="menusTable" class="table table-bordered table-striped table-hover display" style="width:100%">
           <thead>
             <tr>
               <th>ID</th>
@@ -40,9 +40,16 @@
               <td>{{this.urutan}}</td>
               <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
               <td>
-                <a href="/menus?edit={{this.id}}" class="btn btn-warning btn-sm">
+                <button 
+                  class="btn btn-warning btn-sm btnEditMenu"
+                  data-id="{{this.id}}"
+                  data-title="{{this.title}}"
+                  data-link="{{this.link}}"
+                  data-icon="{{this.icon}}"
+                  data-urutan="{{this.urutan}}"
+                >
                   <i class="fas fa-edit"></i> Edit
-                </a>
+                </button>
 
                 <form
                   action="/menus/nonaktif/{{this.id}}"
@@ -59,107 +66,135 @@
             {{/each}}
           </tbody>
         </table>
+      </div>
+    </div>
 
-        <!-- Form tambah/edit menu -->
-        
-        <hr />
-
-        <h3>{{#if editMenu}}Edit Menu{{else}}Tambah Menu Baru{{/if}}</h3>
-
-        <form method="POST" action="/menus">
-          {{#if editMenu}}
-          <input type="hidden" name="id" value="{{editMenu.id}}" />
-          {{/if}}
-
-          <div class="mb-3">
-            <label for="title" class="form-label">Judul Menu</label>
-            <input
-              type="text"
-              name="title"
-              id="title"
-              class="form-control"
-              value="{{editMenu.title}}"
-              required
-            />
+    <!-- Modal Form Add/Edit Menu -->
+    <div class="modal fade" id="menuModal" tabindex="-1" role="dialog" aria-labelledby="menuModalLabel" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <form id="menuForm" method="POST" action="/menus" class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="menuModalLabel">Tambah Menu Baru</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
           </div>
 
-          <div class="mb-3">
-            <label for="link" class="form-label">Link</label>
-            <input
-              type="text"
-              name="link"
-              id="link"
-              class="form-control"
-              value="{{editMenu.link}}"
-              required
-            />
+          <div class="modal-body">
+            <input type="hidden" name="id" id="menuId" />
+
+            <div class="form-group">
+              <label for="menuTitle">Judul Menu</label>
+              <input
+                type="text"
+                name="title"
+                id="menuTitle"
+                class="form-control"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="menuLink">Link</label>
+              <input
+                type="text"
+                name="link"
+                id="menuLink"
+                class="form-control"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="menuIcon">Icon</label>
+              <input
+                type="text"
+                name="icon"
+                id="menuIcon"
+                class="form-control"
+              />
+              <small class="form-text text-muted">Contoh: fas fa-home</small>
+            </div>
+
+            <div class="form-group">
+              <label for="menuUrutan">Urutan</label>
+              <input
+                type="number"
+                name="urutan"
+                id="menuUrutan"
+                class="form-control"
+                required
+              />
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="icon" class="form-label">Icon</label>
-            <input
-              type="text"
-              name="icon"
-              id="icon"
-              class="form-control"
-              value="{{editMenu.icon}}"
-            />
-            <small class="form-text text-muted">Contoh: fas fa-home</small>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary" id="btnSubmitMenu">Tambah Menu</button>
           </div>
-
-          <div class="mb-3">
-            <label for="urutan" class="form-label">Urutan</label>
-            <input
-              type="number"
-              name="urutan"
-              id="urutan"
-              class="form-control"
-              value="{{editMenu.urutan}}"
-              required
-            />
-          </div>
-
-          <button type="submit" class="btn btn-primary">
-            {{#if editMenu}}Update Menu{{else}}Tambah Menu{{/if}}
-          </button>
         </form>
-
       </div>
     </div>
 
     {{{body}}}
 
     {{> footer}}
-
   </div>
 
   {{> template_js}}
+  <!-- Pastikan bootstrap.bundle.min.js sudah include di template_js -->
 
   <script>
     $(document).ready(function () {
+      // Inisialisasi DataTable
       $('#menusTable').DataTable({
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 100],
         order: [[0, 'asc']],
         dom: 
-          "<'row mb-2'<'col-sm-6'l>>" + // Show entries
-          "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" + // Buttons & Search
-          "<'row'<'col-sm-12'tr>>" + // Table
-          "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>", // Info & Pagination
+          "<'row mb-2'<'col-sm-6'l>>" +
+          "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+          "<'row'<'col-sm-12'tr>>" +
+          "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
         buttons: [
           {
             extend: 'collection',
             text: 'Tools',
-            buttons: [
-              'copy',
-              'csv',
-              'excel',
-              'pdf',
-              'print',
-              'colvis'
-            ]
+            buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis']
+          },
+          {
+            text: '<i class="fas fa-plus"></i> Add Menu',
+            className: 'btn btn-success',
+            action: function () {
+              $('#menuModalLabel').text('Tambah Menu Baru');
+              $('#btnSubmitMenu').text('Tambah Menu');
+              $('#menuId').val('');
+              $('#menuTitle').val('');
+              $('#menuLink').val('');
+              $('#menuIcon').val('');
+              $('#menuUrutan').val('');
+              $('#menuModal').modal('show'); // Bootstrap 4 modal show
+            }
           }
         ]
+      });
+
+      // Tombol Edit Menu: isi form dan buka modal
+      $(document).on('click', '.btnEditMenu', function () {
+        const id = $(this).data('id');
+        const title = $(this).data('title');
+        const link = $(this).data('link');
+        const icon = $(this).data('icon');
+        const urutan = $(this).data('urutan');
+
+        $('#menuModalLabel').text('Edit Menu');
+        $('#btnSubmitMenu').text('Update Menu');
+        $('#menuId').val(id);
+        $('#menuTitle').val(title);
+        $('#menuLink').val(link);
+        $('#menuIcon').val(icon);
+        $('#menuUrutan').val(urutan);
+        $('#menuModal').modal('show');
       });
     });
   </script>

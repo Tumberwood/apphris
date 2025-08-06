@@ -6,7 +6,7 @@
   <title>{{userName}}</title>
 
   {{> template_css}}
-
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
   <div class="wrapper">
@@ -17,7 +17,6 @@
       <div class="container">
         <br>
         <h2>Permissions</h2>
-        {{!-- <pre>{{json this}}</pre> --}}
 
         <table id="permissionsTable" class="table table-striped table-hover table-bordered display" style="width:100%">
           <thead>
@@ -35,9 +34,21 @@
               <td>{{this.nama}}</td>
               <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
               <td>
-                <a href="/permissions?edit={{this.id}}" class="btn btn-warning btn-sm">
+                <button 
+                  class="btn btn-info btn-sm btnViewPermission"
+                  data-id="{{this.id}}" 
+                  data-nama="{{this.nama}}"
+                >
+                  <i class="fas fa-eye"></i> View
+                </button>
+
+                <button 
+                  class="btn btn-warning btn-sm btnEditPermission" 
+                  data-id="{{this.id}}" 
+                  data-nama="{{this.nama}}"
+                >
                   <i class="fas fa-edit"></i> Edit
-                </a>
+                </button>
 
                 <form
                   action="/permissions/nonaktif/{{this.id}}"
@@ -55,34 +66,40 @@
           </tbody>
         </table>
 
-        <!-- Form tambah/edit Permission -->
-        
-        <hr />
+      </div>
+    </div>
 
-        <h3>{{#if editMenu}}Edit Permission{{else}}Tambah Permission Baru{{/if}}</h3>
-
-        <form method="POST" action="/permissions">
-          {{#if editMenu}}
-          <input type="hidden" name="id" value="{{editMenu.id}}" />
-          {{/if}}
-
-          <div class="mb-3">
-            <label for="nama" class="form-label">Judul Permission</label>
-            <input
-              type="text"
-              name="nama"
-              id="nama"
-              class="form-control"
-              value="{{editMenu.nama}}"
-              required
-            />
+    <!-- Modal Form Add/Edit/View Permission -->
+    <div class="modal fade" id="permissionModal" tabindex="-1" role="dialog" aria-labelledby="permissionModalLabel" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <form id="permissionForm" method="POST" action="/permissions" class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="permissionModalLabel">Tambah Permission Baru</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
           </div>
 
-          <button type="submit" class="btn btn-primary">
-            {{#if editMenu}}Update Permission{{else}}Tambah Permission{{/if}}
-          </button>
-        </form>
+          <div class="modal-body">
+            <input type="hidden" name="id" id="permissionId" />
 
+            <div class="form-group">
+              <label for="permissionNama">Judul Permission</label>
+              <input
+                type="text"
+                name="nama"
+                id="permissionNama"
+                class="form-control"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary" id="btnSubmitForm">Tambah Permission</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -96,29 +113,63 @@
 
   <script>
     $(document).ready(function () {
+      // Inisialisasi DataTable
       $('#permissionsTable').DataTable({
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 100],
         order: [[0, 'asc']],
         dom: 
-          "<'row mb-2'<'col-sm-6'l>>" + // Show entries
-          "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" + // Buttons & Search
-          "<'row'<'col-sm-12'tr>>" + // Table
-          "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>", // Info & Pagination
+          "<'row mb-2'<'col-sm-6'l>>" + 
+          "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" + 
+          "<'row'<'col-sm-12'tr>>" + 
+          "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>", 
         buttons: [
           {
             extend: 'collection',
             text: 'Tools',
-            buttons: [
-              'copy',
-              'csv',
-              'excel',
-              'pdf',
-              'print',
-              'colvis'
-            ]
+            buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis']
+          },
+          {
+            text: '<i class="fas fa-plus"></i> Add Permission',
+            className: 'btn btn-success',
+            action: function () {
+              $('#permissionModalLabel').text('Tambah Permission Baru');
+              $('#btnSubmitForm').text('Tambah Permission');
+              $('#permissionId').val('');
+              $('#permissionNama').val('');
+              $('#permissionNama').prop('readonly', false);
+              $('#btnSubmitForm').show();
+              $('#permissionModal').modal('show'); // Bootstrap 4 way
+            }
           }
         ]
+      });
+
+      // Tombol Edit Permission: isi form dan buka modal (editable)
+      $(document).on('click', '.btnEditPermission', function () {
+        const id = $(this).data('id');
+        const nama = $(this).data('nama');
+
+        $('#permissionModalLabel').text('Edit Permission');
+        $('#btnSubmitForm').text('Update Permission');
+        $('#permissionId').val(id);
+        $('#permissionNama').val(nama);
+        $('#permissionNama').prop('readonly', false);
+        $('#btnSubmitForm').show();
+        $('#permissionModal').modal('show');
+      });
+
+      // Tombol View Permission: isi form dan buka modal (readonly)
+      $(document).on('click', '.btnViewPermission', function () {
+        const id = $(this).data('id');
+        const nama = $(this).data('nama');
+
+        $('#permissionModalLabel').text('View Permission');
+        $('#permissionId').val(id);
+        $('#permissionNama').val(nama);
+        $('#permissionNama').prop('readonly', true);
+        $('#btnSubmitForm').hide();
+        $('#permissionModal').modal('show');
       });
     });
   </script>
