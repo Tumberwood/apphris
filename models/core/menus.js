@@ -35,7 +35,8 @@ function queryAsync(sql, params = []) {
 // Ambil semua menu aktif
 exports.getData = async () => {
   const rows = await queryAsync('SELECT * FROM menus WHERE is_active = 1 ORDER BY id ASC');
-  return { menus: rows };
+  console.log('menus_table rows:', rows); // DEBUG
+  return { menus_table: rows };
 };
 
 // Ambil satu menu untuk edit

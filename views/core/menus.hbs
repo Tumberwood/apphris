@@ -1,103 +1,147 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>
-    {{userName}}</title>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{userName}}</title>
 
-    {{> template_css}}
-  <body class="hold-transition sidebar-mini layout-fixed">
-    <div class="wrapper">
+  {{> template_css}}
 
-      {{> navbar_admin}}
-      {{> sidebar_admin}}
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
 
-      <div class="content-wrapper">
-        <div class="container">
-          <h2>Kelola Menu</h2>
+    <div class="content-wrapper">
+      <div class="container">
+        <h2>Kelola Menu</h2>
 
-          <table class="table table-bordered">
-            <thead>
-              <tr>
-                <th>Judul</th>
-                <th>Link</th>
-                <th>Icon</th>
-                <th>Urutan</th>
-                <th>User</th>
-                <th>Aktif</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {{#each menus}}
-                <tr>
-                  <td>{{this.title}}</td>
-                  <td>{{this.link}}</td>
-                  <td>{{this.icon}}</td>
-                  <td>{{this.urutan}}</td>
-                  <td>{{this.user}}</td>
-                  <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
-                  <td>
-                    <a href="/menus?edit={{this.id}}" class="btn btn-warning btn-sm">
-                      <i class="fas fa-edit"></i> Edit
-                    </a>
+        <table id="menusTable" class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Judul</th>
+              <th>Link</th>
+              <th>Icon</th>
+              <th>Urutan</th>
+              <th>User</th>
+              <th>Aktif</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each menus}}
+            <tr>
+              <td>{{this.title}}</td>
+              <td>{{this.link}}</td>
+              <td>{{this.icon}}</td>
+              <td>{{this.urutan}}</td>
+              <td>{{this.user}}</td>
+              <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
+              <td>
+                <a href="/menus?edit={{this.id}}" class="btn btn-warning btn-sm">
+                  <i class="fas fa-edit"></i> Edit
+                </a>
 
-                    <form action="/menus/nonaktif/{{this.id}}" method="POST" style="display:inline;" onsubmit="return confirm('Nonaktifkan menu ini?')">
-                      <button type="submit" class="btn btn-danger btn-sm">
-                        <i class="fas fa-ban"></i> Nonaktif
-                      </button>
-                    </form>
+                <form
+                  action="/menus/nonaktif/{{this.id}}"
+                  method="POST"
+                  style="display:inline;"
+                  onsubmit="return confirm('Nonaktifkan menu ini?')"
+                >
+                  <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="fas fa-ban"></i> Nonaktif
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
 
-                  </td>
-                </tr>
-              {{/each}}
-            </tbody>
-          </table>
+        <!-- Form tambah/edit menu -->
+        
+        <hr />
 
-          <hr />
+        <h3>{{#if editMenu}}Edit Menu{{else}}Tambah Menu Baru{{/if}}</h3>
 
-          <h3>{{#if editMenu}}Edit Menu{{else}}Tambah Menu Baru{{/if}}</h3>
+        <form method="POST" action="/menus">
+          {{#if editMenu}}
+          <input type="hidden" name="id" value="{{editMenu.id}}" />
+          {{/if}}
 
-          <form method="POST" action="/menus">
-            {{#if editMenu}}
-              <input type="hidden" name="id" value="{{editMenu.id}}" />
-            {{/if}}
+          <div class="mb-3">
+            <label for="title" class="form-label">Judul Menu</label>
+            <input
+              type="text"
+              name="title"
+              id="title"
+              class="form-control"
+              value="{{editMenu.title}}"
+              required
+            />
+          </div>
 
-            <div class="mb-3">
-              <label for="title" class="form-label">Judul Menu</label>
-              <input type="text" name="title" id="title" class="form-control" value="{{editMenu.title}}" required />
-            </div>
+          <div class="mb-3">
+            <label for="link" class="form-label">Link</label>
+            <input
+              type="text"
+              name="link"
+              id="link"
+              class="form-control"
+              value="{{editMenu.link}}"
+              required
+            />
+          </div>
 
-            <div class="mb-3">
-              <label for="link" class="form-label">Link</label>
-              <input type="text" name="link" id="link" class="form-control" value="{{editMenu.link}}" required />
-            </div>
+          <div class="mb-3">
+            <label for="icon" class="form-label">Icon</label>
+            <input
+              type="text"
+              name="icon"
+              id="icon"
+              class="form-control"
+              value="{{editMenu.icon}}"
+            />
+            <small class="form-text text-muted">Contoh: fas fa-home</small>
+          </div>
 
-            <div class="mb-3">
-              <label for="icon" class="form-label">Icon</label>
-              <input type="text" name="icon" id="icon" class="form-control" value="{{editMenu.icon}}" />
-              <small class="form-text text-muted">Contoh: fas fa-home</small>
-            </div>
+          <div class="mb-3">
+            <label for="urutan" class="form-label">Urutan</label>
+            <input
+              type="number"
+              name="urutan"
+              id="urutan"
+              class="form-control"
+              value="{{editMenu.urutan}}"
+              required
+            />
+          </div>
 
-            <div class="mb-3">
-              <label for="urutan" class="form-label">Urutan</label>
-              <input type="number" name="urutan" id="urutan" class="form-control" value="{{editMenu.urutan}}" required/>
-            </div>
+          <button type="submit" class="btn btn-primary">
+            {{#if editMenu}}Update Menu{{else}}Tambah Menu{{/if}}
+          </button>
+        </form>
 
-            <button type="submit" class="btn btn-primary">
-              {{#if editMenu}}Update Menu{{else}}Tambah Menu{{/if}}
-            </button>
-          </form>
-        </div>
       </div>
-
-      {{{body}}}  <!-- Ini tempat konten halaman render -->
-
-      {{> footer}}  <!-- Ini partial footer akan disisipkan -->
-      <!-- /.control-sidebar -->
     </div>
-    <!-- ./wrapper -->
-    {{> template_js}}  <!-- Ini partial footer akan disisipkan -->
-  </body>
+
+    {{{body}}}
+
+    {{> footer}}
+
+  </div>
+
+  {{> template_js}}
+
+  <script>
+    $(document).ready(function () {
+      $('#menusTable').DataTable({
+        pageLength: 10,
+        lengthMenu: [5, 10, 25, 50, 100],
+        order: [[3, 'asc']], // Urutan default sorting berdasarkan kolom Urutan (index 3)
+      });
+    });
+  </script>
+</body>
 </html>

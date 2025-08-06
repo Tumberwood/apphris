@@ -1,65 +1,120 @@
-{{> navbar}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{userName}}</title>
 
-<h2>Kelola Menu</h2>
+  {{> template_css}}
 
-<table class="table table-bordered">
-  <thead>
-    <tr>
-      <th>Judul</th>
-      <th>Path</th>
-      <th>Icon</th>
-      <th>Aktif</th>
-      <th>Aksi</th>
-    </tr>
-  </thead>
-  <tbody>
-    {{#each menus}}
-      <tr>
-        <td>{{this.title}}</td>
-        <td>{{this.path}}</td>
-        <td>{{this.icon}}</td>
-        <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
-        <td>
-          <a href="/menu?edit={{this.id}}" class="btn btn-warning btn-sm">Edit</a>
-          <a href="/menu/delete/{{this.id}}" class="btn btn-danger btn-sm" onclick="return confirm('Hapus menu ini?')">Hapus</a>
-        </td>
-      </tr>
-    {{/each}}
-  </tbody>
-</table>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
 
-<hr />
+    <div class="content-wrapper">
+      <div class="container">
+        <h2>Permissions</h2>
 
-<h3>{{#if editMenu}}Edit Menu{{else}}Tambah Menu Baru{{/if}}</h3>
+        <table id="permissionsTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+          <thead>
+            <tr>
+              <th>Judul</th>
+              <th>Aktif</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each permissions_table}}
+            <tr>
+              <td>{{this.nama}}</td>
+              <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
+              <td>
+                <a href="/permissions?edit={{this.id}}" class="btn btn-warning btn-sm">
+                  <i class="fas fa-edit"></i> Edit
+                </a>
 
-<form method="POST" action="/menu">
-  {{#if editMenu}}
-    <input type="hidden" name="id" value="{{editMenu.id}}" />
-  {{/if}}
+                <form
+                  action="/permissions/nonaktif/{{this.id}}"
+                  method="POST"
+                  style="display:inline;"
+                  onsubmit="return confirm('Nonaktifkan Permission ini?')"
+                >
+                  <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="fas fa-ban"></i> Nonaktif
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
 
-  <div class="mb-3">
-    <label for="title" class="form-label">Judul Menu</label>
-    <input type="text" name="title" id="title" class="form-control" value="{{editMenu.title}}" required />
+        <!-- Form tambah/edit menu -->
+        
+        <hr />
+
+        <h3>{{#if editMenu}}Edit Menu{{else}}Tambah Menu Baru{{/if}}</h3>
+
+        <form method="POST" action="/permissions">
+          {{#if editMenu}}
+          <input type="hidden" name="id" value="{{editMenu.id}}" />
+          {{/if}}
+
+          <div class="mb-3">
+            <label for="nama" class="form-label">Judul Menu</label>
+            <input
+              type="text"
+              name="nama"
+              id="nama"
+              class="form-control"
+              value="{{editMenu.nama}}"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            {{#if editMenu}}Update Menu{{else}}Tambah Menu{{/if}}
+          </button>
+        </form>
+
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+
   </div>
 
-  <div class="mb-3">
-    <label for="path" class="form-label">Path</label>
-    <input type="text" name="path" id="path" class="form-control" value="{{editMenu.path}}" required />
-  </div>
+  {{> template_js}}
 
-  <div class="mb-3">
-    <label for="icon" class="form-label">Icon</label>
-    <input type="text" name="icon" id="icon" class="form-control" value="{{editMenu.icon}}" />
-    <small class="form-text text-muted">Contoh: fas fa-home</small>
-  </div>
-
-  <div class="mb-3 form-check">
-    <input type="checkbox" name="is_active" id="is_active" class="form-check-input" 
-      {{#if editMenu.is_active}}checked{{/if}} />
-    <label for="is_active" class="form-check-label">Aktif</label>
-  </div>
-
-  <button type="submit" class="btn btn-primary">
-    {{#if editMenu}}Update Menu{{else}}Tambah Menu{{/if}}
-  </button>
-</form>
+  <script>
+    $(document).ready(function () {
+      $('#permissionsTable').DataTable({
+        pageLength: 10,
+        lengthMenu: [5, 10, 25, 50, 100],
+        order: [[0, 'asc']],
+        dom: "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+            "<'row'<'col-sm-12'tr>>" +
+            "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+        buttons: [
+          {
+            extend: 'collection',
+            text: 'Tools',
+            buttons: [
+              'copy',
+              'csv',
+              'excel',
+              'pdf',
+              'print',
+              'colvis'
+            ]
+          }
+        ]
+      });
+    });
+  </script>
+</body>
+</html>
