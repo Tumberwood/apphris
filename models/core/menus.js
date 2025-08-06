@@ -40,13 +40,13 @@ exports.getData = async () => {
 };
 
 // Ambil satu menu untuk edit
-exports.getMenuById = async (id) => {
+exports.getDataById = async (id) => {
   const rows = await queryAsync('SELECT * FROM menus WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert menu baru
-exports.insertMenu = async (menu) => {
+exports.insertData = async (menu) => {
   const { title, link, icon, urutan } = menu;
   const result = await queryAsync(
     'INSERT INTO menus (title, link, icon, urutan) VALUES (?, ?, ?, ?)',
@@ -57,7 +57,7 @@ exports.insertMenu = async (menu) => {
 
 
 // Update menu yang sudah ada
-exports.updateMenu = async (id, menu) => {
+exports.updateData = async (id, menu) => {
   const { title, link, icon, urutan } = menu;
   await queryAsync(
     'UPDATE menus SET title = ?, link = ?, icon = ?, urutan = ? WHERE id = ?',
@@ -66,11 +66,11 @@ exports.updateMenu = async (id, menu) => {
 };
 
 // Hapus menu permanen
-exports.deleteMenu = async (id) => {
+exports.deleteData = async (id) => {
   await queryAsync('DELETE FROM menus WHERE id = ?', [id]);
 };
 
 // Nonaktifkan menu (ubah is_active jadi 0)
-exports.nonaktifMenu = async (id) => {
+exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE menus SET is_active = 0 WHERE id = ?', [id]);
 };

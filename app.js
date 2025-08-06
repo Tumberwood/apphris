@@ -131,9 +131,6 @@ app.get('/dashboard', isLoggedIn, (req, res) => {
   res.render('core/dashboard');
 });
 
-app.get('/menus', isLoggedIn, (req, res) => {
-  res.render('core/menus');
-});
 
 app.get('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/login'));
@@ -176,7 +173,7 @@ app.post('/update-customize', isLoggedIn, (req, res) => {
 });
 
 // Universal GET route
-app.get('/:page', async (req, res) => {
+app.get('/:page', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
   const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
@@ -223,12 +220,12 @@ app.post('/:page', isLoggedIn, async (req, res) => {
     let actionType = '';
     let desc = '';
 
-    if (id && typeof model.updateMenu === 'function') {
-      await model.updateMenu(id, data);
+    if (id && typeof model.updateData === 'function') {
+      await model.updateData(id, data);
       insertedOrUpdatedId = id;
       actionType = 'EDIT';
-    } else if (typeof model.insertMenu === 'function') {
-      insertedOrUpdatedId = await model.insertMenu(data); // dapatkan insertId
+    } else if (typeof model.insertData === 'function') {
+      insertedOrUpdatedId = await model.insertData(data); // dapatkan insertId
       actionType = 'CREATE';
     } else {
       return res.status(400).send('Fungsi insert/update tidak ditemukan di model');
@@ -258,11 +255,11 @@ app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
   const model = require(modelFile);
 
   try {
-    if (typeof model.deleteMenu === 'function') {
-      await model.deleteMenu(id);
+    if (typeof model.deleteData === 'function') {
+      await model.deleteData(id);
       res.redirect(`/${page}`);
     } else {
-      res.status(400).send('deleteMenu function not found in model');
+      res.status(400).send('deleteData function not found in model');
     }
   } catch (err) {
     console.error(`DELETE error on /${page}/delete/${id}:`, err);
@@ -283,8 +280,8 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
   const model = require(modelFile);
 
   try {
-    if (typeof model.nonaktifMenu === 'function') {
-      await model.nonaktifMenu(id);
+    if (typeof model.nonaktifData === 'function') {
+      await model.nonaktifData(id);
 
       // Logging aktivitas
       const logger = new ActivityLogger(page, res.locals); // `res.locals` biasanya sudah menyimpan user info
@@ -292,7 +289,7 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
       
       res.redirect(`/${page}`);
     } else {
-      res.status(400).send('nonaktifMenu function not found in model');
+      res.status(400).send('nonaktifData function not found in model');
     }
   } catch (err) {
     console.error(`NONAKTIF error on /${page}/nonaktif/${id}:`, err);

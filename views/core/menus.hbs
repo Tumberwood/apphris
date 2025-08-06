@@ -15,28 +15,29 @@
 
     <div class="content-wrapper">
       <div class="container">
-        <h2>Kelola Menu</h2>
-
+        <br>
+        <h2>Menu</h2>
+        {{!-- <pre>{{json this}}</pre> --}}
         <table id="menusTable" class="table table-bordered">
           <thead>
             <tr>
+              <th>ID</th>
               <th>Judul</th>
               <th>Link</th>
               <th>Icon</th>
               <th>Urutan</th>
-              <th>User</th>
               <th>Aktif</th>
               <th>Aksi</th>
             </tr>
           </thead>
           <tbody>
-            {{#each menus}}
+            {{#each menus_table}}
             <tr>
+              <td>{{this.id}}</td>
               <td>{{this.title}}</td>
               <td>{{this.link}}</td>
               <td>{{this.icon}}</td>
               <td>{{this.urutan}}</td>
-              <td>{{this.user}}</td>
               <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
               <td>
                 <a href="/menus?edit={{this.id}}" class="btn btn-warning btn-sm">
@@ -139,7 +140,26 @@
       $('#menusTable').DataTable({
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 100],
-        order: [[3, 'asc']], // Urutan default sorting berdasarkan kolom Urutan (index 3)
+        order: [[0, 'asc']],
+        dom: 
+          "<'row mb-2'<'col-sm-6'l>>" + // Show entries
+          "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" + // Buttons & Search
+          "<'row'<'col-sm-12'tr>>" + // Table
+          "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>", // Info & Pagination
+        buttons: [
+          {
+            extend: 'collection',
+            text: 'Tools',
+            buttons: [
+              'copy',
+              'csv',
+              'excel',
+              'pdf',
+              'print',
+              'colvis'
+            ]
+          }
+        ]
       });
     });
   </script>

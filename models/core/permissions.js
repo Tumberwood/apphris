@@ -1,6 +1,6 @@
 const db = require('../../utils/db');
 
-// Ambil semua menu
+// Ambil semua data
 exports.getpermissions = (callback) => {
   const query = 'SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC';
   console.log('MENJALANKAN QUERY:', query);
@@ -14,7 +14,7 @@ exports.getpermissions = (callback) => {
   });
 };
 
-// Ambil menu is_need_login = 1
+// Ambil data is_need_login = 1
 exports.getPagesNeedLogin = async () => {
   const query = 'SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC';
   const results = await queryAsync(query);
@@ -32,21 +32,21 @@ function queryAsync(sql, params = []) {
   });
 }
 
-// Ambil semua menu aktif
+// Ambil semua data aktif
 exports.getData = async () => {
   const rows = await queryAsync('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
   return { permissions_table: rows };
 };
 
-// Ambil satu menu untuk edit
-exports.getMenuById = async (id) => {
+// Ambil satu data untuk edit
+exports.getDataById = async (id) => {
   const rows = await queryAsync('SELECT * FROM permissions WHERE id = ?', [id]);
   return rows[0];
 };
 
-// Insert menu baru
-exports.insertMenu = async (menu) => {
-  const { nama } = menu;
+// Insert data baru
+exports.insertData = async (data) => {
+  const { nama } = data;
   const result = await queryAsync(
     'INSERT INTO permissions (nama) VALUES (?)',
     [nama]
@@ -55,21 +55,21 @@ exports.insertMenu = async (menu) => {
 };
 
 
-// Update menu yang sudah ada
-exports.updateMenu = async (id, menu) => {
-  const { nama } = menu;
+// Update data yang sudah ada
+exports.updateData = async (id, data) => {
+  const { nama } = data;
   await queryAsync(
     'UPDATE permissions SET nama = ? WHERE id = ?',
     [nama, id]
   );
 };
 
-// Hapus menu permanen
-exports.deleteMenu = async (id) => {
+// Hapus data permanen
+exports.deleteData = async (id) => {
   await queryAsync('DELETE FROM permissions WHERE id = ?', [id]);
 };
 
-// Nonaktifkan menu (ubah is_active jadi 0)
-exports.nonaktifMenu = async (id) => {
+// Nonaktifkan data (ubah is_active jadi 0)
+exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE permissions SET is_active = 0 WHERE id = ?', [id]);
 };

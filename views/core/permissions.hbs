@@ -15,11 +15,14 @@
 
     <div class="content-wrapper">
       <div class="container">
+        <br>
         <h2>Permissions</h2>
+        {{!-- <pre>{{json this}}</pre> --}}
 
         <table id="permissionsTable" class="table table-striped table-hover table-bordered display" style="width:100%">
           <thead>
             <tr>
+              <th>ID</th>
               <th>Judul</th>
               <th>Aktif</th>
               <th>Aksi</th>
@@ -28,6 +31,7 @@
           <tbody>
             {{#each permissions_table}}
             <tr>
+              <td>{{this.id}}</td>
               <td>{{this.nama}}</td>
               <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
               <td>
@@ -51,11 +55,11 @@
           </tbody>
         </table>
 
-        <!-- Form tambah/edit menu -->
+        <!-- Form tambah/edit Permission -->
         
         <hr />
 
-        <h3>{{#if editMenu}}Edit Menu{{else}}Tambah Menu Baru{{/if}}</h3>
+        <h3>{{#if editMenu}}Edit Permission{{else}}Tambah Permission Baru{{/if}}</h3>
 
         <form method="POST" action="/permissions">
           {{#if editMenu}}
@@ -63,7 +67,7 @@
           {{/if}}
 
           <div class="mb-3">
-            <label for="nama" class="form-label">Judul Menu</label>
+            <label for="nama" class="form-label">Judul Permission</label>
             <input
               type="text"
               name="nama"
@@ -75,7 +79,7 @@
           </div>
 
           <button type="submit" class="btn btn-primary">
-            {{#if editMenu}}Update Menu{{else}}Tambah Menu{{/if}}
+            {{#if editMenu}}Update Permission{{else}}Tambah Permission{{/if}}
           </button>
         </form>
 
@@ -96,9 +100,11 @@
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 100],
         order: [[0, 'asc']],
-        dom: "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
-            "<'row'<'col-sm-12'tr>>" +
-            "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+        dom: 
+          "<'row mb-2'<'col-sm-6'l>>" + // Show entries
+          "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" + // Buttons & Search
+          "<'row'<'col-sm-12'tr>>" + // Table
+          "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>", // Info & Pagination
         buttons: [
           {
             extend: 'collection',

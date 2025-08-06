@@ -6,6 +6,7 @@ const path = require('path');
 const fs = require('fs'); // <= Penting, tambahkan ini
 const menusModel = require('./models/core/menus');
 const db = require('./utils/db');
+const ActivityLogger = require('./utils/activityLogger');
 
 dotenv.config();
 
@@ -141,6 +142,7 @@ app.get('/logout', (req, res) => {
 // Import handler register dan login dari model
 const handleRegister = require('./models/core/register');
 const handleLogin = require('./models/core/login');
+const { getCipherInfo } = require('crypto');
 
 // Routes untuk proses register dan login
 app.post('/auth/register', handleRegister);
@@ -173,55 +175,6 @@ app.post('/update-customize', isLoggedIn, (req, res) => {
   });
 });
 
-// app.get('/:page', async (req, res, next) => {
-//   const page = req.params.page;
-
-//   // Path model
-//   const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
-//   const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
-
-//   // Path view
-//   const coreView = path.join(__dirname, 'views', 'core', `${page}.hbs`);
-//   const customView = path.join(__dirname, 'views', 'custom', `${page}.hbs`);
-
-//   let modelFile = null;
-//   let viewFile = null;
-
-//   // Cari model dulu
-//   if (fs.existsSync(coreModel)) {
-//     modelFile = coreModel;
-//   } else if (fs.existsSync(customModel)) {
-//     modelFile = customModel;
-//   }
-
-//   // Cari view di core dulu, kalau gak ada coba custom
-//   if (fs.existsSync(coreView)) {
-//     viewFile = coreView;
-//   } else if (fs.existsSync(customView)) {
-//     viewFile = customView;
-//   }
-
-//   if (modelFile && viewFile) {
-//     const model = require(modelFile);
-
-//     let data = {};
-//     if (typeof model.getData === 'function') {
-//       data = await model.getData();
-//     }
-
-//     // Render view dengan path relatif dari folder views
-//     // Misal views/core/menus.hbs maka render 'core/menus'
-//     // Karena hbs registerPartials dan views sudah default folder views
-//     // Jadi perlu path relatif dari 'views' folder
-//     const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile).replace(/\\/g, '/').replace(/\.hbs$/, '');
-
-//     res.render(viewRelativePath, { ...data });
-//   } else {
-//     res.status(404).send('Page not found');
-//   }
-// });
-
-
 // Universal GET route
 app.get('/:page', async (req, res) => {
   const page = req.params.page;
@@ -243,7 +196,7 @@ app.get('/:page', async (req, res) => {
 });
 
 // // Universal POST for insert / update
-app.post('/:page', async (req, res) => {
+app.post('/:page', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
   const customModel = path.join(__dirname, 'models', 'custom', `${page}.js`);
@@ -266,13 +219,24 @@ app.post('/:page', async (req, res) => {
     // Pisahkan id dari data lain
     const { id, ...data } = payload;
 
+    let insertedOrUpdatedId = id;
+    let actionType = '';
+    let desc = '';
+
     if (id && typeof model.updateMenu === 'function') {
       await model.updateMenu(id, data);
+      insertedOrUpdatedId = id;
+      actionType = 'EDIT';
     } else if (typeof model.insertMenu === 'function') {
-      await model.insertMenu(data);
+      insertedOrUpdatedId = await model.insertMenu(data); // dapatkan insertId
+      actionType = 'CREATE';
     } else {
       return res.status(400).send('Fungsi insert/update tidak ditemukan di model');
-    }
+    }    
+
+    // Logging aktivitas
+    const logger = new ActivityLogger(page, res.locals);
+    await logger.log(actionType, insertedOrUpdatedId, desc);
 
     res.redirect(`/${page}`);
   } catch (err) {
@@ -281,9 +245,8 @@ app.post('/:page', async (req, res) => {
   }
 });
 
-
 // Universal POST for delete
-app.post('/:page/delete/:id', async (req, res) => {
+app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const id = req.params.id;
   const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
@@ -308,7 +271,7 @@ app.post('/:page/delete/:id', async (req, res) => {
 });
 
 // Universal POST for nonaktif (set is_active = 0)
-app.post('/:page/nonaktif/:id', async (req, res) => {
+app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const id = req.params.id;
   const coreModel = path.join(__dirname, 'models', 'core', `${page}.js`);
@@ -320,11 +283,16 @@ app.post('/:page/nonaktif/:id', async (req, res) => {
   const model = require(modelFile);
 
   try {
-    if (typeof model.updateMenu === 'function') {
-      await model.updateMenu(id, { is_active: 0 });
+    if (typeof model.nonaktifMenu === 'function') {
+      await model.nonaktifMenu(id);
+
+      // Logging aktivitas
+      const logger = new ActivityLogger(page, res.locals); // `res.locals` biasanya sudah menyimpan user info
+      await logger.log('NONAKTIF', id, ``);
+      
       res.redirect(`/${page}`);
     } else {
-      res.status(400).send('updateMenu function not found in model');
+      res.status(400).send('nonaktifMenu function not found in model');
     }
   } catch (err) {
     console.error(`NONAKTIF error on /${page}/nonaktif/${id}:`, err);
