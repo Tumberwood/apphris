@@ -47,10 +47,10 @@ exports.getDataById = async (id) => {
 
 // Insert menu baru
 exports.insertData = async (menu) => {
-  const { title, link, icon, urutan } = menu;
+  const { title, link, icon, urutan, parent } = menu;
   const result = await queryAsync(
-    'INSERT INTO menus (title, link, icon, urutan) VALUES (?, ?, ?, ?)',
-    [title, link, icon, urutan]
+    'INSERT INTO menus (title, link, icon, urutan, parent) VALUES (?, ?, ?, ?, ?)',
+    [title, link, icon, urutan, parent]
   );
   return result.insertId; // insertId ini akan ada dari mysql
 };
