@@ -143,7 +143,7 @@
 
                   <div class="form-group">
                     <label>Parent Menu</label>
-                    <select name="parent" id="menusParent" class="form-control select2bs4" style="width: 100%;">
+                    <select name="parent" id="menusParent" class="form-control select2" style="width: 100%;">
                       <option value=""></option>
                       {{#each menus_table}}
                         <option value="{{this.id}}">{{this.title}}</option>
@@ -188,7 +188,7 @@
   $(function () {
     
     //Initialize Select2 Elements
-    $('.select2bs4').select2({
+    $('.select2').select2({
       theme: 'bootstrap4',
       minimumResultsForSearch: 0,
       dropdownParent: $('#menusModal') // ID modal kamu
