@@ -58,10 +58,10 @@ exports.insertData = async (menu) => {
 
 // Update menu yang sudah ada
 exports.updateData = async (id, menu) => {
-  const { title, link, icon, urutan } = menu;
+  const { title, link, icon, urutan, parent } = menu;
   await queryAsync(
-    'UPDATE menus SET title = ?, link = ?, icon = ?, urutan = ? WHERE id = ?',
-    [title, link, icon, urutan, id]
+    'UPDATE menus SET title = ?, link = ?, icon = ?, urutan = ?, parent = ? WHERE id = ?',
+    [title, link, icon, urutan, parent, id]
   );
 };
 
