@@ -194,16 +194,6 @@
           </tbody>
         </table>
 
-        <!-- Modal Add Menu (single modal) -->
-        <button
-          type="button"
-          class="btn btn-success mb-3"
-          data-toggle="modal"
-          data-target="#addMenuModal"
-        >
-          <i class="fas fa-plus"></i> Add Menu
-        </button>
-
         <div
           class="modal fade"
           id="addMenuModal"
@@ -301,6 +291,13 @@
             text: 'Tools',
             buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis'],
           },
+          {
+            text: '<i class="fas fa-plus"></i> Add Menu',
+            className: 'btn btn-success',
+            action: function () {
+              $('#addMenuModal').modal('show');
+            }
+          }
         ],
       });
 
