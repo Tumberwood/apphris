@@ -37,10 +37,14 @@ exports.getData = async () => {
   const menus = await queryAsync(`
     SELECT 
       a.*,
-      b.title parent_name
+      b.title parent_name,
+      GROUP_CONCAT(d.nama SEPARATOR ', ') permissions_nama
     FROM menus a
     LEFT JOIN menus b on b.id = a.parent
+    LEFT JOIN menus_permissions c ON c.id_menus = a.id
+    LEFT JOIN permissions d ON d.id = c.id_permissions
     WHERE a.is_active = 1 
+    GROUP BY a.id
     ORDER BY a.id ASC
   `);
 
