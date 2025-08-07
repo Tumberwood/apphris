@@ -70,6 +70,18 @@ exports.getData = async () => {
 };
 
 
+// menu_navbar
+exports.menu_navbar = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.*
+    FROM menus a
+    WHERE a.is_active = 1  AND a.link <> "#"
+    ORDER BY a.id ASC
+  `);
+  return { menu_navbar: rows };
+};
+
 // select2MenuParent
 exports.select2MenuParent = async () => {
   const rows = await queryAsync(`

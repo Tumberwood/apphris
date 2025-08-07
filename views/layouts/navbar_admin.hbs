@@ -14,8 +14,9 @@
       <li class="nav-item d-none d-sm-inline-block">
         <a href="index3.html" class="nav-link">Home</a>
       </li>
-      <li class="nav-item d-none d-sm-inline-block">
-        <a href="#" class="nav-link">Contact</a>
+      <!-- Tombol Menu -->
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-toggle="modal" data-target="#menuNavbarModal">Menu</a>
       </li>
     </ul>
 
@@ -130,7 +131,8 @@
       </li>
       <li class="nav-item">
         <a class="nav-link" href="/logout" role="button">
-          <i class="fas fa-sign-out-alt"></i> Logout
+          <i class="fas fa-sign-out-alt"></i> 
+          <span class="d-none d-sm-inline-block">Logout</span>
         </a>
       </li>
       <li class="nav-item">
@@ -141,3 +143,100 @@
     </ul>
   </nav>
   <!-- /.navbar -->
+  
+<!-- Modal -->
+<div class="modal fade" id="menuNavbarModal" tabindex="-1" role="dialog" aria-labelledby="menuNavbarModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="menuNavbarModalLabel">Daftar Menu</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body p-3">
+        <div class="row g-3" id="menuGrid">
+          {{#each menu_navbar}}
+            {{#if link}}
+              <div class="col-4 col-md-3">
+                <div class="menu-card p-2">
+                  <a href="{{link}}" class="btn btn-light w-100 d-flex flex-column align-items-center justify-content-center">
+                    <i class="{{#if icon}}{{icon}}{{else}}far fa-circle{{/if}}" aria-hidden="true"></i>
+                    <small>{{title}}</small>
+                  </a>
+                </div>
+              </div>
+            {{/if}}
+          {{/each}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Menu card styles */
+.menu-card a {
+  border-radius: 16px;
+  border: none;
+  padding: 14px 0;
+  background-color: #f8f9fa;
+  transition: background-color 0.2s ease-in-out;
+  text-decoration: none;
+  color: #212529;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.menu-card a:hover,
+.menu-card a:focus {
+  background-color: #e2e6ea;
+  color: #0056b3;
+  text-decoration: none;
+}
+
+.menu-card i {
+  font-size: 3.5rem; /* ~56px */
+  line-height: 1;
+}
+
+.menu-card small {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Responsive tweaks */
+@media (max-width: 575.98px) {
+  .menu-card i {
+    font-size: 2.5rem; /* ~40px */
+  }
+  .menu-card small {
+    font-size: 0.8rem;
+    margin-top: 6px;
+  }
+}
+
+/* Batasi tinggi modal-body dan beri scroll saat overflow */
+/* Desktop: max 4 baris (4 kolom * 4 baris) */
+/* Mobile: max 3 baris (3 kolom * 3 baris) */
+.modal-body {
+  overflow-y: auto;
+  padding-right: 0.5rem; /* supaya scroll gak nempel ke icon */
+  /*max-height: calc((3.5rem + 14px + 16px + 12px) * 4); /* icon + padding + margin * 4 baris */
+}
+
+@media (max-width: 575.98px) {
+  .modal-body {
+    max-height: none; /* bebas scroll tanpa batas di mobile */
+    padding-right: 0;
+  }
+}
+</style>
