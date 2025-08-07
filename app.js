@@ -77,7 +77,7 @@ function loadDynamicModel(page) {
 app.set('view engine', 'hbs');
 
 // Middleware parsing
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // Static folder
@@ -256,6 +256,8 @@ app.get('/:page', isLoggedIn, async (req, res) => {
 
 // Universal POST untuk insert/update
 app.post('/:page', isLoggedIn, async (req, res) => {
+  // Tambahkan debug log
+  // console.log(`POST /${req.params.page} body:`, req.body);
   const page = req.params.page;
 
   const model = loadDynamicModel(page);

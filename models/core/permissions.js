@@ -3,12 +3,12 @@ const db = require('../../utils/db');
 // Ambil semua data
 exports.getpermissions = (callback) => {
   const query = 'SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC';
-  console.log('MENJALANKAN QUERY:', query);
+  // console.log('MENJALANKAN QUERY:', query);
   db.query(query, (err, results) => {
     if (err) {
       console.error('QUERY ERROR:', err);
     } else {
-      console.log('HASIL QUERY:', results);
+      // console.log('HASIL QUERY:', results);
     }
     callback(err, results);
   });
@@ -31,12 +31,36 @@ function queryAsync(sql, params = []) {
     });
   });
 }
-
-// Ambil semua data aktif
 exports.getData = async () => {
-  const rows = await queryAsync('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
-  return { permissions_table: rows };
+  const menus = await queryAsync(`
+    SELECT 
+      a.*,
+      b.title parent_name
+    FROM menus a
+    LEFT JOIN menus b on b.id = a.parent
+    WHERE a.is_active = 1 
+    ORDER BY a.id ASC
+  `);
+
+  // Tambahkan selected permission kalau ada id param (untuk edit)
+  if (menus.length === 1) {
+    const menuId = menus[0].id;
+    const permissions = await queryAsync('SELECT id_permissions FROM menus_permissions WHERE id_menus = ?', [menuId]);
+    const selectedIds = permissions.map(p => p.id_permissions);
+
+    const allPermissions = await queryAsync('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
+    allPermissions.forEach(p => {
+      p.selected = selectedIds.includes(p.id);
+    });
+
+    return { menus_table: menus, permissions_table: allPermissions };
+  }
+
+  // default tanpa selected
+  const allPermissions = await queryAsync('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
+  return { menus_table: menus, permissions_table: allPermissions };
 };
+
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {

@@ -3,12 +3,12 @@ const db = require('../../utils/db');
 // Ambil semua menu
 exports.getMenus = (callback) => {
   const query = 'SELECT * FROM menus WHERE is_active = 1 ORDER BY id ASC';
-  console.log('MENJALANKAN QUERY:', query);
+  // console.log('MENJALANKAN QUERY:', query);
   db.query(query, (err, results) => {
     if (err) {
       console.error('QUERY ERROR:', err);
     } else {
-      console.log('HASIL QUERY:', results);
+      // console.log('HASIL QUERY:', results);
     }
     callback(err, results);
   });
@@ -64,24 +64,50 @@ exports.getDataById = async (id) => {
   return rows[0];
 };
 
-// Insert menu baru
-exports.insertData = async (menu) => {
-  const { title, link, icon, urutan, parent, dropdown } = menu;
+// Tambah menu baru dan permission-nya
+exports.insertData = async (data) => {
+  const { title, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+
   const result = await queryAsync(
     'INSERT INTO menus (title, link, icon, urutan, parent, dropdown) VALUES (?, ?, ?, ?, ?, ?)',
     [title, link, icon, urutan, parent, dropdown]
   );
-  return result.insertId; // insertId ini akan ada dari mysql
+
+  const menuId = result.insertId;
+
+  // Insert relasi permission
+  if (permissions.length > 0) {
+    const values = Array.isArray(permissions)
+      ? permissions.map(id => [menuId, id])
+      : [[menuId, permissions]];
+
+    await queryAsync('INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?', [values]);
+  }
+
+  return menuId;
 };
 
+// Update menu dan permission-nya
+exports.updateData = async (id, data) => {
+  const { title, link, icon, urutan, parent, dropdown, permissions = [] } = data;
 
-// Update menu yang sudah ada
-exports.updateData = async (id, menu) => {
-  const { title, link, icon, urutan, parent, dropdown } = menu;
+  // console.log("Permissions diterima:", permissions); // <= Debug di sini
   await queryAsync(
     'UPDATE menus SET title = ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
     [title, link, icon, urutan, parent, dropdown, id]
   );
+
+  // Hapus permission lama
+  await queryAsync('DELETE FROM menus_permissions WHERE id_menus = ?', [id]);
+
+  // Tambahkan yang baru
+  if (permissions.length > 0) {
+    const values = Array.isArray(permissions)
+      ? permissions.map(pid => [id, pid])
+      : [[id, permissions]];
+
+    await queryAsync('INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?', [values]);
+  }
 };
 
 // Hapus menu permanen
@@ -92,4 +118,14 @@ exports.deleteData = async (id) => {
 // Nonaktifkan menu (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE menus SET is_active = 0 WHERE id = ?', [id]);
+};
+
+// Ambil permission ID yang terkait dengan menu tertentu
+exports.getPermissionsByMenuId = async (id_menus) => {
+  const rows = await queryAsync(`
+    SELECT id_permissions 
+    FROM menus_permissions 
+    WHERE id_menus = ?
+  `, [id_menus]);
+  return rows.map(row => row.id_permissions); // hasil: [1, 2, 3]
 };
