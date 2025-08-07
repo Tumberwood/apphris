@@ -31,60 +31,59 @@
                 `View ${capitalize(config.name)}`
             );
 
-config.fields.forEach(field => {
-    let value = data[field] != null ? data[field].toString() : '';
-    const $input = $form.find(`[name="${field}"]`);
+            config.fields.forEach(field => {
+                let value = data[field] != null ? data[field].toString() : '';
+                const $input = $form.find(`[name="${field}"]`);
 
-    // SELECT input
-    if ($input.is('select')) {
-        const isMulti = field.endsWith('[]');
+                // SELECT input
+                if ($input.is('select')) {
+                    const isMulti = field.endsWith('[]');
 
-        if (isMulti) {
-            // Handle SELECT2 MULTI
-            const key = field.replace('[]', '');
-            let arr = data[key];
+                    if (isMulti) {
+                        // Handle SELECT2 MULTI
+                        const key = field.replace('[]', '');
+                        let arr = data[key];
 
-            if (!Array.isArray(arr)) {
-                arr = data.selectedPermissions || [];
-            }
+                        if (!Array.isArray(arr)) {
+                            arr = data.selectedPermissions || [];
+                        }
 
-            $input.val(arr.map(String));
-            $input.prop('disabled', mode === 'view');
+                        $input.val(arr.map(String));
+                        $input.prop('disabled', mode === 'view');
 
-            if (mode === 'view' || mode === 'edit') {
-                $input.trigger('change');
-            }
-        } else {
-            // Handle SELECT biasa
-            const exists = $input.find(`option[value="${value}"]`).length > 0;
-            $input.val(exists ? value : '');
-            $input.prop('disabled', mode === 'view');
+                        if (mode === 'view' || mode === 'edit') {
+                            $input.trigger('change');
+                        }
+                    } else {
+                        // Handle SELECT biasa
+                        const exists = $input.find(`option[value="${value}"]`).length > 0;
+                        $input.val(exists ? value : '');
+                        $input.prop('disabled', mode === 'view');
 
-            if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
-                setTimeout(() => $input.trigger('change'), 0);
-            }
-        }
+                        if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
+                            setTimeout(() => $input.trigger('change'), 0);
+                        }
+                    }
 
-    } else if ($input.is(':radio')) {
-        // RADIO input
-        const $radio = $form.find(`[name="${field}"][type="radio"]`);
-        $radio.prop('checked', false);
+                } else if ($input.is(':radio')) {
+                    // RADIO input
+                    const $radio = $form.find(`[name="${field}"][type="radio"]`);
+                    $radio.prop('checked', false);
 
-        if (value === '' && mode === 'add') {
-            $radio.first().prop('checked', true);
-        } else {
-            $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
-        }
+                    if (value === '' && mode === 'add') {
+                        $radio.first().prop('checked', true);
+                    } else {
+                        $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
+                    }
 
-        $radio.prop('disabled', mode === 'view');
+                    $radio.prop('disabled', mode === 'view');
 
-    } else {
-        // INPUT biasa (text, hidden, etc)
-        $input.val(value);
-        $input.prop('readonly', mode === 'view');
-    }
-});
-
+                } else {
+                    // INPUT biasa (text, hidden, etc)
+                    $input.val(value);
+                    $input.prop('readonly', mode === 'view');
+                }
+            });
 
             $form.find(`[name="id"]`).val(data.id || '');
             $form.attr('action', mode === 'view' ? '#' : config.addUrl);
@@ -153,6 +152,31 @@ config.fields.forEach(field => {
                 const $form = $(config.formId);
                 $form.find('input:not([readonly]), textarea:not([readonly])').first().trigger('focus');
             });
+
+            // Tambahkan event saat modal ditutup
+            $(config.modalId).on('hidden.bs.modal', () => {
+                const $form = $(config.formId);
+                $form[0].reset(); // Reset nilai semua input biasa
+                $form.find('input, textarea').prop('readonly', false); // Aktifkan semua input
+                $form.find('select').prop('disabled', false); // Aktifkan select biasa
+
+                // Reset SELECT2 dan SELECT2 MULTI
+                $form.find('select.select2, select.select2bs4').each(function () {
+                    $(this).val(null).trigger('change');
+                });
+
+                // Reset radio button
+                $form.find('input[type="radio"]').prop('checked', false);
+
+                // Kosongkan hidden input ID (jika ada)
+                $form.find(`[name="id"]`).val('');
+
+                // Optional: sembunyikan tombol Submit/Cancel dan tampilkan Close (opsional)
+                $(config.btnSubmitId).show();
+                $(config.btnCancelId).show();
+                $(config.btnCloseId).hide();
+            });
+
         });
     }
 
