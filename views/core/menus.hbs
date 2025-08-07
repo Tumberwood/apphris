@@ -123,6 +123,7 @@
                   />
                 </div>
 
+                {{!-- Inputan biasa --}}
                 <div class="form-group">
                   <label>Icon</label>
                   <input
@@ -134,6 +135,7 @@
                   <small class="form-text text-muted">Contoh: fas fa-home</small>
                 </div>
 
+                {{!-- number --}}
                 <div class="form-group">
                   <label>Urutan</label>
                   <input
@@ -145,6 +147,7 @@
                   />
                 </div>
 
+                {{!-- select2 Single --}}
                 <div class="form-group">
                   <label>Parent Menu</label>
                   <select name="parent" id="menusParent" class="form-control select2" style="width: 100%;">
@@ -155,12 +158,21 @@
                   </select>
                 </div>
 
+                {{!-- radio --}}
                 <div class="form-group">
                   <label>Dropdown</label>
-                  <select name="dropdown" id="menusDropdown" class="form-control" style="width: 100%;">
-                    <option value="1">Ya</option>
-                    <option value="0">Tidak</option>
-                  </select>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="dropdown" id="dropdownNo" value="0">
+                    <label class="form-check-label" for="dropdownNo">
+                      Tidak
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="dropdown" id="dropdownYes" value="1">
+                    <label class="form-check-label" for="dropdownYes">
+                      Ya
+                    </label>
+                  </div>
                 </div>
 
               </div>

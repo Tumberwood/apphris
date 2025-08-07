@@ -31,18 +31,30 @@
                 `View ${capitalize(config.name)}`
             );
 
-            //Sudah bisa, select2 harus di change dulu ini sudah bisa
             config.fields.forEach(field => {
-                const $input = $form.find(`[name="${field}"]`);
-                if ($input.length) {
-                    $input.val(data[field] || '');
-                    if ($input.hasClass('select2') || $input.hasClass('select2bs4')) {
-                        $input.trigger('change'); // ini supaya select2 terupdate
+                let value = data[field] != null ? data[field].toString() : '';
+
+                const $radio = $form.find(`[name="${field}"][type="radio"]`);
+                if ($radio.length) {
+                    $radio.prop('checked', false); // reset semua radio
+
+                    if (value === '' && mode === 'add') {
+                        // Default ke radio pertama di HTML
+                        $radio.first().prop('checked', true);
+                    } else {
+                        $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
                     }
+                } else {
+                    const $input = $form.find(`[name="${field}"]`);
+                    $input.val(value);
+
+                    if ($input.hasClass('select2') || $input.hasClass('select2bs4')) {
+                        setTimeout(() => $input.trigger('change'), 0);
+                    }
+
                     $input.prop('readonly', mode === 'view');
                 }
             });
-
 
             $form.find(`[name="id"]`).val(data.id || '');
             $form.attr('action', mode === 'view' ? '#' : config.addUrl);
