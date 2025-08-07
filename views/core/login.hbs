@@ -1,27 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Login</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <title>Login | AdminLTE Style</title>
+  {{> template_css}}
 </head>
-<body>
-  {{> navbar}}
-  <div class="container mt-5 d-flex justify-content-center">
-    <div class="card p-4" style="width: 350px;">
-      <h3 class="card-title mb-3 text-center">Login</h3>
+<body class="hold-transition login-page">
+  <div class="login-box">
+    <div class="card card-outline card-primary">
+      <div class="card-header text-center">
+        <a href="#" class="h1"><b>Admin</b>LTE</a>
+      </div>
+      <div class="card-body">
+        <p class="login-box-msg">Sign in to start your session</p>
 
-      {{#if message}}
-      <div class="alert alert-danger">{{message}}</div>
-      {{/if}}
+        {{#if message}}
+          <div class="alert alert-danger">{{message}}</div>
+        {{/if}}
 
-      <form action="/auth/login" method="POST">
-        <input class="form-control mb-3" type="text" name="username" placeholder="Username" required />
-        <input class="form-control mb-3" type="password" name="password" placeholder="Password" required />
-        <button class="btn btn-primary w-100" type="submit">Login</button>
-      </form>
+        <form action="/auth/login" method="POST">
+          <div class="input-group mb-3">
+            <input type="text" name="username" class="form-control" placeholder="Username" required />
+            <div class="input-group-append">
+              <div class="input-group-text">
+                <span class="fas fa-user"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-group mb-3">
+            <input type="password" name="password" class="form-control" placeholder="Password" required />
+            <div class="input-group-append">
+              <div class="input-group-text">
+                <span class="fas fa-lock"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-8">
+              <div class="icheck-primary">
+                <input type="checkbox" id="remember" name="remember" />
+                <label for="remember">Remember Me</label>
+              </div>
+            </div>
+            <div class="col-4">
+              <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="social-auth-links text-center mt-2 mb-3">
+          <a href="#" class="btn btn-block btn-primary">
+            <i class="fab fa-facebook mr-2"></i> Sign in using Facebook
+          </a>
+          <a href="#" class="btn btn-block btn-danger">
+            <i class="fab fa-google-plus mr-2"></i> Sign in using Google+
+          </a>
+        </div>
+
+        <p class="mb-1">
+          <a href="/forgot-password">I forgot my password</a>
+        </p>
+        <p class="mb-0">
+          <a href="/register" class="text-center">Register a new membership</a>
+        </p>
+      </div>
     </div>
   </div>
+  {{> template_js_no_login}}
 </body>
 </html>
