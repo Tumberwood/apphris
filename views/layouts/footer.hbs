@@ -2,8 +2,8 @@
   <!-- /.content-wrapper -->
   <footer class="main-footer">
     <marquee behavior="scroll" direction="right">
-      {{#each permissions_table}}
-        {{nama}}{{#unless @last}} | {{/unless}}
+      {{#each notif_footer_table}}
+        <b style="color: {{color}}">{{keterangan}}</b>{{#unless @last}} | {{/unless}}
       {{/each}}
     </marquee>
   </footer>

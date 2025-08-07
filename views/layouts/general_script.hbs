@@ -26,9 +26,9 @@
             const $btnClose = $(config.btnCloseId);
 
             $label.text(
-                mode === 'add' ? `Tambah ${capitalize(config.name)} Baru` :
-                mode === 'edit' ? `Edit ${capitalize(config.name)}` :
-                `View ${capitalize(config.name)}`
+                mode === 'add' ? `Tambah Data` :
+                mode === 'edit' ? `Edit Data` :
+                `View Data`
             );
 
             config.fields.forEach(field => {
@@ -95,7 +95,7 @@
                 $btnCancel.hide();
                 $btnClose.show();
             } else {
-                $btnSubmit.show().text(mode === 'add' ? `Tambah ${capitalize(config.name)}` : `Update ${capitalize(config.name)}`);
+                $btnSubmit.show().text(mode === 'add' ? `Add` : `Update`);
                 $btnCancel.show();
                 $btnClose.hide();
             }
@@ -120,7 +120,7 @@
                     buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis'],
                     },
                     {
-                    text: `<i class="fas fa-plus"></i> Add ${capitalize(config.name)}`,
+                    text: `<i class="fas fa-plus"></i> Add  Data`,
                     className: 'btn btn-success',
                     action: () => openModal(config, {mode: 'add'}),
                     },
