@@ -34,7 +34,15 @@ function queryAsync(sql, params = []) {
 exports.getData = async () => {
   // Ambil semua permissions aktif
   const permissions = await queryAsync(`
-    SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC
+    SELECT 
+      a.* ,
+    GROUP_CONCAT(d.title SEPARATOR ', ') menus_nama
+    FROM permissions a
+    LEFT JOIN menus_permissions c ON c.id_permissions = a.id
+    LEFT JOIN menus d on d.id = c.id_menus AND d.is_active = 1
+    WHERE a.is_active = 1 
+    GROUP BY a.id
+    ORDER BY a.id ASC
   `);
 
   // Ambil semua menus aktif
@@ -67,25 +75,61 @@ exports.getDataById = async (id) => {
   const rows = await queryAsync('SELECT * FROM permissions WHERE id = ?', [id]);
   return rows[0];
 };
-
-// Insert data baru
+// Insert new data
 exports.insertData = async (data) => {
-  const { nama } = data;
-  const result = await queryAsync(
-    'INSERT INTO permissions (nama) VALUES (?)',
-    [nama]
-  );
-  return result.insertId; // insertId ini akan ada dari mysql
+  const { nama, menus = [] } = data;
+
+  try {
+    const result = await queryAsync(
+      'INSERT INTO permissions (nama) VALUES (?)',
+      [nama]
+    );
+
+    const permissionsId = result.insertId;
+
+    // Insert permission relationships
+    if (menus.length > 0) {
+      const values = Array.isArray(menus)
+        ? menus.map(id => [id, permissionsId])
+        : [[menus, permissionsId]];
+
+      await queryAsync('INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?', [values]);
+    }
+
+    return permissionsId;
+  } catch (error) {
+    // Handle or rethrow the error
+    console.error('Error inserting data:', error);
+    throw error;
+  }
 };
 
-
-// Update data yang sudah ada
+// Update existing data
 exports.updateData = async (id, data) => {
-  const { nama } = data;
-  await queryAsync(
-    'UPDATE permissions SET nama = ? WHERE id = ?',
-    [nama, id]
-  );
+  const { nama, menus = [] } = data;
+
+  try {
+    await queryAsync(
+      'UPDATE permissions SET nama = ? WHERE id = ?',
+      [nama, id]
+    );
+
+    // Delete existing permission relationships first to prevent duplicates
+    await queryAsync('DELETE FROM menus_permissions WHERE id_permissions = ?', [id]);
+
+    // Insert new permission relationships
+    if (menus.length > 0) {
+      const values = Array.isArray(menus)
+        ? menus.map(menuId => [menuId, id])
+        : [[menus, id]];
+
+      await queryAsync('INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?', [values]);
+    }
+  } catch (error) {
+    // Handle or rethrow the error
+    console.error('Error updating data:', error);
+    throw error;
+  }
 };
 
 // Hapus data permanen
