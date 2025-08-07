@@ -143,6 +143,7 @@
                     name="urutan"
                     id="menusUrutan"
                     class="form-control"
+                    min="1" {{!-- artinya lebih dari 0 --}}
                     required
                   />
                 </div>
@@ -178,7 +179,7 @@
                 {{!-- Select2 Multi --}}
                 <div class="form-group">
                   <label>Permissions</label>                  
-                  <select name="permissions[]" id="permissionsSelect" class="form-control select2bs4" multiple="multiple">
+                  <select name="permissions[]" id="permissionsSelect" class="form-control select2bs4" multiple="multiple" required>
                     {{#each permissions_table}}
                       <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.nama}}</option>
                     {{/each}}
