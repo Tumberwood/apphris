@@ -31,11 +31,35 @@ function queryAsync(sql, params = []) {
     });
   });
 }
-
-// Ambil semua data aktif
 exports.getData = async () => {
-  const rows = await queryAsync('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
-  return { permissions_table: rows };
+  // Ambil semua permissions aktif
+  const permissions = await queryAsync(`
+    SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC
+  `);
+
+  // Ambil semua menus aktif
+  const menus = await queryAsync(`SELECT * FROM menus WHERE is_active = 1 ORDER BY id ASC
+  `);
+
+  // Ambil relasi menus_permissions
+  const menusPermissions = await queryAsync('SELECT id_menus, id_permissions FROM menus_permissions');
+
+  // Buat map id_permissions ke array id_menus
+  const mapPermissionMenus = {};
+  menusPermissions.forEach(mp => {
+    if (!mapPermissionMenus[mp.id_permissions]) mapPermissionMenus[mp.id_permissions] = [];
+    mapPermissionMenus[mp.id_permissions].push(mp.id_menus);
+  });
+
+  // Tambahkan property selectedMenus ke tiap permission
+  permissions.forEach(permission => {
+    permission.selectedMenus = mapPermissionMenus[permission.id] || [];
+  });
+
+  return {
+    permissions_table: permissions,
+    menus_table: menus,
+  };
 };
 
 // Ambil satu data untuk edit

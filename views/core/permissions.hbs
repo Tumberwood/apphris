@@ -108,6 +108,17 @@
                               required
                             />
                           </div>
+                          
+                          {{!-- Select2 Multi --}}
+                          <div class="form-group">
+                            <label>Menus</label>                  
+                            <select name="menus[]" id="menusSelect" class="form-control select2bs4" multiple="multiple" required>
+                              {{#each menus_table}}
+                                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.title}}</option>
+                              {{/each}}
+                            </select>
+                          </div>
+                          
                         </div>
 
                         <div class="modal-footer">
@@ -142,7 +153,7 @@
   const configs = [
     {
       name: "permissions", //table permissions
-      fields: ['nama'], //fieldnya
+      fields: ['nama', 'menus[]'], //fieldnya
       addUrl: "/permissions",
       nonaktifUrlPrefix: "/permissions/nonaktif/"
     }

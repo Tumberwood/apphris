@@ -45,7 +45,9 @@
                         let arr = data[key];
 
                         if (!Array.isArray(arr)) {
-                            arr = data.selectedPermissions || [];
+                            // Dinamis fallback ke data.selected + Capitalize(key)
+                            const fallbackKey = 'selected' + capitalize(key);
+                            arr = data[fallbackKey] || [];
                         }
 
                         $input.val(arr.map(String));
