@@ -33,3 +33,44 @@
   
   <!-- Bootstrap Color Picker -->
   <link rel="stylesheet" href="../public/plugins/bootstrap-colorpicker/css/bootstrap-colorpicker.min.css">
+
+  {{!-- Dark Model Select2 --}}
+  <style>
+    /* Container select2 (all types) di dark mode */
+    body.dark-mode .select2-container--bootstrap4.select2-container--focus .select2-selection,
+    body.dark-mode .select2-container--bootstrap4 .select2-selection {
+      background-color: #343a40; /* gelap */
+      border-color: #495057;
+      color: #f8f9fa; /* terang */
+    }
+
+    /* Placeholder warna terang */
+    body.dark-mode .select2-container--bootstrap4.select2-container--focus .select2-selection__placeholder,
+    body.dark-mode .select2-container--bootstrap4 .select2-selection__placeholder {
+      color: #adb5bd;
+    }
+
+    /* Item yg dipilih warna background (hanya multiple) */
+    body.dark-mode .select2-container--bootstrap4 .select2-selection__choice {
+      background-color: #495057;
+      border: 1px solid #6c757d;
+      color: #f8f9fa;
+    }
+
+    /* Dropdown hasil pencarian */
+    body.dark-mode .select2-container--bootstrap4 .select2-results__option {
+      color: #f8f9fa;
+      background-color: #343a40;
+    }
+
+    /* Dropdown option yg ter-highlight */
+    body.dark-mode .select2-container--bootstrap4 .select2-results__option--highlighted[aria-selected] {
+      background-color: #007bff; /* biru terang */
+      color: white;
+    }
+
+    /* Text color putih untuk single select (bukan multiple) */
+    body.dark-mode .select2-container--bootstrap4 .select2-selection.select2-selection--single .select2-selection__rendered {
+      color: #fff;
+    }
+  </style>

@@ -66,6 +66,23 @@
     $('.select2').select2(); // ini default
     $('.select2bs4').select2({ theme: 'bootstrap4' }); // ini wajib untuk tema adminLTE 3
 
+    // Init khusus untuk navbar search dengan opsi spesifik
+    $('#menuSearchNavbar').select2({
+      placeholder: "Pilih Menu...",
+      allowClear: true,
+      dropdownAutoWidth: true,
+      width: 'resolve',
+      theme: 'bootstrap4'
+    });
+
+    // Event redirect ketika pilih menu
+    $('#menuSearchNavbar').on('select2:select', function (e) {
+      var url = $(this).val();
+      if (url) {
+        window.location.href = url;
+      }
+    });
+    
     const customize = {{{json customize}}};
 
     const settings = [
