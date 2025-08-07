@@ -31,42 +31,60 @@
                 `View ${capitalize(config.name)}`
             );
 
-            config.fields.forEach(field => {
-                let value = data[field] != null ? data[field].toString() : '';
+config.fields.forEach(field => {
+    let value = data[field] != null ? data[field].toString() : '';
+    const $input = $form.find(`[name="${field}"]`);
 
-                const $radio = $form.find(`[name="${field}"][type="radio"]`);
-                if ($radio.length) {
-                    $radio.prop('checked', false); // reset semua radio
-                    if (value === '' && mode === 'add') {
-                        $radio.first().prop('checked', true);
-                    } else {
-                        $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
-                    }
+    // SELECT input
+    if ($input.is('select')) {
+        const isMulti = field.endsWith('[]');
 
-                    // Disable radio in view mode
-                    $radio.prop('disabled', mode === 'view');
-                } else {
-                    const $input = $form.find(`[name="${field}"]`);
-                    $input.val(value);
+        if (isMulti) {
+            // Handle SELECT2 MULTI
+            const key = field.replace('[]', '');
+            let arr = data[key];
 
-                    // Jika select2
-                    if ($input.hasClass('select2') || $input.hasClass('select2bs4')) {
-                        if (mode === 'view') {
-                            $input.prop('disabled', true); // disable select2
-                        } else {
-                            $input.prop('disabled', false);
-                        }
+            if (!Array.isArray(arr)) {
+                arr = data.selectedPermissions || [];
+            }
 
-                        setTimeout(() => $input.trigger('change'), 0);
-                    } else if ($input.is('select')) {
-                        // Untuk select biasa
-                        $input.prop('disabled', mode === 'view');
-                    } else {
-                        // Input atau textarea biasa
-                        $input.prop('readonly', mode === 'view');
-                    }
-                }
-            });
+            $input.val(arr.map(String));
+            $input.prop('disabled', mode === 'view');
+
+            if (mode === 'view' || mode === 'edit') {
+                $input.trigger('change');
+            }
+        } else {
+            // Handle SELECT biasa
+            const exists = $input.find(`option[value="${value}"]`).length > 0;
+            $input.val(exists ? value : '');
+            $input.prop('disabled', mode === 'view');
+
+            if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
+                setTimeout(() => $input.trigger('change'), 0);
+            }
+        }
+
+    } else if ($input.is(':radio')) {
+        // RADIO input
+        const $radio = $form.find(`[name="${field}"][type="radio"]`);
+        $radio.prop('checked', false);
+
+        if (value === '' && mode === 'add') {
+            $radio.first().prop('checked', true);
+        } else {
+            $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
+        }
+
+        $radio.prop('disabled', mode === 'view');
+
+    } else {
+        // INPUT biasa (text, hidden, etc)
+        $input.val(value);
+        $input.prop('readonly', mode === 'view');
+    }
+});
+
 
             $form.find(`[name="id"]`).val(data.id || '');
             $form.attr('action', mode === 'view' ? '#' : config.addUrl);

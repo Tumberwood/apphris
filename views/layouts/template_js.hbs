@@ -51,6 +51,11 @@
 
 <script>
   $(document).ready(function () {
+    
+    $.fn.modal.Constructor.prototype._enforceFocus = function() {};
+    $('.select2').select2(); // ini default
+    $('.select2bs4').select2({ theme: 'bootstrap4' }); // ini wajib untuk tema adminLTE 3
+
     const customize = {{{json customize}}};
 
     const settings = [

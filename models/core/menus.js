@@ -32,9 +32,9 @@ function queryAsync(sql, params = []) {
   });
 }
 
-// Ambil semua menu aktif
+// Contoh ambil menus plus permissions yg dipilih
 exports.getData = async () => {
-  const rows = await queryAsync(`
+  const menus = await queryAsync(`
     SELECT 
       a.*,
       b.title parent_name
@@ -43,8 +43,28 @@ exports.getData = async () => {
     WHERE a.is_active = 1 
     ORDER BY a.id ASC
   `);
-  return { menus_table: rows };
+
+  // Ambil semua permissions aktif
+  const allPermissions = await queryAsync('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
+
+  // Ambil semua menus_permissions sekali saja
+  const menusPermissions = await queryAsync('SELECT id_menus, id_permissions FROM menus_permissions');
+
+  // Buat map id_menus ke array permission id
+  const mapMenuPermissions = {};
+  menusPermissions.forEach(mp => {
+    if (!mapMenuPermissions[mp.id_menus]) mapMenuPermissions[mp.id_menus] = [];
+    mapMenuPermissions[mp.id_menus].push(mp.id_permissions);
+  });
+
+  // Tambahkan property selectedPermissions ke setiap menu
+  menus.forEach(menu => {
+    menu.selectedPermissions = mapMenuPermissions[menu.id] || [];
+  });
+
+  return { menus_table: menus, permissions_table: allPermissions };
 };
+
 
 // select2MenuParent
 exports.select2MenuParent = async () => {

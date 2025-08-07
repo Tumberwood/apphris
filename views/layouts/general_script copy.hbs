@@ -1,0 +1,141 @@
+<script> 
+    function setupJs(configs) {
+    
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Generate selector dan ID dari nama
+        configs.forEach(config => {
+            config.tableSelector = `#${config.name}Table`;
+            config.modalId = `#${config.name}Modal`;
+            config.formId = `#${config.name}Form`;
+            config.modalLabelId = `#${config.name}ModalLabel`;
+            config.idInputId = `#${config.name}Id`;
+            config.btnSubmitId = `#btnSubmit${capitalize(config.name)}`;
+            config.btnCancelId = `#btnCancel${capitalize(config.name)}`;
+            config.btnCloseId = `#btnClose${capitalize(config.name)}`;
+        });
+
+        function openModal(config, {mode, data = {}}) {
+            const $modal = $(config.modalId);
+            const $form = $(config.formId);
+            const $label = $(config.modalLabelId);
+            const $btnSubmit = $(config.btnSubmitId);
+            const $btnCancel = $(config.btnCancelId);
+            const $btnClose = $(config.btnCloseId);
+
+            $label.text(
+                mode === 'add' ? `Tambah ${capitalize(config.name)} Baru` :
+                mode === 'edit' ? `Edit ${capitalize(config.name)}` :
+                `View ${capitalize(config.name)}`
+            );
+
+            config.fields.forEach(field => {
+                let value = data[field] != null ? data[field].toString() : '';
+
+                const $radio = $form.find(`[name="${field}"][type="radio"]`);
+                if ($radio.length) {
+                    $radio.prop('checked', false); // reset semua radio
+                    if (value === '' && mode === 'add') {
+                        $radio.first().prop('checked', true);
+                    } else {
+                        $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
+                    }
+
+                    // Disable radio in view mode
+                    $radio.prop('disabled', mode === 'view');
+                } else {
+                    const $input = $form.find(`[name="${field}"]`);
+                    $input.val(value);
+
+                    // Jika select2
+                    if ($input.hasClass('select2') || $input.hasClass('select2bs4')) {
+                        if (mode === 'view') {
+                            $input.prop('disabled', true); // disable select2
+                        } else {
+                            $input.prop('disabled', false);
+                        }
+
+                        setTimeout(() => $input.trigger('change'), 0);
+                    } else if ($input.is('select')) {
+                        // Untuk select biasa
+                        $input.prop('disabled', mode === 'view');
+                    } else {
+                        // Input atau textarea biasa
+                        $input.prop('readonly', mode === 'view');
+                    }
+                }
+            });
+
+            $form.find(`[name="id"]`).val(data.id || '');
+            $form.attr('action', mode === 'view' ? '#' : config.addUrl);
+
+            if (mode === 'view') {
+                $btnSubmit.hide();
+                $btnCancel.hide();
+                $btnClose.show();
+            } else {
+                $btnSubmit.show().text(mode === 'add' ? `Tambah ${capitalize(config.name)}` : `Update ${capitalize(config.name)}`);
+                $btnCancel.show();
+                $btnClose.hide();
+            }
+
+            $modal.modal('show');
+        }
+
+        configs.forEach(config => {
+            $(config.tableSelector).DataTable({
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50, 100],
+                order: [[0, 'asc']],
+                dom:
+                    "<'row mb-2'<'col-sm-6'l>>" +
+                    "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+                buttons: [
+                    {
+                    extend: 'collection',
+                    text: 'Tools',
+                    buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis'],
+                    },
+                    {
+                    text: `<i class="fas fa-plus"></i> Add ${capitalize(config.name)}`,
+                    className: 'btn btn-success',
+                    action: () => openModal(config, {mode: 'add'}),
+                    },
+                ],
+            });
+
+            $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
+                const jsonStr = $(this).attr('data-all');
+                console.log(jsonStr);
+                let data = {};
+                try {
+                    data = JSON.parse(jsonStr);
+                } catch (e) {
+                    console.error("Gagal parse JSON dari data-all:", e);
+                }
+                openModal(config, {mode: 'view', data});
+            });
+
+            $(document).on('click', `.btnEdit${capitalize(config.name)}`, function () {
+                const jsonStr = $(this).attr('data-all');
+                let data = {};
+                try {
+                    data = JSON.parse(jsonStr);
+                } catch (e) {
+                    console.error("Gagal parse JSON dari data-all:", e);
+                }
+                openModal(config, {mode: 'edit', data});
+            });
+
+            $(config.modalId).on('shown.bs.modal', () => {
+                const $form = $(config.formId);
+                $form.find('input:not([readonly]), textarea:not([readonly])').first().trigger('focus');
+            });
+        });
+    }
+
+</script>
