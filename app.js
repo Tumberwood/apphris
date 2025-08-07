@@ -10,7 +10,18 @@ const cookieParser = require('cookie-parser');
 
 dotenv.config();
 const app = express();
+
+// Middleware parsing
 app.use(cookieParser());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+// Session setup
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'secret_key_anda',
+  resave: false,
+  saveUninitialized: true,
+}));
 
 // Setup partials untuk hbs
 hbs.registerPartials(path.join(__dirname, 'views/layouts'));
@@ -77,21 +88,10 @@ function loadDynamicModel(page) {
 // Set view engine
 app.set('view engine', 'hbs');
 
-// Middleware parsing
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
-
 // Static folder
 app.use('/public', express.static(path.join(__dirname, 'public')));
 
-// Session setup
-app.use(session({
-  secret: process.env.SESSION_SECRET || 'secret_key_anda',
-  resave: false,
-  saveUninitialized: true,
-}));
-
-// Cek remember_token dari cookie kalau belum login
+// Middleware cek remember_token dari cookie dan set session jika belum login
 app.use((req, res, next) => {
   if (req.session.loggedin) return next();
 
@@ -105,8 +105,22 @@ app.use((req, res, next) => {
     req.session.loggedin = true;
     req.session.userId = user.id;
     req.session.userName = user.name;
+
+    console.log('Session after set:', req.session); // Debug
     next();
   });
+});
+
+// Middleware assign userName dan userId ke res.locals supaya bisa diakses di template
+app.use((req, res, next) => {
+  if (req.session.loggedin) {
+    res.locals.userName = req.session.userName;
+    res.locals.userId = req.session.userId;
+  } else {
+    res.locals.userName = null;
+    res.locals.userId = null;
+  }
+  next();
 });
 
 // Middleware inject semua function model yang tanpa parameter ke res.locals
@@ -147,20 +161,18 @@ async function loadAllModelFunctions() {
 // Pasang middleware loadAllModelFunctions sebelum route agar res.locals terisi
 app.use(async (req, res, next) => {
   try {
-    // Jika user belum login, skip load semua model function
     if (!req.session.loggedin) {
       res.locals.menus = [];
       res.locals.customize = null;
       return next();
     }
 
-    // Load semua fungsi model tanpa parameter dan inject ke res.locals
     const allData = await loadAllModelFunctions();
     Object.entries(allData).forEach(([key, value]) => {
       res.locals[key] = value;
     });
 
-    // Ambil menu dinamis juga (callback style)
+    // Ambil menu dinamis (callback)
     const menusModel = loadModel(path.join(__dirname, 'models/core/menus'));
     menusModel.getMenus((err, menus) => {
       if (err) {
@@ -210,7 +222,6 @@ app.get('/dashboard', isLoggedIn, (req, res) => {
 app.get('/logout', (req, res) => {
   const userId = req.session.userId;
 
-  // Hapus remember_token dari DB
   db.query('UPDATE users SET remember_token = NULL WHERE id = ?', [userId], () => {
     res.clearCookie('remember_token');
     req.session.destroy(() => res.redirect('/login'));
@@ -266,7 +277,6 @@ app.post('/forgot-password/send', async (req, res) => {
       return res.redirect('/forgot-password?error=' + encodeURIComponent('Email wajib diisi'));
     }
 
-    // Jalankan proses request reset password dari model
     const result = await forgotPasswordModel.sendResetEmail(email);
 
     if (result.success) {
@@ -342,8 +352,6 @@ app.get('/:page', isLoggedIn, async (req, res) => {
 
 // Universal POST untuk insert/update
 app.post('/:page', isLoggedIn, async (req, res) => {
-  // Tambahkan debug log
-  // console.log(`POST /${req.params.page} body:`, req.body);
   const page = req.params.page;
 
   const model = loadDynamicModel(page);
