@@ -37,22 +37,34 @@
                 const $radio = $form.find(`[name="${field}"][type="radio"]`);
                 if ($radio.length) {
                     $radio.prop('checked', false); // reset semua radio
-
                     if (value === '' && mode === 'add') {
-                        // Default ke radio pertama di HTML
                         $radio.first().prop('checked', true);
                     } else {
                         $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
                     }
+
+                    // Disable radio in view mode
+                    $radio.prop('disabled', mode === 'view');
                 } else {
                     const $input = $form.find(`[name="${field}"]`);
                     $input.val(value);
 
+                    // Jika select2
                     if ($input.hasClass('select2') || $input.hasClass('select2bs4')) {
-                        setTimeout(() => $input.trigger('change'), 0);
-                    }
+                        if (mode === 'view') {
+                            $input.prop('disabled', true); // disable select2
+                        } else {
+                            $input.prop('disabled', false);
+                        }
 
-                    $input.prop('readonly', mode === 'view');
+                        setTimeout(() => $input.trigger('change'), 0);
+                    } else if ($input.is('select')) {
+                        // Untuk select biasa
+                        $input.prop('disabled', mode === 'view');
+                    } else {
+                        // Input atau textarea biasa
+                        $input.prop('readonly', mode === 'view');
+                    }
                 }
             });
 

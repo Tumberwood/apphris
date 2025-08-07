@@ -46,6 +46,18 @@ exports.getData = async () => {
   return { menus_table: rows };
 };
 
+// select2MenuParent
+exports.select2MenuParent = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.*
+    FROM menus a
+    WHERE a.is_active = 1  AND a.dropdown = 1
+    ORDER BY a.id ASC
+  `);
+  return { select2MenuParent: rows };
+};
+
 // Ambil satu menu untuk edit
 exports.getDataById = async (id) => {
   const rows = await queryAsync('SELECT * FROM menus WHERE id = ?', [id]);

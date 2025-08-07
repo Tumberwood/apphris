@@ -3,7 +3,7 @@ const session = require('express-session');
 const dotenv = require('dotenv');
 const hbs = require('hbs');
 const path = require('path');
-const fs = require('fs'); // Penting
+const fs = require('fs');
 const db = require('./utils/db');
 const ActivityLogger = require('./utils/activityLogger');
 
@@ -11,13 +11,11 @@ dotenv.config();
 
 const app = express();
 
-// Setup partials layout untuk hbs
+// Setup partials untuk hbs
 hbs.registerPartials(path.join(__dirname, 'views/layouts'));
 
-// Helper untuk debugging JSON di template hbs
-hbs.registerHelper('json', function(context) {
-  return JSON.stringify(context, null, 2);
-});
+// Helper untuk debug JSON di template hbs
+hbs.registerHelper('json', (context) => JSON.stringify(context, null, 2));
 
 // Fungsi ubah array flat menu jadi tree berdasarkan parent-child relationship
 function buildMenuTree(menus) {
@@ -39,14 +37,14 @@ function buildMenuTree(menus) {
   return roots;
 }
 
-// Fungsi untuk tandai menu aktif berdasarkan current path
+// Tandai menu aktif berdasarkan current path
 function markActiveMenus(menus, currentPath) {
   return menus.map(menu => {
     const isActive = menu.link === currentPath;
 
     const children = (menu.children || []).map(child => ({
       ...child,
-      active: child.link === currentPath
+      active: child.link === currentPath,
     }));
 
     const parentActive = children.some(child => child.active);
@@ -54,7 +52,7 @@ function markActiveMenus(menus, currentPath) {
     return {
       ...menu,
       active: isActive || parentActive,
-      children
+      children,
     };
   });
 }
@@ -65,7 +63,7 @@ function loadModel(modelPath) {
   return require(modelPath);
 }
 
-// Untuk models/core dan models/custom yang dinamis
+// Load model dari core atau custom
 function loadDynamicModel(page) {
   const coreModelPath = path.join(__dirname, 'models', 'core', `${page}.js`);
   const customModelPath = path.join(__dirname, 'models', 'custom', `${page}.js`);
@@ -75,7 +73,7 @@ function loadDynamicModel(page) {
   return null;
 }
 
-// Set view engine ke hbs
+// Set view engine
 app.set('view engine', 'hbs');
 
 // Middleware parsing
@@ -92,39 +90,88 @@ app.use(session({
   saveUninitialized: true,
 }));
 
-// Middleware inject data ke res.locals untuk semua view
+// Middleware inject data umum ke res.locals (user session dsb)
 app.use((req, res, next) => {
   res.locals.userName = req.session.userName || null;
   res.locals.userId = req.session.userId || null;
+  next();
+});
 
-  if (!req.session.loggedin) {
-    res.locals.menus = [];
-    res.locals.customize = null;
-    return next();
+// Middleware inject semua function model yang tanpa parameter ke res.locals
+async function loadAllModelFunctions() {
+  const modelsDirCore = path.join(__dirname, 'models/core');
+  const modelsDirCustom = path.join(__dirname, 'models/custom');
+  const modelsDirs = [modelsDirCore, modelsDirCustom];
+
+  const results = {};
+
+  for (const dir of modelsDirs) {
+    const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
+
+    for (const file of files) {
+      const modelPath = path.join(dir, file);
+      delete require.cache[require.resolve(modelPath)];
+      const model = require(modelPath);
+
+      for (const key of Object.keys(model)) {
+        const fn = model[key];
+        if (typeof fn === 'function' && fn.length === 0) {
+          try {
+            const data = await fn();
+            if (data && typeof data === 'object') {
+              Object.assign(results, data);
+            }
+          } catch (err) {
+            console.error(`Error loading ${key} from ${file}:`, err);
+          }
+        }
+      }
+    }
   }
 
-  // Karena menusModel statis di awal, kita ganti jadi dinamis juga biar reload saat dev
-  const menusModel = loadModel(path.join(__dirname, 'models/core/menus'));
+  return results;
+}
 
-  menusModel.getMenus((err, menus) => {
-    if (err) {
+// Pasang middleware loadAllModelFunctions sebelum route agar res.locals terisi
+app.use(async (req, res, next) => {
+  try {
+    // Jika user belum login, skip load semua model function
+    if (!req.session.loggedin) {
       res.locals.menus = [];
-    } else {
-      const tree = buildMenuTree(menus);
-      res.locals.menus = markActiveMenus(tree, req.path);
+      res.locals.customize = null;
+      return next();
     }
 
-    const userId = req.session.userId;
-    db.query('SELECT * FROM user_customize WHERE id_users = ?', [userId], (err, results) => {
-      if (err) {
-        console.log(err);
-        res.locals.customize = null;
-      } else {
-        res.locals.customize = results.length > 0 ? results[0] : null;
-      }
-      next();
+    // Load semua fungsi model tanpa parameter dan inject ke res.locals
+    const allData = await loadAllModelFunctions();
+    Object.entries(allData).forEach(([key, value]) => {
+      res.locals[key] = value;
     });
-  });
+
+    // Ambil menu dinamis juga (callback style)
+    const menusModel = loadModel(path.join(__dirname, 'models/core/menus'));
+    menusModel.getMenus((err, menus) => {
+      if (err) {
+        res.locals.menus = [];
+      } else {
+        const tree = buildMenuTree(menus);
+        res.locals.menus = markActiveMenus(tree, req.path);
+      }
+
+      const userId = req.session.userId;
+      db.query('SELECT * FROM user_customize WHERE id_users = ?', [userId], (err, results) => {
+        if (err) {
+          console.error(err);
+          res.locals.customize = null;
+        } else {
+          res.locals.customize = results.length > 0 ? results[0] : null;
+        }
+        next();
+      });
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Middleware cek login
@@ -152,11 +199,11 @@ app.get('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/login'));
 });
 
-// Import handler register dan login dari model (tidak perlu reload karena ini fixed)
+// Import handler register dan login dari model (fixed)
 const handleRegister = require('./models/core/register');
 const handleLogin = require('./models/core/login');
 
-// Routes untuk proses register dan login
+// Routes proses register dan login
 app.post('/auth/register', handleRegister);
 app.post('/auth/login', handleLogin);
 
@@ -186,11 +233,11 @@ app.post('/update-customize', isLoggedIn, (req, res) => {
   });
 });
 
-// Universal GET route (dengan loadModel supaya reload model terbaru)
+// Universal GET route (pakai loadDynamicModel supaya reload model terbaru)
 app.get('/:page', isLoggedIn, async (req, res) => {
   const page = req.params.page;
 
-  // Cari model dan view
+  // Cari view core dan custom
   const coreView = path.join(__dirname, 'views', 'core', `${page}.hbs`);
   const customView = path.join(__dirname, 'views', 'custom', `${page}.hbs`);
   const viewFile = fs.existsSync(coreView) ? coreView : fs.existsSync(customView) ? customView : null;
@@ -202,13 +249,12 @@ app.get('/:page', isLoggedIn, async (req, res) => {
 
   const data = typeof model.getData === 'function' ? await model.getData() : {};
 
-  // Hitung relative view path dari folder views, hilangkan ekstensi .hbs
   const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile).replace(/\\/g, '/').replace(/\.hbs$/, '');
 
   res.render(viewRelativePath, { ...data });
 });
 
-// Universal POST untuk insert/update (pakai loadModel agar reload)
+// Universal POST untuk insert/update
 app.post('/:page', isLoggedIn, async (req, res) => {
   const page = req.params.page;
 
@@ -218,7 +264,7 @@ app.post('/:page', isLoggedIn, async (req, res) => {
   try {
     const payload = { ...req.body };
 
-    // Normalisasi checkbox 'on' jadi 1 dan undefined jadi 0
+    // Normalisasi checkbox
     for (const key in payload) {
       if (payload[key] === 'on') payload[key] = 1;
       else if (payload[key] === undefined) payload[key] = 0;
@@ -228,7 +274,6 @@ app.post('/:page', isLoggedIn, async (req, res) => {
 
     let insertedOrUpdatedId = id;
     let actionType = '';
-    let desc = '';
 
     if (id && typeof model.updateData === 'function') {
       await model.updateData(id, data);
@@ -243,7 +288,7 @@ app.post('/:page', isLoggedIn, async (req, res) => {
 
     // Logging aktivitas
     const logger = new ActivityLogger(page, res.locals);
-    await logger.log(actionType, insertedOrUpdatedId, desc);
+    await logger.log(actionType, insertedOrUpdatedId, '');
 
     res.redirect(`/${page}`);
   } catch (err) {
@@ -252,7 +297,7 @@ app.post('/:page', isLoggedIn, async (req, res) => {
   }
 });
 
-// Universal POST untuk delete (pakai loadModel)
+// Universal POST untuk delete
 app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const id = req.params.id;
@@ -273,7 +318,7 @@ app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
   }
 });
 
-// Universal POST untuk nonaktif (set is_active = 0)
+// Universal POST untuk nonaktif
 app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
   const page = req.params.page;
   const id = req.params.id;
@@ -287,7 +332,7 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
 
       // Logging aktivitas
       const logger = new ActivityLogger(page, res.locals);
-      await logger.log('NONAKTIF', id, ``);
+      await logger.log('NONAKTIF', id, '');
 
       res.redirect(`/${page}`);
     } else {
@@ -299,7 +344,7 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
   }
 });
 
-// Jalankan server di port 5000
+// Jalankan server
 app.listen(5000, () => {
   console.log('Server berjalan di http://localhost:5000');
 });
