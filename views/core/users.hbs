@@ -30,6 +30,7 @@
                       <tr>
                         <th>ID</th>
                         <th>Username</th>
+                        <th>Permissions</th>
                         <th>Aktif</th>
                         <th>Aksi</th>
                       </tr>
@@ -39,6 +40,7 @@
                       <tr>
                         <td>{{this.id}}</td>
                         <td>{{this.username}}</td>
+                        <td>{{this.permissions_nama}}</td>
                         <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
                         <td>
                           <!-- Tombol View -->
@@ -108,6 +110,16 @@
                               required
                             />
                           </div>
+
+                          {{!-- Select2 Multi --}}
+                          <div class="form-group">
+                            <label>Permissions</label>                  
+                            <select name="permissions[]" id="permissionsSelect" class="form-control select2bs4" multiple="multiple" required>
+                              {{#each permissions_table}}
+                                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.nama}}</option>
+                              {{/each}}
+                            </select>
+                          </div>
                         </div>
 
                         <div class="modal-footer">
@@ -142,7 +154,7 @@
   const configs = [
     {
       name: "users", //table users
-      fields: ['username'], //fieldnya
+      fields: ['username', 'permissions[]'], //fieldnya
       addUrl: "/users",
       nonaktifUrlPrefix: "/users/nonaktif/"
     }
