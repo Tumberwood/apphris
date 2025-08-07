@@ -6,10 +6,11 @@ const path = require('path');
 const fs = require('fs');
 const db = require('./utils/db');
 const ActivityLogger = require('./utils/activityLogger');
+const cookieParser = require('cookie-parser');
 
 dotenv.config();
-
 const app = express();
+app.use(cookieParser());
 
 // Setup partials untuk hbs
 hbs.registerPartials(path.join(__dirname, 'views/layouts'));
@@ -90,11 +91,22 @@ app.use(session({
   saveUninitialized: true,
 }));
 
-// Middleware inject data umum ke res.locals (user session dsb)
+// Cek remember_token dari cookie kalau belum login
 app.use((req, res, next) => {
-  res.locals.userName = req.session.userName || null;
-  res.locals.userId = req.session.userId || null;
-  next();
+  if (req.session.loggedin) return next();
+
+  const token = req.cookies?.remember_token;
+  if (!token) return next();
+
+  db.query('SELECT * FROM users WHERE remember_token = ?', [token], (err, results) => {
+    if (err || results.length === 0) return next();
+
+    const user = results[0];
+    req.session.loggedin = true;
+    req.session.userId = user.id;
+    req.session.userName = user.name;
+    next();
+  });
 });
 
 // Middleware inject semua function model yang tanpa parameter ke res.locals
@@ -196,7 +208,13 @@ app.get('/dashboard', isLoggedIn, (req, res) => {
 });
 
 app.get('/logout', (req, res) => {
-  req.session.destroy(() => res.redirect('/login'));
+  const userId = req.session.userId;
+
+  // Hapus remember_token dari DB
+  db.query('UPDATE users SET remember_token = NULL WHERE id = ?', [userId], () => {
+    res.clearCookie('remember_token');
+    req.session.destroy(() => res.redirect('/login'));
+  });
 });
 
 // Import handler register dan login dari model (fixed)
