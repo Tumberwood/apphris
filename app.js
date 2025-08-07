@@ -251,6 +251,74 @@ app.post('/update-customize', isLoggedIn, (req, res) => {
   });
 });
 
+const forgotPasswordModel = loadModel(path.join(__dirname, 'models/core/forgot_password'));
+
+// Render halaman forgot password
+app.get('/forgot-password', redirectIfLoggedIn, (req, res) => {
+  res.render('core/forgot_password', { message: req.query.message, error: req.query.error });
+});
+
+// Handle submit email untuk request reset password
+app.post('/forgot-password/send', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.redirect('/forgot-password?error=' + encodeURIComponent('Email wajib diisi'));
+    }
+
+    // Jalankan proses request reset password dari model
+    const result = await forgotPasswordModel.sendResetEmail(email);
+
+    if (result.success) {
+      return res.redirect('/forgot-password?message=' + encodeURIComponent('Link reset password telah dikirim ke email Anda'));
+    } else {
+      return res.redirect('/forgot-password?error=' + encodeURIComponent(result.message));
+    }
+  } catch (err) {
+    console.error(err);
+    res.redirect('/forgot-password?error=' + encodeURIComponent('Terjadi kesalahan server'));
+  }
+});
+
+// Render halaman reset password dengan token validasi
+app.get('/forgot-password/reset/:token', redirectIfLoggedIn, async (req, res) => {
+  const { token } = req.params;
+  try {
+    const isValid = await forgotPasswordModel.verifyToken(token);
+    if (!isValid) {
+      return res.redirect('/login?error=' + encodeURIComponent('Token reset password tidak valid atau sudah kadaluarsa'));
+    }
+    res.render('core/reset_password', { token });
+  } catch (err) {
+    console.error(err);
+    res.redirect('/login?error=' + encodeURIComponent('Terjadi kesalahan server'));
+  }
+});
+
+// Handle submit password baru dengan token
+app.post('/forgot-password/reset', async (req, res) => {
+  const { token, password, passwordConfirm } = req.body;
+
+  if (!password || !passwordConfirm) {
+    return res.redirect('/forgot-password/reset/' + token + '?error=' + encodeURIComponent('Password dan konfirmasi wajib diisi'));
+  }
+  if (password !== passwordConfirm) {
+    return res.redirect('/forgot-password/reset/' + token + '?error=' + encodeURIComponent('Password dan konfirmasi tidak sama'));
+  }
+
+  try {
+    const result = await forgotPasswordModel.resetPassword(token, password);
+    if (result.success) {
+      res.redirect('/login?message=' + encodeURIComponent('Password berhasil diubah, silakan login'));
+    } else {
+      res.redirect('/forgot-password/reset/' + token + '?error=' + encodeURIComponent(result.message));
+    }
+  } catch (err) {
+    console.error(err);
+    res.redirect('/forgot-password/reset/' + token + '?error=' + encodeURIComponent('Terjadi kesalahan server'));
+  }
+});
+
 // Universal GET route (pakai loadDynamicModel supaya reload model terbaru)
 app.get('/:page', isLoggedIn, async (req, res) => {
   const page = req.params.page;
