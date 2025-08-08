@@ -1,19 +1,5 @@
 const db = require('../../utils/db');
 
-// Ambil semua data
-exports.getblank = (callback) => {
-  const query = 'SELECT * FROM blank WHERE is_active = 1 ORDER BY id ASC';
-  // console.log('MENJALANKAN QUERY:', query);
-  db.query(query, (err, results) => {
-    if (err) {
-      console.error('QUERY ERROR:', err);
-    } else {
-      // console.log('HASIL QUERY:', results);
-    }
-    callback(err, results);
-  });
-};
-
 // Ambil data is_need_login = 1
 exports.getPagesNeedLogin = async () => {
   const query = 'SELECT * FROM blank WHERE is_active = 1 ORDER BY id ASC';

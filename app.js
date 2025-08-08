@@ -7,6 +7,7 @@ const fs = require('fs');
 const db = require('./utils/db');
 const ActivityLogger = require('./utils/activityLogger');
 const cookieParser = require('cookie-parser');
+const { asyncLocalStorage } = require('./utils/asyncContext');
 
 dotenv.config();
 const app = express();
@@ -22,6 +23,7 @@ app.use(session({
   resave: false,
   saveUninitialized: true,
 }));
+
 
 // Setup partials untuk hbs
 hbs.registerPartials(path.join(__dirname, 'views/layouts'));
@@ -107,6 +109,14 @@ app.use((req, res, next) => {
     req.session.userName = user.name;
 
     console.log('Session after set:', req.session); // Debug
+    next();
+  });
+});
+
+// Pasang AsyncLocalStorage middleware, supaya setiap request punya context terpisah
+app.use((req, res, next) => {
+  asyncLocalStorage.run(new Map(), () => {
+    asyncLocalStorage.getStore().set('userId', req.session.userId || null);
     next();
   });
 });

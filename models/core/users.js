@@ -1,19 +1,5 @@
 const db = require('../../utils/db');
 
-// Ambil semua user
-exports.getusers = (callback) => {
-  const query = 'SELECT * FROM users WHERE is_active = 1 ORDER BY id ASC';
-  // console.log('MENJALANKAN QUERY:', query);
-  db.query(query, (err, results) => {
-    if (err) {
-      console.error('QUERY ERROR:', err);
-    } else {
-      // console.log('HASIL QUERY:', results);
-    }
-    callback(err, results);
-  });
-};
-
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
   return new Promise((resolve, reject) => {

@@ -1,14 +1,29 @@
 const db = require('../../utils/db');
+const { getUserId } = require('../../utils/asyncContext');  // ambil helper AsyncLocalStorage
 
-// Ambil semua menu
 exports.getMenus = (callback) => {
-  const query = 'SELECT * FROM menus WHERE is_active = 1 ORDER BY id ASC';
-  // console.log('MENJALANKAN QUERY:', query);
-  db.query(query, (err, results) => {
+  const userId = getUserId() || 0;
+  const query = `
+    SELECT 
+      a.*
+    FROM menus a
+    WHERE a.is_active = 1
+      AND a.id IN (
+        SELECT DISTINCT
+          c.id_menus
+        FROM users e
+        LEFT JOIN users_permissions a ON a.id_users = e.id
+        LEFT JOIN permissions b ON b.id = a.id_permissions
+        LEFT JOIN menus_permissions c ON c.id_permissions = b.id
+        LEFT JOIN menus d ON d.id = c.id_menus
+        WHERE e.id = ?
+      )
+    ORDER BY a.id ASC
+  `;
+
+  db.query(query, [userId], (err, results) => {
     if (err) {
       console.error('QUERY ERROR:', err);
-    } else {
-      // console.log('HASIL QUERY:', results);
     }
     callback(err, results);
   });
@@ -20,7 +35,6 @@ exports.getPagesNeedLogin = async () => {
   const results = await queryAsync(query);
   return results;
 };
-
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
@@ -69,16 +83,29 @@ exports.getData = async () => {
   return { menus_table: menus, permissions_table: allPermissions };
 };
 
-
-// menu_navbar
+// menu_navbar (perlu juga revisi agar userId dinamis, bukan hardcode 3)
 exports.menu_navbar = async () => {
+  const userId = getUserId() || 0;
+
   const rows = await queryAsync(`
     SELECT 
       a.*
     FROM menus a
     WHERE a.is_active = 1  AND a.link <> "#"
+    AND a.id IN 
+    (
+      SELECT DISTINCT
+        c.id_menus
+      FROM users e
+      LEFT JOIN users_permissions a ON a.id_users = e.id
+      LEFT JOIN permissions b ON b.id = a.id_permissions
+      LEFT JOIN menus_permissions c ON c.id_permissions = b.id
+      LEFT JOIN menus d ON d.id = c.id_menus
+      WHERE e.id = ?
+    )
     ORDER BY a.id ASC
-  `);
+  `, [userId]);
+
   return { menu_navbar: rows };
 };
 
@@ -127,16 +154,13 @@ exports.insertData = async (data) => {
 exports.updateData = async (id, data) => {
   const { title, link, icon, urutan, parent, dropdown, permissions = [] } = data;
 
-  // console.log("Permissions diterima:", permissions); // <= Debug di sini
   await queryAsync(
     'UPDATE menus SET title = ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
     [title, link, icon, urutan, parent, dropdown, id]
   );
 
-  // Hapus permission lama
   await queryAsync('DELETE FROM menus_permissions WHERE id_menus = ?', [id]);
 
-  // Tambahkan yang baru
   if (permissions.length > 0) {
     const values = Array.isArray(permissions)
       ? permissions.map(pid => [id, pid])
@@ -163,5 +187,5 @@ exports.getPermissionsByMenuId = async (id_menus) => {
     FROM menus_permissions 
     WHERE id_menus = ?
   `, [id_menus]);
-  return rows.map(row => row.id_permissions); // hasil: [1, 2, 3]
+  return rows.map(row => row.id_permissions);
 };
