@@ -375,9 +375,10 @@ app.get('/:page', isLoggedIn, (req, res, next) => {
 
   getAccessibleMenusLinks(userId, (err, allowedLinks) => {
     if (err) return next(err);
-
+    
     if (!allowedLinks.includes('/' + page)) {
-      return res.status(403).send('Access denied');
+      res.status(403);
+      return res.render('core/error_404');
     }
 
     // lanjut cari view dan model seperti biasa
