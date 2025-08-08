@@ -1,26 +1,5 @@
 const db = require('../../utils/db');
-
-// Ambil semua data
-exports.getnotif_footer = (callback) => {
-  const query = 'SELECT * FROM notif_footer WHERE is_active = 1 ORDER BY id ASC';
-  // console.log('MENJALANKAN QUERY:', query);
-  db.query(query, (err, results) => {
-    if (err) {
-      console.error('QUERY ERROR:', err);
-    } else {
-      // console.log('HASIL QUERY:', results);
-    }
-    callback(err, results);
-  });
-};
-
-// Ambil data is_need_login = 1
-exports.getPagesNeedLogin = async () => {
-  const query = 'SELECT * FROM notif_footer WHERE is_active = 1 ORDER BY id ASC';
-  const results = await queryAsync(query);
-  return results;
-};
-
+const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {

@@ -33,13 +33,6 @@ exports.getMenus = (callback) => {
   });
 };
 
-// Ambil menu is_need_login = 1
-exports.getPagesNeedLogin = async () => {
-  const query = 'SELECT * FROM menus WHERE is_active = 1 AND is_need_login = 1 ORDER BY id ASC';
-  const results = await queryAsync(query);
-  return results;
-};
-
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
   return new Promise((resolve, reject) => {

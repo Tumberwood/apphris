@@ -1,12 +1,5 @@
 const db = require('../../utils/db');
-
-// Ambil data is_need_login = 1
-exports.getPagesNeedLogin = async () => {
-  const query = 'SELECT * FROM blank WHERE is_active = 1 ORDER BY id ASC';
-  const results = await queryAsync(query);
-  return results;
-};
-
+const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
