@@ -339,26 +339,77 @@ app.post('/forgot-password/reset', async (req, res) => {
   }
 });
 
-// Universal GET route (pakai loadDynamicModel supaya reload model terbaru)
-app.get('/:page', isLoggedIn, async (req, res) => {
+//HAK AKSES USER SESUAI MENU DAN PERMISSION
+function getAccessibleMenusLinks(userId, callback) {
+  const sql = `
+    SELECT a.link
+    FROM menus a
+    WHERE a.is_active = 1 AND a.link <> "#"
+      AND a.id IN (
+        SELECT DISTINCT c.id_menus
+        FROM users e
+        LEFT JOIN users_permissions a ON a.id_users = e.id
+        LEFT JOIN permissions b ON b.id = a.id_permissions
+        LEFT JOIN menus_permissions c ON c.id_permissions = b.id
+        LEFT JOIN menus d ON d.id = c.id_menus
+        WHERE e.id = ?
+
+        UNION ALL
+
+        SELECT 1
+      )
+    ORDER BY a.id ASC
+  `;
+
+  db.query(sql, [userId], (err, results) => {
+    if (err) return callback(err);
+
+    const links = results.map(r => r.link);
+    callback(null, links);
+  });
+}
+
+app.get('/:page', isLoggedIn, (req, res, next) => {
   const page = req.params.page;
+  const userId = req.session.userId;
 
-  // Cari view core dan custom
-  const coreView = path.join(__dirname, 'views', 'core', `${page}.hbs`);
-  const customView = path.join(__dirname, 'views', 'custom', `${page}.hbs`);
-  const viewFile = fs.existsSync(coreView) ? coreView : fs.existsSync(customView) ? customView : null;
+  getAccessibleMenusLinks(userId, (err, allowedLinks) => {
+    if (err) return next(err);
 
-  if (!viewFile) return res.status(404).send('Page not found');
+    if (!allowedLinks.includes('/' + page)) {
+      return res.status(403).send('Access denied');
+    }
 
-  const model = loadDynamicModel(page);
-  if (!model) return res.status(404).send('Model not found');
+    // lanjut cari view dan model seperti biasa
+    const coreView = path.join(__dirname, 'views', 'core', `${page}.hbs`);
+    const customView = path.join(__dirname, 'views', 'custom', `${page}.hbs`);
+    const viewFile = fs.existsSync(coreView) ? coreView : fs.existsSync(customView) ? customView : null;
 
-  const data = typeof model.getData === 'function' ? await model.getData() : {};
+    if (!viewFile) return res.status(404).send('Page not found');
 
-  const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile).replace(/\\/g, '/').replace(/\.hbs$/, '');
+    const model = loadDynamicModel(page);
+    if (!model) return res.status(404).send('Model not found');
 
-  res.render(viewRelativePath, { ...data });
+    let data = {};
+    if (typeof model.getData === 'function') {
+      model.getData().then(result => {
+        data = result || {};
+        const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile)
+          .replace(/\\/g, '/')
+          .replace(/\.hbs$/, '');
+
+        res.render(viewRelativePath, { ...data });
+      }).catch(next);
+    } else {
+      const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile)
+        .replace(/\\/g, '/')
+        .replace(/\.hbs$/, '');
+
+      res.render(viewRelativePath, { ...data });
+    }
+  });
 });
+// AKHIR HAK AKSES
 
 // Universal POST untuk insert/update
 app.post('/:page', isLoggedIn, async (req, res) => {
