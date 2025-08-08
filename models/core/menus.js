@@ -17,6 +17,10 @@ exports.getMenus = (callback) => {
         LEFT JOIN menus_permissions c ON c.id_permissions = b.id
         LEFT JOIN menus d ON d.id = c.id_menus
         WHERE e.id = ?
+	    
+        UNION all
+        
+        SELECT 1
       )
     ORDER BY a.id ASC
   `;
@@ -102,6 +106,10 @@ exports.menu_navbar = async () => {
       LEFT JOIN menus_permissions c ON c.id_permissions = b.id
       LEFT JOIN menus d ON d.id = c.id_menus
       WHERE e.id = ?
+	    
+	    UNION all
+	    
+	    SELECT 1
     )
     ORDER BY a.id ASC
   `, [userId]);
