@@ -32,6 +32,8 @@ hbs.registerPartials(path.join(__dirname, 'views/layouts'));
 hbs.registerHelper('json', (context) => JSON.stringify(context, null, 2));
 
 // Fungsi ubah array flat menu jadi tree berdasarkan parent-child relationship
+
+// Fungsi bikin tree (urutkan berdasarkan urutan juga)
 function buildMenuTree(menus) {
   const map = {};
   const roots = [];
@@ -47,6 +49,16 @@ function buildMenuTree(menus) {
       map[menu.parent].children.push(map[menu.id]);
     }
   });
+
+  // Urutkan children berdasarkan urutan
+  function sortTree(nodes) {
+    nodes.sort((a, b) => a.urutan - b.urutan);
+    nodes.forEach(n => {
+      if (n.children.length) sortTree(n.children);
+    });
+  }
+
+  sortTree(roots);
 
   return roots;
 }
@@ -206,6 +218,44 @@ app.use(async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+hbs.registerHelper('renderMenu', function(menus, options) {
+  // level: default 0 untuk root
+  const level = options.hash.level || 0;
+
+  // Class untuk ul berdasarkan level
+  let ulClass = 'nav nav-pills nav-sidebar flex-column';
+  if (level > 0) ulClass = 'nav nav-treeview';
+
+  let out = `<ul class="${ulClass}"${level === 0 ? ' data-widget="treeview" role="menu" data-accordion="false"' : ''}>`;
+
+  menus.forEach(menu => {
+    const hasChildren = menu.children && menu.children.length > 0;
+    const activeClass = menu.active ? 'active menu-open' : '';
+    const link = hasChildren ? '#' : menu.link;
+    const icon = menu.icon || 'far fa-circle';
+
+    // Padding untuk link bertingkat sesuai level (default 1 level = 15px)
+    const paddingLeft = 15 + level * 15;
+
+    out += `<li class="nav-item ${hasChildren ? 'has-treeview' : ''} ${activeClass}">`;
+    out += `<a href="${link}" class="nav-link ${menu.active ? 'active' : ''}" style="padding-left: ${paddingLeft}px;">`;
+    out += `<i class="nav-icon ${icon}"></i>`;
+    out += `<p>${menu.title}${hasChildren ? '<i class="right fas fa-angle-left"></i>' : ''}</p>`;
+    out += `</a>`;
+
+    if (hasChildren) {
+      // Panggil rekursif dengan level+1
+      out += hbs.handlebars.helpers.renderMenu(menu.children, { hash: { level: level + 1 } });
+    }
+
+    out += '</li>';
+  });
+
+  out += '</ul>';
+
+  return new hbs.handlebars.SafeString(out);
 });
 
 // Middleware cek login
