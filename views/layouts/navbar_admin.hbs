@@ -154,10 +154,13 @@
         </button>
       </div>
       <div class="modal-body p-3">
+        <div class="form-group mb-3">
+          <input type="text" id="menuModalSearchInput" class="form-control" placeholder="Cari menu...">
+        </div>
         <div class="row g-3" id="menuGrid">
           {{#each menu_navbar}}
             {{#if link}}
-              <div class="col-4 col-md-3">
+              <div class="col-4 col-md-3 menu-item">
                 <div class="menu-card p-2">
                   <a href="{{link}}" class="btn btn-light w-100 d-flex flex-column align-items-center justify-content-center">
                     <i class="{{#if icon}}{{icon}}{{else}}far fa-circle{{/if}}" aria-hidden="true"></i>

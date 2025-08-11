@@ -145,4 +145,25 @@
       });
     });
   });
+
+  //Search menu navbar
+  document.addEventListener('DOMContentLoaded', () => {
+  const searchInput = document.getElementById('menuModalSearchInput');
+  const menuGrid = document.getElementById('menuGrid');
+  const menuItems = menuGrid.querySelectorAll('.menu-item');
+
+  searchInput.addEventListener('input', () => {
+    const filter = searchInput.value.toLowerCase();
+
+    menuItems.forEach(item => {
+      const title = item.querySelector('small').textContent.toLowerCase();
+      if (title.includes(filter)) {
+        item.style.display = '';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  });
+});
+
 </script>
