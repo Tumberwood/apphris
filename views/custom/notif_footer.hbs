@@ -181,6 +181,10 @@
 
   $(function () {
     setupJs(configs)
+    
+    //Jika ingin custom datatables
+    const notif_footerTable = $('#notif_footerTable').DataTable();
+    notif_footerTable.column(1).visible(false); // sembunyikan kolom index 1
   });
 </script>
 

@@ -172,7 +172,12 @@
 
   $(function () {
     setupJs(configs)
+    
+    //Jika ingin custom datatables
+    const usersTable = $('#usersTable').DataTable();
+    usersTable.column(1).visible(false); // sembunyikan kolom index 1
   });
+
 </script>
 
 </body>

@@ -173,6 +173,10 @@
 
   $(function () {
     setupJs(configs)
+    
+    //Jika ingin custom datatables
+    const permissionsTable = $('#permissionsTable').DataTable();
+    permissionsTable.column(1).visible(false); // sembunyikan kolom index 1
   });
 </script>
 

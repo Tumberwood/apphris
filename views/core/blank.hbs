@@ -160,6 +160,10 @@
 
   $(function () {
     setupJs(configs)
+    
+    //Jika ingin custom datatables
+    const blankTable = $('#blankTable').DataTable();
+    blankTable.column(1).visible(false); // sembunyikan kolom index 1
   });
 </script>
 
