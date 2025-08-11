@@ -27,6 +27,7 @@
                   <table id="menusTable" class="table table-striped table-hover table-bordered display" style="width:100%">
                     <thead>
                       <tr>
+                        <th>Aksi</th>
                         <th>ID</th>
                         <th>Judul</th>
                         <th>Link</th>
@@ -36,21 +37,11 @@
                         <th>Parent</th>
                         <th>Permissions</th>
                         <th>Aktif</th>
-                        <th>Aksi</th>
                       </tr>
                     </thead>
                     <tbody>
                       {{#each menus_table}}
                       <tr>
-                        <td>{{this.id}}</td>
-                        <td>{{this.title}}</td>
-                        <td>{{this.link}}</td>
-                        <td>{{this.icon}}</td>
-                        <td>{{this.urutan}}</td>
-                        <td>{{#if this.dropdown}}Ya{{else}}Tidak{{/if}}</td>
-                        <td>{{this.parent_name}}</td>
-                        <td>{{this.permissions_nama}}</td>
-                        <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
                         <td>
                           <!-- Tombol View -->
                           <button
@@ -83,6 +74,15 @@
                             </button>
                           </form>
                         </td>
+                        <td>{{this.id}}</td>
+                        <td>{{this.title}}</td>
+                        <td>{{this.link}}</td>
+                        <td>{{this.icon}}</td>
+                        <td>{{this.urutan}}</td>
+                        <td>{{#if this.dropdown}}Ya{{else}}Tidak{{/if}}</td>
+                        <td>{{this.parent_name}}</td>
+                        <td>{{this.permissions_nama}}</td>
+                        <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
                       </tr>
                       {{/each}}
                     </tbody>
