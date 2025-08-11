@@ -188,6 +188,51 @@
             });
 
         });
+
+        // Konfirmasi sebelum submit form add/edit pakai SweetAlert2
+        configs.forEach(config => {
+            $(document).on('submit', config.formId, function(e) {
+                e.preventDefault(); // cegah submit default
+
+                const form = this;
+
+                Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to submit this data?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, submit it!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+                }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit(); 
+                }
+                });
+            });
+        });
+
+        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
+        $(document).on('submit', 'form[action*="/nonaktif/"]', function(e) {
+            e.preventDefault();
+
+            const form = this;
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to deactivate this data?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, deactivate!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                form.submit();
+                }
+            });
+        });
+
     }
 
 </script>
