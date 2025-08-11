@@ -11,20 +11,13 @@
       <li class="nav-item">
         <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
       </li>
-      <li class="nav-item d-none d-sm-inline-block">
-        <a href="/dashboard" class="nav-link">Home</a>
-      </li>
-      <!-- Tombol Menu -->
-      <li class="nav-item">
-        <a href="#" class="nav-link" data-toggle="modal" data-target="#menuNavbarModal">Menu</a>
-      </li>
       
       <!-- Navbar Search as Select2 styled like  -->
       <li class="nav-item">
         <div class="form-inline">
           <div class="input-group" data-widget="" style="width: 200px;">
             <select id="menuSearchNavbar" class="form-control form-control-sidebar">
-              <option value="" disabled selected>Pilih Menu...</option> 
+              <option value="" disabled selected>Cari Menu...</option> 
               {{#each menu_navbar}}
                 <option value="{{link}}">{{title}}</option>
               {{/each}}
@@ -36,6 +29,14 @@
             </div>
           </div>
         </div>
+      </li>
+      
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="/dashboard" class="nav-link">Home</a>
+      </li>
+      <!-- Tombol Menu -->
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-toggle="modal" data-target="#menuNavbarModal">Menu</a>
       </li>
       
     </ul>

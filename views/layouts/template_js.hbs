@@ -68,14 +68,14 @@
 
     // Init khusus untuk navbar search dengan opsi spesifik
     $('#menuSearchNavbar').select2({
-      placeholder: "Pilih Menu...",
+      placeholder: "Cari Menu...",
       allowClear: true,
       dropdownAutoWidth: true,
       width: 'resolve',
       theme: 'bootstrap4'
     });
 
-    // Event redirect ketika pilih menu
+    // Event redirect ketika Cari menu
     $('#menuSearchNavbar').on('select2:select', function (e) {
       var url = $(this).val();
       if (url) {
