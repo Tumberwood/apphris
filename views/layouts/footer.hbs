@@ -1,9 +1,24 @@
 <footer class="main-footer">
-  <marquee behavior="scroll" direction="left" scrollamount="3">
+  <marquee
+    behavior="scroll"
+    direction="left"
+    scrollamount="3"
+    id="myMarquee"
+  >
     {{#each notif_footer_table}}
       <b style="color: {{color}}">{{keterangan}}</b>{{#unless @last}}&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;{{/unless}}
     {{/each}}
   </marquee>
+
+  <script>
+    const marquee = document.getElementById('myMarquee');
+    marquee.addEventListener('mouseenter', () => {
+      marquee.stop();
+    });
+    marquee.addEventListener('mouseleave', () => {
+      marquee.start();
+    });
+  </script>
 </footer>
 
   
