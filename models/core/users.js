@@ -1,4 +1,5 @@
 const db = require('../../utils/db');
+const bcrypt = require('bcryptjs');  // tambah require bcryptjs
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
@@ -10,7 +11,7 @@ function queryAsync(sql, params = []) {
   });
 }
 
-// Contoh ambil users plus permissions yg dipilih
+// Ambil data user lengkap dengan permissions yang dipilih
 exports.getData = async () => {
   const users = await queryAsync(`
     SELECT 
@@ -24,20 +25,15 @@ exports.getData = async () => {
     ORDER BY a.id ASC
   `);
 
-  // Ambil semua permissions aktif
   const allPermissions = await queryAsync('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
-
-  // Ambil semua users_permissions sekali saja
   const usersPermissions = await queryAsync('SELECT id_users, id_permissions FROM users_permissions');
 
-  // Buat map id_users ke array permission id
   const mapuserPermissions = {};
   usersPermissions.forEach(mp => {
     if (!mapuserPermissions[mp.id_users]) mapuserPermissions[mp.id_users] = [];
     mapuserPermissions[mp.id_users].push(mp.id_permissions);
   });
 
-  // Tambahkan property selectedPermissions ke setiap user
   users.forEach(user => {
     user.selectedPermissions = mapuserPermissions[user.id] || [];
   });
@@ -45,24 +41,27 @@ exports.getData = async () => {
   return { users_table: users, permissions_table: allPermissions };
 };
 
-// Ambil satu user untuk edit
+// Ambil data user berdasarkan id
 exports.getDataById = async (id) => {
   const rows = await queryAsync('SELECT * FROM users WHERE id = ?', [id]);
   return rows[0];
 };
 
-// Tambah user baru dan permission-nya
+// Insert user baru: simpan username + hashed password + permissions
 exports.insertData = async (data) => {
-  const { username, permissions = [] } = data;
+  const { username, name, email, password, permissions = [] } = data;
+
+  // Hash password sebelum simpan
+  const hashedPassword = await bcrypt.hash(password, 8);
 
   const result = await queryAsync(
-    'INSERT INTO users (username) VALUES (?)',
-    [username]
+    'INSERT INTO users (username, name, email, password) VALUES (?, ?,?, ?)',
+    [username, name, email, hashedPassword]
   );
 
   const userId = result.insertId;
 
-  // Insert relasi permission
+  // Insert relasi permission jika ada
   if (permissions.length > 0) {
     const values = Array.isArray(permissions)
       ? permissions.map(id => [userId, id])
@@ -74,20 +73,19 @@ exports.insertData = async (data) => {
   return userId;
 };
 
-// Update user dan permission-nya
+// Update user: hanya username dan permissions (password tidak diubah)
 exports.updateData = async (id, data) => {
-  const { username, permissions = [] } = data;
+  const { name, permissions = [] } = data;
 
-  // console.log("Permissions diterima:", permissions); // <= Debug di sini
   await queryAsync(
-    'UPDATE users SET username = ? WHERE id = ?',
-    [username, id]
+    'UPDATE users SET name = ? WHERE id = ?',
+    [name, id]
   );
 
   // Hapus permission lama
   await queryAsync('DELETE FROM users_permissions WHERE id_users = ?', [id]);
 
-  // Tambahkan yang baru
+  // Insert permission baru jika ada
   if (permissions.length > 0) {
     const values = Array.isArray(permissions)
       ? permissions.map(pid => [id, pid])
@@ -107,12 +105,30 @@ exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE users SET is_active = 0 WHERE id = ?', [id]);
 };
 
-// Ambil permission ID yang terkait dengan user tertentu
+// Ambil permission id terkait user tertentu
 exports.getPermissionsByuserId = async (id_users) => {
   const rows = await queryAsync(`
     SELECT id_permissions 
     FROM users_permissions 
     WHERE id_users = ?
   `, [id_users]);
-  return rows.map(row => row.id_permissions); // hasil: [1, 2, 3]
+  return rows.map(row => row.id_permissions);
+};
+
+// Cek apakah nilai field (username/email) sudah unik, excludeId opsional untuk edit
+exports.isUnique = async (field, value, excludeId = null) => {
+  if (!['username', 'email'].includes(field)) {
+    throw new Error('Field tidak valid untuk pengecekan uniqueness');
+  }
+
+  let sql = `SELECT COUNT(*) as count FROM users WHERE ${field} = ?`;
+  const params = [value];
+
+  if (excludeId) {
+    sql += ' AND id != ?';
+    params.push(excludeId);
+  }
+
+  const rows = await queryAsync(sql, params);
+  return rows[0].count === 0;
 };
