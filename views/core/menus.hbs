@@ -43,37 +43,48 @@
                       {{#each menus_table}}
                       <tr>
                         <td>
-                          <!-- Tombol View -->
-                          <button
-                            type="button"
-                            class="btn btn-info btn-sm btnViewMenus"
-                            data-id="{{this.id}}"
-                            data-all="{{json this}}"
-                          >
-                            <i class="fas fa-eye"></i> View
-                          </button>
-
-                          <!-- Tombol Edit -->
-                          <button
-                            type="button"
-                            class="btn btn-warning btn-sm btnEditMenus"
-                            data-id="{{this.id}}"
-                            data-all="{{json this}}"
-                          >
-                            <i class="fas fa-edit"></i> Edit
-                          </button>
-
-                          <form
-                            action="/menus/nonaktif/{{this.id}}"
-                            method="POST"
-                            style="display:inline;"
-                            onsubmit="return confirm('Nonaktifkan menus ini?')"
-                          >
-                            <button type="submit" class="btn btn-danger btn-sm">
-                              <i class="fas fa-ban"></i> Nonaktif
+                          <div class="dropdown">
+                            <button
+                              class="btn btn-info btn-sm dropdown-toggle"
+                              type="button"
+                              id="dropdownMenuButton-{{this.id}}"
+                              data-toggle="dropdown"
+                              aria-haspopup="true"
+                              aria-expanded="false"
+                            >
+                              <i class="fas fa-bars"></i>
                             </button>
-                          </form>
+                            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-{{this.id}}">
+                              <button
+                                class="dropdown-item btnViewMenus"
+                                type="button"
+                                data-id="{{this.id}}"
+                                data-all="{{json this}}"
+                              >
+                                <i class="fas fa-eye"></i> View
+                              </button>
+                              <button
+                                class="dropdown-item btnEditMenus"
+                                type="button"
+                                data-id="{{this.id}}"
+                                data-all="{{json this}}"
+                              >
+                                <i class="fas fa-edit"></i> Edit
+                              </button>
+                              <form
+                                action="/menus/nonaktif/{{this.id}}"
+                                method="POST"
+                                onsubmit="return confirm('Nonaktifkan menus ini?')"
+                                style="display: inline;"
+                              >
+                                <button type="submit" class="dropdown-item text-danger">
+                                  <i class="fas fa-ban"></i> Nonaktif
+                                </button>
+                              </form>
+                            </div>
+                          </div>
                         </td>
+
                         <td>{{this.id}}</td>
                         <td>{{this.title}}</td>
                         <td>{{this.link}}</td>
