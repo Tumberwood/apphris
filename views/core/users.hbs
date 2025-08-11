@@ -226,16 +226,17 @@
   ];
 
   $(function () {
-    setupJs(configs)
-    
-    //Jika ingin custom datatables
-    const usersTable = $('#usersTable').DataTable();
-    usersTable.column(1).visible(false); // sembunyikan kolom index 1
+    setupJs(configs);
 
-    //enable disable inputan
+    const usersTable = $('#usersTable').DataTable();
+    usersTable.column(1).visible(false);
+
     function setFormEnabled(enabled) {
       ['usersPassword', 'usersPasswordConfirm', 'usersEmail', 'usersUsername'].forEach(id => {
         $(`#${id}`).prop('disabled', !enabled).prop('required', enabled);
+        // Clear previous error if any
+        $(`#${id}`).removeClass('is-invalid');
+        $(`#${id}`).next('.invalid-feedback').remove();
       });
     }
 
@@ -249,8 +250,38 @@
       setFormEnabled(true);
     });
 
-  });
+    // Validasi form saat submit
+    $('#usersForm').on('submit', function(e) {
+      // Jika id kosong berarti create mode
+      const isCreate = $('#usersId').val().trim() === '';
 
+      if (isCreate) {
+        // Hapus dulu pesan error lama
+        $('#usersPassword, #usersPasswordConfirm').removeClass('is-invalid');
+        $('#usersPassword, #usersPasswordConfirm').next('.invalid-feedback').remove();
+
+        const pass = $('#usersPassword').val();
+        const confirmPass = $('#usersPasswordConfirm').val();
+
+        let valid = true;
+
+        if (pass.length < 6) {
+          valid = false;
+          $('#usersPassword').addClass('is-invalid').after('<div class="invalid-feedback">Password minimal 6 karakter</div>');
+        }
+
+        if (pass !== confirmPass) {
+          valid = false;
+          $('#usersPasswordConfirm').addClass('is-invalid').after('<div class="invalid-feedback">Password dan konfirmasi harus sama</div>');
+        }
+
+        if (!valid) {
+          e.preventDefault();
+          return false;
+        }
+      }
+    });
+  });
 </script>
 
 </body>
