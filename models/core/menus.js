@@ -181,12 +181,24 @@ exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE menus SET is_active = 0 WHERE id = ?', [id]);
 };
 
-// Ambil permission ID yang terkait dengan menu tertentu
-exports.getPermissionsByMenuId = async (id_menus) => {
-  const rows = await queryAsync(`
-    SELECT id_permissions 
-    FROM menus_permissions 
-    WHERE id_menus = ?
-  `, [id_menus]);
-  return rows.map(row => row.id_permissions);
+
+// Fungsi ambil permissions berdasarkan id_menus (parameter dari ajax)
+exports.getPermissionsByMenuId = async ({ id_menus }) => {
+  if (!id_menus) throw new Error('id_menus harus disertakan');
+
+  const rows = await new Promise((resolve, reject) => {
+    db.query(
+      `SELECT id_permissions as id, nama 
+       FROM permissions p
+       JOIN menus_permissions mp ON mp.id_permissions = p.id
+       WHERE mp.id_menus = ? AND p.is_active = 1`,
+      [id_menus],
+      (err, results) => {
+        if (err) reject(err);
+        else resolve(results);
+      }
+    );
+  });
+
+  return { permissions: rows };
 };

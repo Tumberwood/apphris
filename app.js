@@ -552,6 +552,35 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
   }
 });
 
+app.post('/api/data/:modelName', async (req, res) => {
+  const { modelName } = req.params;
+  const { method = 'getData', ...params } = req.body; // default ke getData
+
+  // Cari model (custom dulu, baru core)
+  let modelPath = path.resolve(__dirname, 'models/custom', modelName + '.js');
+  if (!fs.existsSync(modelPath)) {
+    modelPath = path.resolve(__dirname, 'models/core', modelName + '.js');
+    if (!fs.existsSync(modelPath)) {
+      return res.status(404).json({ error: 'Model tidak ditemukan' });
+    }
+  }
+
+  try {
+    const Model = require(modelPath);
+
+    if (typeof Model[method] !== 'function') {
+      return res.status(400).json({ error: `Model tidak support method ${method}` });
+    }
+
+    const data = await Model[method](params);
+    res.json({ data });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 // Jalankan server
 app.listen(5000, () => {
   console.log('Server berjalan di http://localhost:5000');

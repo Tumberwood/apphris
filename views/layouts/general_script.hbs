@@ -1,10 +1,98 @@
 <script> 
-    function setupJs(configs) {
-    
-        function capitalize(str) {
-            return str.charAt(0).toUpperCase() + str.slice(1);
+
+    function capitalize(str) {
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function openModal(config, {mode, data = {}}) {
+        const $modal = $(config.modalId);
+        const $form = $(config.formId);
+        const $label = $(config.modalLabelId);
+        const $btnSubmit = $(config.btnSubmitId);
+        const $btnCancel = $(config.btnCancelId);
+        const $btnClose = $(config.btnCloseId);
+
+        $label.text(
+            mode === 'add' ? `Tambah Data` :
+            mode === 'edit' ? `Edit Data` :
+            `View Data`
+        );
+
+        config.fields.forEach(field => {
+            let value = data[field] != null ? data[field].toString() : '';
+            const $input = $form.find(`[name="${field}"]`);
+
+            // SELECT input
+            if ($input.is('select')) {
+                const isMulti = field.endsWith('[]');
+
+                if (isMulti) {
+                    // Handle SELECT2 MULTI
+                    const key = field.replace('[]', '');
+                    let arr = data[key];
+
+                    if (!Array.isArray(arr)) {
+                        // Dinamis fallback ke data.selected + Capitalize(key)
+                        const fallbackKey = 'selected' + capitalize(key);
+                        arr = data[fallbackKey] || [];
+                    }
+
+                    $input.val(arr.map(String));
+                    $input.prop('disabled', mode === 'view');
+
+                    if (mode === 'view' || mode === 'edit') {
+                        $input.trigger('change');
+                    }
+                } else {
+                    // Handle SELECT biasa
+                    const exists = $input.find(`option[value="${value}"]`).length > 0;
+                    $input.val(exists ? value : '');
+                    $input.prop('disabled', mode === 'view');
+
+                    if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
+                        setTimeout(() => $input.trigger('change'), 0);
+                    }
+                }
+
+            } else if ($input.is(':radio')) {
+                // RADIO input
+                const $radio = $form.find(`[name="${field}"][type="radio"]`);
+                $radio.prop('checked', false);
+
+                if (value === '' && mode === 'add') {
+                    $radio.first().prop('checked', true);
+                } else {
+                    $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
+                }
+
+                $radio.prop('disabled', mode === 'view');
+
+            } else {
+                // INPUT biasa (text, hidden, etc)
+                $input.val(value);
+                $input.prop('readonly', mode === 'view');
+            }
+        });
+
+        $form.find(`[name="id"]`).val(data.id || '');
+        $form.attr('action', mode === 'view' ? '#' : config.addUrl);
+
+        if (mode === 'view') {
+            $btnSubmit.hide();
+            $btnCancel.hide();
+            $btnClose.show();
+        } else {
+            $btnSubmit.show().text(mode === 'add' ? `Add` : `Update`);
+            $btnCancel.show();
+            $btnClose.hide();
         }
 
+        $modal.modal('show');
+    }
+
+    // MASTER HEADER TANPA DETAIL
+    function masterHeader(configs) {
+    
         // Generate selector dan ID dari nama
         configs.forEach(config => {
             config.tableSelector = `#${config.name}Table`;
@@ -16,92 +104,6 @@
             config.btnCancelId = `#btnCancel${capitalize(config.name)}`;
             config.btnCloseId = `#btnClose${capitalize(config.name)}`;
         });
-
-        function openModal(config, {mode, data = {}}) {
-            const $modal = $(config.modalId);
-            const $form = $(config.formId);
-            const $label = $(config.modalLabelId);
-            const $btnSubmit = $(config.btnSubmitId);
-            const $btnCancel = $(config.btnCancelId);
-            const $btnClose = $(config.btnCloseId);
-
-            $label.text(
-                mode === 'add' ? `Tambah Data` :
-                mode === 'edit' ? `Edit Data` :
-                `View Data`
-            );
-
-            config.fields.forEach(field => {
-                let value = data[field] != null ? data[field].toString() : '';
-                const $input = $form.find(`[name="${field}"]`);
-
-                // SELECT input
-                if ($input.is('select')) {
-                    const isMulti = field.endsWith('[]');
-
-                    if (isMulti) {
-                        // Handle SELECT2 MULTI
-                        const key = field.replace('[]', '');
-                        let arr = data[key];
-
-                        if (!Array.isArray(arr)) {
-                            // Dinamis fallback ke data.selected + Capitalize(key)
-                            const fallbackKey = 'selected' + capitalize(key);
-                            arr = data[fallbackKey] || [];
-                        }
-
-                        $input.val(arr.map(String));
-                        $input.prop('disabled', mode === 'view');
-
-                        if (mode === 'view' || mode === 'edit') {
-                            $input.trigger('change');
-                        }
-                    } else {
-                        // Handle SELECT biasa
-                        const exists = $input.find(`option[value="${value}"]`).length > 0;
-                        $input.val(exists ? value : '');
-                        $input.prop('disabled', mode === 'view');
-
-                        if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
-                            setTimeout(() => $input.trigger('change'), 0);
-                        }
-                    }
-
-                } else if ($input.is(':radio')) {
-                    // RADIO input
-                    const $radio = $form.find(`[name="${field}"][type="radio"]`);
-                    $radio.prop('checked', false);
-
-                    if (value === '' && mode === 'add') {
-                        $radio.first().prop('checked', true);
-                    } else {
-                        $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
-                    }
-
-                    $radio.prop('disabled', mode === 'view');
-
-                } else {
-                    // INPUT biasa (text, hidden, etc)
-                    $input.val(value);
-                    $input.prop('readonly', mode === 'view');
-                }
-            });
-
-            $form.find(`[name="id"]`).val(data.id || '');
-            $form.attr('action', mode === 'view' ? '#' : config.addUrl);
-
-            if (mode === 'view') {
-                $btnSubmit.hide();
-                $btnCancel.hide();
-                $btnClose.show();
-            } else {
-                $btnSubmit.show().text(mode === 'add' ? `Add` : `Update`);
-                $btnCancel.show();
-                $btnClose.hide();
-            }
-
-            $modal.modal('show');
-        }
 
         configs.forEach(config => {
             $(config.tableSelector).DataTable({
@@ -134,6 +136,284 @@
                     },
                 ],
             });
+
+            $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
+                const jsonStr = $(this).attr('data-all');
+                console.log(jsonStr);
+                let data = {};
+                try {
+                    data = JSON.parse(jsonStr);
+                } catch (e) {
+                    console.error("Gagal parse JSON dari data-all:", e);
+                }
+                openModal(config, {mode: 'view', data});
+            });
+
+            $(document).on('click', `.btnEdit${capitalize(config.name)}`, function () {
+                const jsonStr = $(this).attr('data-all');
+                let data = {};
+                try {
+                    data = JSON.parse(jsonStr);
+                } catch (e) {
+                    console.error("Gagal parse JSON dari data-all:", e);
+                }
+                openModal(config, {mode: 'edit', data});
+            });
+
+            $(config.modalId).on('shown.bs.modal', () => {
+                const $form = $(config.formId);
+                $form.find('input:not([readonly]), textarea:not([readonly])').first().trigger('focus');
+            });
+
+            // Tambahkan event saat modal ditutup
+            $(config.modalId).on('hidden.bs.modal', () => {
+                const $form = $(config.formId);
+                $form[0].reset(); // Reset nilai semua input biasa
+                $form.find('input, textarea').prop('readonly', false); // Aktifkan semua input
+                $form.find('select').prop('disabled', false); // Aktifkan select biasa
+
+                // Reset SELECT2 dan SELECT2 MULTI
+                $form.find('select.select2, select.select2bs4').each(function () {
+                    $(this).val(null).trigger('change');
+                });
+
+                // Reset radio button
+                $form.find('input[type="radio"]').prop('checked', false);
+
+                // Kosongkan hidden input ID (jika ada)
+                $form.find(`[name="id"]`).val('');
+
+                // Optional: sembunyikan tombol Submit/Cancel dan tampilkan Close (opsional)
+                $(config.btnSubmitId).show();
+                $(config.btnCancelId).show();
+                $(config.btnCloseId).hide();
+            });
+
+        });
+
+        // Konfirmasi sebelum submit form add/edit pakai SweetAlert2
+        configs.forEach(config => {
+            $(document).on('submit', config.formId, function(e) {
+                e.preventDefault(); // cegah submit default
+
+                const form = this;
+
+                Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to submit this data?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, submit it!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+                }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit(); 
+                }
+                });
+            });
+        });
+
+        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
+        $(document).on('submit', 'form[action*="/nonaktif/"]', function(e) {
+            e.preventDefault();
+
+            const form = this;
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to deactivate this data?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, deactivate!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                form.submit();
+                }
+            });
+        });
+
+    }
+
+    function createChild(config_detail, row, id_menus) {
+        const header_tabel = config_detail[0].name;
+        // Mulai bikin tabs header dan content dinamis
+        let tabsHeader = `<ul class="nav nav-tabs" role="tablist">`;
+        let tabsContent = `<div class="tab-content">`;
+
+        configs.forEach((config, idx) => {
+            if (idx === 0) return; // skip index 0
+
+            const activeClass = idx === 1 ? 'active' : ''; // yang pertama aktif
+            const showClass = idx === 1 ? 'show active' : '';
+            const tabId = `${config.name}-tab-${id_menus}`;
+            const tabContentId = `${config.name}-content-${id_menus}`;
+            const tableId = `${config.name}Table`;
+
+            // Tab header
+            tabsHeader += `
+            <li class="nav-item">
+                <a
+                class="nav-link ${activeClass}"
+                id="${tabId}"
+                data-toggle="tab"
+                href="#${tabContentId}"
+                role="tab"
+                aria-controls="${tabContentId}"
+                aria-selected="${activeClass ? 'true' : 'false'}"
+                >${capitalize(config.name)}</a>
+            </li>
+            `;
+
+            // Tab content container + tabel placeholder
+            tabsContent += `
+            <div
+                class="tab-pane fade ${showClass}"
+                id="${tabContentId}"
+                role="tabpanel"
+                aria-labelledby="${tabId}"
+            >
+                <div class="panel-body">
+                <div id="${tableId}Container">
+                    <table class="table table-striped table-bordered nowrap" id="${tableId}"></table>
+                </div>
+                </div>
+            </div>
+            `;
+        });
+
+        tabsHeader += `</ul>`;
+        tabsContent += `</div>`;
+
+        const tabsContainer = `
+            <div class="tabs-container">
+            ${tabsHeader}
+            ${tabsContent}
+            </div>
+        `;
+
+        // Tampilkan dulu child row dengan tabsContainer
+        row.child(tabsContainer).show();
+
+        // Inisialisasi DataTable untuk setiap tab sesuai config
+        configs.forEach((config, idx) => {
+            if (idx === 0) return; // skip index 0
+
+            const tableId = `#${config.name}Table`;
+
+            // Sesuaikan AJAX dan columns sesuai config.name
+            $(tableId).DataTable({
+                ajax: {
+                url: `/api/data/${header_tabel}`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: function(d) {
+                    return JSON.stringify({
+                    method: `get${capitalize(config.name)}ByMenuId`,
+                    id_menus: id_menus
+                    });
+                },
+                dataSrc: `data.${config.name}`
+                },
+                columns: config.columns_detail,
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50, 100],
+                order: [[1, 'asc']],
+                dom:
+                "<'row mb-2'<'col-sm-6'l>>" +
+                "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+                buttons: [
+                {
+                    extend: 'collection',
+                    text: '<i class="fas fa-bars"></i>',
+                    className: 'btn btn-secondary btn-sm',
+                    buttons: [
+                    { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
+                    { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
+                    { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
+                    { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
+                    { extend: 'print', className: 'btn btn-outline-info btn-sm' },
+                    { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                    ]
+                },
+                {
+                    text: `<i class="fas fa-plus"></i> Add Data`,
+                    className: `btn btn-success btn-sm btnCreate${capitalize(config.name)}`,
+                    action: () => openModal(config, { mode: 'add' }),
+                }
+                ],
+            });
+        
+        });
+    }
+
+    function destroyChild(row) {
+
+        if (row != 0) {
+            var table = $("table", row.child());
+            table.detach();
+            table.DataTable().destroy();
+
+            // And then hide the row
+            row.child.hide();
+        }
+    }
+
+    //HEADER DETAIL SELECT
+    function headerDetailSelect(configs) {
+    
+        // Generate selector dan ID dari nama
+        configs.forEach(config => {
+            config.tableSelector = `#${config.name}Table`;
+            config.modalId = `#${config.name}Modal`;
+            config.formId = `#${config.name}Form`;
+            config.modalLabelId = `#${config.name}ModalLabel`;
+            config.idInputId = `#${config.name}Id`;
+            config.btnSubmitId = `#btnSubmit${capitalize(config.name)}`;
+            config.btnCancelId = `#btnCancel${capitalize(config.name)}`;
+            config.btnCloseId = `#btnClose${capitalize(config.name)}`;
+        });
+
+        configs.forEach((config, idx) => {
+            if (idx === 0) {
+                $(config.tableSelector).DataTable({
+                    pageLength: 10,
+                    lengthMenu: [5, 10, 25, 50, 100],
+                    order: [[1, 'asc']],
+                    dom:
+                        "<'row mb-2'<'col-sm-6'l>>" +
+                        "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+                        "<'row'<'col-sm-12'tr>>" +
+                        "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+                    buttons: [
+                        {
+                            extend: 'collection',
+                            text: '<i class="fas fa-bars"></i>',
+                            className: 'btn btn-secondary btn-sm',
+                            buttons: [
+                                { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
+                                { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
+                                { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
+                                { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
+                                { extend: 'print', className: 'btn btn-outline-info btn-sm' },
+                                { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                            ]
+                        },
+                        {
+                            text: `<i class="fas fa-plus"></i> Add  Data`,
+                            className: `btn btn-success btn-sm btnCreate${capitalize(config.name)}`,
+                            action: () => openModal(config, {mode: 'add'}),
+                        },
+                    ],
+                    select: {
+                        style: 'single' // bisa 'multi', 'single', atau 'os'
+                    }
+                });
+            }
 
             $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
                 const jsonStr = $(this).attr('data-all');
