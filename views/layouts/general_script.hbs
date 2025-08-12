@@ -332,6 +332,7 @@
 
     function createChild(config_detail, row, id_menus) {
         const header_tabel = config_detail[0].name;
+        //console.log(id_menus);
         // Mulai bikin tabs header dan content dinamis
         let tabsHeader = `<ul class="nav nav-tabs" role="tablist">`;
         let tabsContent = `<div class="tab-content">`;
@@ -468,9 +469,8 @@
         }
     }
 
-    //HEADER DETAIL SELECT
-    function headerDetailSelect(configs) {
-    
+    function headerDetailSelect2(configs) {
+
         // Generate selector dan ID dari nama
         configs.forEach(config => {
             config.tableSelector = `#${config.name}Table`;
@@ -484,19 +484,32 @@
         });
 
         configs.forEach((config, idx) => {
+
             if (idx === 0) {
-                // Inisialisasi DataTable dengan select/deselect
-                const table_header = $(config.tableSelector).DataTable({
-                    //responsive: true,
-                    scrollX: true,
+                const hasActionColumn = config.columns.some(col => col.data === null);
+                if (!hasActionColumn) {
+                    config.columns = [getDefaultActionColumn(config), ...config.columns];
+                }
+
+                const table = $(config.tableSelector).DataTable({
+                    ajax: {
+                        url: `/api/data/${config.name}`,
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: function () {
+                            return JSON.stringify({ method: 'getData' });
+                        },
+                        dataSrc: `data.${config.name}_table`
+                    },
+                    columns: config.columns,
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     order: [[1, 'asc']],
                     dom:
-                    "<'row mb-2'<'col-sm-6'l>>" +
-                    "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+                        "<'row mb-2'<'col-sm-6'l>>" +
+                        "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+                        "<'row'<'col-sm-12'tr>>" +
+                        "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
                     buttons: [
                         {
                             extend: 'collection',
@@ -522,113 +535,112 @@
                         selector: 'td:not(:last-child)' // supaya klik tombol di row tidak ikut select
                     }
                 });
-
+                
                 // Event ketika row di-select
-                table_header.on('select', function (e, dt, type, indexes) {
+                table.on('select', function (e, dt, type, indexes) {
                     if (type === 'row') {
-                        const rowData = table_header.row(indexes).data();
-                        const id_menu = rowData[1]; // ID ada di kolom index 1
-                        console.log("Row terpilih:", id_menu, rowData);
+                        const rowData = table.row(indexes).data();
+                        const id_menu = rowData.id; // ID ada di kolom index 1
+                        //console.log("Row terpilih:", id_menu, rowData);
 
                         // Buat child row
-                        createChild(configs, table_header.row(indexes), id_menu);
-                        table_header.row(indexes).nodes().to$().addClass('shown');
+                        createChild(configs, table.row(indexes), id_menu);
+                        table.row(indexes).nodes().to$().addClass('shown');
                     }
                 });
 
                 // Event ketika row di-deselect
-                table_header.on('deselect', function (e, dt, type, indexes) {
+                table.on('deselect', function (e, dt, type, indexes) {
                     if (type === 'row') {
-                        console.log("Row batal dipilih");
-                        destroyChild(table_header.row(indexes));
-                        table_header.row(indexes).nodes().to$().removeClass('shown');
+                        //console.log("Row batal dipilih");
+                        destroyChild(table.row(indexes));
+                        table.row(indexes).nodes().to$().removeClass('shown');
                     }
                 });
             }
 
+            // Event tombol View dan Edit
             $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
-                const jsonStr = $(this).attr('data-all');
-                console.log(jsonStr);
                 let data = {};
                 try {
-                    data = JSON.parse(jsonStr);
+                    data = JSON.parse($(this).attr('data-all'));
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
-                openModal(config, {mode: 'view', data});
+                openModal(config, { mode: 'view', data });
             });
 
             $(document).on('click', `.btnEdit${capitalize(config.name)}`, function () {
-                const jsonStr = $(this).attr('data-all');
                 let data = {};
                 try {
-                    data = JSON.parse(jsonStr);
+                    data = JSON.parse($(this).attr('data-all'));
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
-                openModal(config, {mode: 'edit', data});
+                openModal(config, { mode: 'edit', data });
             });
 
+            // Fokuskan input pertama saat modal tampil
             $(config.modalId).on('shown.bs.modal', () => {
                 const $form = $(config.formId);
                 $form.find('input:not([readonly]), textarea:not([readonly])').first().trigger('focus');
             });
 
-            // Tambahkan event saat modal ditutup
+            // Reset modal saat ditutup
             $(config.modalId).on('hidden.bs.modal', () => {
                 const $form = $(config.formId);
-                $form[0].reset(); // Reset nilai semua input biasa
-                $form.find('input, textarea').prop('readonly', false); // Aktifkan semua input
-                $form.find('select').prop('disabled', false); // Aktifkan select biasa
-
-                // Reset SELECT2 dan SELECT2 MULTI
-                $form.find('select.select2, select.select2bs4').each(function () {
-                    $(this).val(null).trigger('change');
-                });
-
-                // Reset radio button
+                $form[0].reset();
+                $form.find('input, textarea').prop('readonly', false);
+                $form.find('select').prop('disabled', false);
+                $form.find('select.select2, select.select2bs4').val(null).trigger('change');
                 $form.find('input[type="radio"]').prop('checked', false);
-
-                // Kosongkan hidden input ID (jika ada)
                 $form.find(`[name="id"]`).val('');
-
-                // Optional: sembunyikan tombol Submit/Cancel dan tampilkan Close (opsional)
                 $(config.btnSubmitId).show();
                 $(config.btnCancelId).show();
                 $(config.btnCloseId).hide();
             });
 
-        });
-
-        // Konfirmasi sebelum submit form add/edit pakai SweetAlert2
-        configs.forEach(config => {
-            $(document).on('submit', config.formId, function(e) {
-                e.preventDefault(); // cegah submit default
-
-                const form = this;
-
+            // Submit form add/edit pakai AJAX dengan konfirmasi
+            $(document).on('submit', config.formId, function (e) {
+                e.preventDefault();
+                const $form = $(this);
+                const formData = $form.serialize();
                 Swal.fire({
-                title: 'Are you sure?',
-                text: "You want to submit this data?",
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, submit it!',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
+                    title: 'Are you sure?',
+                    text: "You want to submit this data?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, submit it!',
+                    cancelButtonText: 'Cancel',
+                    reverseButtons: true,
                 }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit(); 
-                }
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: config.addUrl,
+                            method: 'POST',
+                            data: formData,
+                            success: function (res) {
+                                Swal.fire('Success!', 'Data has been saved.', 'success');
+                                $(config.modalId).modal('hide');
+                                $('table.dataTable').DataTable().ajax.reload(null, false);
+                                reloadFooterMarquee();
+                                reloadMenuGrid();
+                            },
+                            error: function (err) {
+                                Swal.fire('Error!', 'Failed to save data.', 'error');
+                                console.error(err);
+                            }
+                        });
+                    }
                 });
             });
+
         });
 
         // Konfirmasi sebelum nonaktif data pakai SweetAlert2
-        $(document).on('submit', 'form[action*="/nonaktif/"]', function(e) {
+        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
             e.preventDefault();
-
             const form = this;
-
             Swal.fire({
                 title: 'Are you sure?',
                 text: "You want to deactivate this data?",
@@ -639,11 +651,26 @@
                 reverseButtons: true,
             }).then((result) => {
                 if (result.isConfirmed) {
-                form.submit();
+                    $.ajax({
+                        url: $(form).attr('action'),
+                        method: 'POST',
+                        data: $(form).serialize(),
+                        success: function (res) {
+                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
+                            // Reload datatable (ubah selector sesuai kebutuhan)
+                            // Contoh: reload semua tables atau spesifik
+                            $('table.dataTable').DataTable().ajax.reload(null, false);
+                            reloadFooterMarquee();
+                            reloadMenuGrid();
+                        },
+                        error: function (err) {
+                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
+                            console.error(err);
+                        }
+                    });
                 }
             });
         });
-
     }
 
 </script>

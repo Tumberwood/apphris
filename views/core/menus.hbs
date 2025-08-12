@@ -48,61 +48,6 @@
                       </tr>
                     </thead>
                     <tbody>
-                      {{#each menus_table}}
-                      <tr>
-                        <td>
-                          <div class="dropdown">
-                            <button
-                              class="btn btn-info btn-sm dropdown-toggle"
-                              type="button"
-                              id="dropdownMenuButton-{{this.id}}"
-                              data-toggle="dropdown"
-                              aria-haspopup="true"
-                              aria-expanded="false"
-                            >
-                              <i class="fas fa-bars"></i>
-                            </button>
-                            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-{{this.id}}">
-                              <button
-                                class="dropdown-item btnViewMenus"
-                                type="button"
-                                data-id="{{this.id}}"
-                                data-all="{{json this}}"
-                              >
-                                <i class="fas fa-eye"></i> View
-                              </button>
-                              <button
-                                class="dropdown-item btnEditMenus"
-                                type="button"
-                                data-id="{{this.id}}"
-                                data-all="{{json this}}"
-                              >
-                                <i class="fas fa-edit"></i> Edit
-                              </button>
-                              <form
-                                action="/menus/nonaktif/{{this.id}}"
-                                method="POST"
-                                style="display: inline;"
-                              >
-                                <button type="submit" class="dropdown-item text-danger">
-                                  <i class="fas fa-ban"></i> Nonaktif
-                                </button>
-                              </form>
-                            </div>
-                          </div>
-                        </td>
-
-                        <td>{{this.id}}</td>
-                        <td>{{this.title}}</td>
-                        <td>{{this.link}}</td>
-                        <td>{{this.icon}}</td>
-                        <td>{{this.urutan}}</td>
-                        <td>{{#if this.dropdown}}Ya{{else}}Tidak{{/if}}</td>
-                        <td>{{this.parent_name}}</td>
-                        <td>{{this.permissions_nama}}</td>
-                        <td>{{#if this.is_active}}Ya{{else}}Tidak{{/if}}</td>
-                      </tr>
-                      {{/each}}
                     </tbody>
                   </table>
                 </div>
@@ -316,7 +261,25 @@
       name: "menus", //table menus
       fields: ['title', 'keterangan', 'link', 'icon', 'urutan', 'parent', 'dropdown', 'permissions[]'],
       addUrl: "/menus",
-      nonaktifUrlPrefix: "/menus/nonaktif/"
+      nonaktifUrlPrefix: "/menus/nonaktif/",
+      columns: 
+      [
+        { data: 'id', visible: false },
+        { data: 'title' },
+        { data: 'link' },
+        { data: 'icon' },
+        { data: 'urutan' },
+        {
+            data: 'dropdown',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+        { data: 'parent_name' },
+        { data: 'permissions_nama' },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
     },
     {
       name: "menus_info",
@@ -381,7 +344,7 @@
   ];
 
   $(function () {
-    headerDetailSelect(configs);
+    headerDetailSelect2(configs);
     
     //Jika ingin custom datatables
     const menusTable = $('#menusTable').DataTable();
