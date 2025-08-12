@@ -262,33 +262,6 @@
     //Jika ingin custom datatables
     const menusTable = $('#menusTable').DataTable();
     menusTable.column(1).visible(false); // sembunyikan kolom index 1
-
-    // Event ketika row di-select
-    menusTable.on('select', function (e, dt, type, indexes) {
-      if (type === 'row') {
-        let rowData = menusTable.row(indexes).data();
-        let id_menu = rowData[1]; // karena kolom ID ada di index ke-1
-        console.log("Row terpilih:", id_menu, rowData);
-
-        // contoh custom action
-        createChild(configs, menusTable.row(indexes), id_menu);
-        menusTable.row(indexes).nodes().to$().addClass('shown');
-        //Jika ingin custom datatables
-        const permissionsTable = $('#permissionsTable').DataTable();
-        permissionsTable.column(0).visible(false); // sembunyikan kolom index 1
-      }
-    });
-
-    // Event ketika row di-deselect
-    menusTable.on('deselect', function (e, dt, type, indexes) {
-      if (type === 'row') {
-        console.log("Row batal dipilih");
-        destroyChild(menusTable.row(indexes));
-        menusTable.row(indexes).nodes().to$().removeClass('shown');
-      }
-    });
-    
-
   });
 
 </script>

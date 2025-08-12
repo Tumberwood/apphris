@@ -276,9 +276,9 @@
                 aria-labelledby="${tabId}"
             >
                 <div class="panel-body">
-                <div id="${tableId}Container">
-                    <table class="table table-striped table-bordered nowrap" id="${tableId}"></table>
-                </div>
+                    <div id="${tableId}Container">
+                        <table class="table table-striped table-bordered nowrap" id="${tableId}"></table>
+                    </div>
                 </div>
             </div>
             `;
@@ -289,8 +289,8 @@
 
         const tabsContainer = `
             <div class="tabs-container">
-            ${tabsHeader}
-            ${tabsContent}
+                ${tabsHeader}
+                ${tabsContent}
             </div>
         `;
 
@@ -318,6 +318,12 @@
                 dataSrc: `data.${config.name}`
                 },
                 columns: config.columns_detail,
+                columnDefs: [
+                    {
+                        targets: config.columns_detail.findIndex(col => col.data === 'id'), // cari index kolom 'id'
+                        visible: false
+                    }
+                ],
                 pageLength: 10,
                 lengthMenu: [5, 10, 25, 50, 100],
                 order: [[1, 'asc']],
@@ -380,15 +386,17 @@
 
         configs.forEach((config, idx) => {
             if (idx === 0) {
-                $(config.tableSelector).DataTable({
+                // Inisialisasi DataTable dengan select/deselect
+                const table_header = $(config.tableSelector).DataTable({
+                    responsive: true,
+                    scrollX: true,
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     order: [[1, 'asc']],
                     dom:
-                        "<'row mb-2'<'col-sm-6'l>>" +
-                        "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
-                        "<'row'<'col-sm-12'tr>>" +
-                        "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+                        "<'row mb-2'<'col-12 col-md-3'l><'col-12 col-md-5'f><'col-12 col-md-4 text-md-right'B>>" +
+                        "<'row'<'col-12'tr>>" +
+                        "<'row mt-2'<'col-12 col-md-5'i><'col-12 col-md-7 text-md-right'p>>",
                     buttons: [
                         {
                             extend: 'collection',
@@ -404,13 +412,36 @@
                             ]
                         },
                         {
-                            text: `<i class="fas fa-plus"></i> Add  Data`,
+                            text: `<i class="fas fa-plus"></i> Add Data`,
                             className: `btn btn-success btn-sm btnCreate${capitalize(config.name)}`,
-                            action: () => openModal(config, {mode: 'add'}),
+                            action: () => openModal(config, { mode: 'add' }),
                         },
                     ],
                     select: {
-                        style: 'single' // bisa 'multi', 'single', atau 'os'
+                        style: 'single', // pilih 1 row
+                        selector: 'td:not(:last-child)' // supaya klik tombol di row tidak ikut select
+                    }
+                });
+
+                // Event ketika row di-select
+                table_header.on('select', function (e, dt, type, indexes) {
+                    if (type === 'row') {
+                        const rowData = table_header.row(indexes).data();
+                        const id_menu = rowData[1]; // ID ada di kolom index 1
+                        console.log("Row terpilih:", id_menu, rowData);
+
+                        // Buat child row
+                        createChild(configs, table_header.row(indexes), id_menu);
+                        table_header.row(indexes).nodes().to$().addClass('shown');
+                    }
+                });
+
+                // Event ketika row di-deselect
+                table_header.on('deselect', function (e, dt, type, indexes) {
+                    if (type === 'row') {
+                        console.log("Row batal dipilih");
+                        destroyChild(table_header.row(indexes));
+                        table_header.row(indexes).nodes().to$().removeClass('shown');
                     }
                 });
             }
