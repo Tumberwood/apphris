@@ -57,7 +57,44 @@
 <script src="../public/plugins/sweetalert2/sweetalert2.min.js"></script>
 
 <script>
+  function reloadMenuGrid() {
+    $.ajax({
+      url: '/api/data/menus',
+      method: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({ method: 'menu_navbar' }),
+      success: function(res) {
+          const menuData = (res.data && res.data.menu_navbar) || [];
+          const $menuGrid = $('#menuGrid');
+          let html = '';
+
+          menuData.forEach(item => {
+              if (item.link) {
+                  html += `
+                      <div class="col-4 col-md-3 menu-item">
+                          <div class="menu-card p-2">
+                              <a href="${item.link}" class="btn btn-light w-100 d-flex flex-column align-items-center justify-content-center">
+                                  <i class="${item.icon ? item.icon : 'far fa-circle'}" aria-hidden="true"></i>
+                                  <small>${item.title}</small>
+                              </a>
+                          </div>
+                      </div>
+                  `;
+              }
+          });
+
+          $menuGrid.html(html);
+      },
+      error: function(err) {
+          console.error('Failed to reload menu grid', err);
+      }
+    });
+  }
+
   $(document).ready(function () {
+    
+    reloadMenuGrid();
+
     $('[data-toggle="tooltip"]').tooltip();
     
     //color picker with addon
@@ -151,24 +188,23 @@
     });
   });
 
-  //Search menu navbar
   document.addEventListener('DOMContentLoaded', () => {
-  const searchInput = document.getElementById('menuModalSearchInput');
-  const menuGrid = document.getElementById('menuGrid');
-  const menuItems = menuGrid.querySelectorAll('.menu-item');
+    const searchInput = document.getElementById('menuModalSearchInput');
+    const menuGrid = document.getElementById('menuGrid');
 
-  searchInput.addEventListener('input', () => {
-    const filter = searchInput.value.toLowerCase();
+    searchInput.addEventListener('input', () => {
+      const filter = searchInput.value.toLowerCase();
+      const menuItems = menuGrid.querySelectorAll('.menu-item'); // ambil ulang tiap input
 
-    menuItems.forEach(item => {
-      const title = item.querySelector('small').textContent.toLowerCase();
-      if (title.includes(filter)) {
-        item.style.display = '';
-      } else {
-        item.style.display = 'none';
-      }
+      menuItems.forEach(item => {
+        const title = item.querySelector('small').textContent.toLowerCase();
+        if (title.includes(filter)) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
     });
   });
-});
 
 </script>
