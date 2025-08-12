@@ -77,6 +77,10 @@
         $form.find(`[name="id"]`).val(data.id || '');
         $form.attr('action', mode === 'view' ? '#' : config.addUrl);
 
+        if (mode === 'add' && data.id_menus && data.id_header_field) {
+            $form.find(`input[name="${data.id_header_field}"]`).val(data.id_menus); 
+        }
+
         if (mode === 'view') {
             $btnSubmit.hide();
             $btnCancel.hide();
@@ -306,13 +310,13 @@
             // Sesuaikan AJAX dan columns sesuai config.name
             $(tableId).DataTable({
                 ajax: {
-                url: `/api/data/${header_tabel}`,
+                url: `/api/data/${config.name}`,
                 type: 'POST',
                 contentType: 'application/json',
                 data: function(d) {
                     return JSON.stringify({
-                    method: `get${capitalize(config.name)}ByMenuId`,
-                    id_menus: id_menus
+                        method: `getData`,
+                        id_header: id_menus
                     });
                 },
                 dataSrc: `data.${config.name}`
@@ -348,8 +352,14 @@
                 },
                 {
                     text: `<i class="fas fa-plus"></i> Add Data`,
-                    className: `btn btn-success btn-sm btnCreate${capitalize(config.name)}`,
-                    action: () => openModal(config, { mode: 'add' }),
+                    className: `btn btn-warning btn-sm btnCreate${capitalize(config.name)}`,
+                    action: () => openModal(config, { 
+                        mode: 'add', 
+                        data: { 
+                            id_menus: id_menus, 
+                            id_header_field: `id_${header_tabel}` 
+                        } 
+                    }),
                 }
                 ],
             });
@@ -388,15 +398,16 @@
             if (idx === 0) {
                 // Inisialisasi DataTable dengan select/deselect
                 const table_header = $(config.tableSelector).DataTable({
-                    responsive: true,
+                    //responsive: true,
                     scrollX: true,
                     pageLength: 10,
                     lengthMenu: [5, 10, 25, 50, 100],
                     order: [[1, 'asc']],
                     dom:
-                        "<'row mb-2'<'col-12 col-md-3'l><'col-12 col-md-5'f><'col-12 col-md-4 text-md-right'B>>" +
-                        "<'row'<'col-12'tr>>" +
-                        "<'row mt-2'<'col-12 col-md-5'i><'col-12 col-md-7 text-md-right'p>>",
+                    "<'row mb-2'<'col-sm-6'l>>" +
+                    "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
                     buttons: [
                         {
                             extend: 'collection',

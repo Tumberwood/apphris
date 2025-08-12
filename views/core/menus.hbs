@@ -218,6 +218,60 @@
                   </div>
                 </div>
 
+                <!-- Modal Detail FORM -->
+                <div
+                  class="modal fade"
+                  id="menus_infoModal"
+                  tabindex="-1"
+                  role="dialog"
+                  data-backdrop="static" data-keyboard="false"
+                  aria-labelledby="menus_infoModalLabel"
+                  aria-hidden="true"
+                >
+                  <div class="modal-dialog" role="document">
+                    <form method="POST" action="/menus_info/" class="modal-content" id="menus_infoForm">
+                      <div class="modal-header">
+                        <h5 class="modal-title" id="menus_infoModalLabel">Menus_info</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                      </div>
+
+                      <div class="modal-body">
+                        <input type="hidden" name="id" id="menus_infoId" />
+
+                          <div class="form-group" hidden>
+                            <label>id_menus</label>
+                            <input
+                              type="text"
+                              name="id_menus"
+                              id="menus_infoId_menus"
+                              class="form-control"
+                            />
+                          </div>
+
+                          <div class="form-group">
+                            <label>Menus_info</label>
+                            <input
+                              type="text"
+                              name="nama"
+                              id="menus_infoNama"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+
+                      </div>
+
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelMenus_info">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btnSubmitMenus_info">Update Menus_info</button>
+                        <button type="button" class="btn btn-secondary" id="btnCloseMenus_info" data-dismiss="modal">Close</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+
               </div>
             </div>
           </div>
@@ -245,14 +299,63 @@
       nonaktifUrlPrefix: "/menus/nonaktif/"
     },
     {
-      name: "permissions",
-      fields: ['nama'],
-      addUrl: "/permissions",
-      nonaktifUrlPrefix: "/permissions/nonaktif/",
+      name: "menus_info",
+      fields: ['nama', 'id_menus'],
+      addUrl: "/menus_info",
+      nonaktifUrlPrefix: "/menus_info/nonaktif/",
       columns_detail: [
+        {
+            title: 'Aksi', // Kolom aksi
+            data: null,
+            orderable: false,
+            searchable: false,
+            render: function (data, type, row) {
+                return `
+                    <div class="dropdown">
+                        <button
+                            class="btn btn-warning btn-sm dropdown-toggle"
+                            type="button"
+                            id="dropdownMenuButton-${row.id}"
+                            data-toggle="dropdown"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                        >
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-${row.id}">
+                            <button
+                                class="dropdown-item btnViewMenus_info"
+                                type="button"
+                                data-id="${row.id}"
+                                data-all='${JSON.stringify(row)}'
+                            >
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button
+                                class="dropdown-item btnEditMenus_info"
+                                type="button"
+                                data-id="${row.id}"
+                                data-all='${JSON.stringify(row)}'
+                            >
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <form
+                                action="/menus_info/nonaktif/${row.id}"
+                                method="POST"
+                                style="display: inline;"
+                            >
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fas fa-ban"></i> Nonaktif
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+        },
         { title: 'ID', data: 'id' },
-        { title: 'Nama Permission', data: 'nama' }
-      ],
+        { title: 'Nama', data: 'nama' }
+      ]
     }
   ];
 
@@ -265,6 +368,7 @@
   });
 
 </script>
+
 
 </body>
 </html>

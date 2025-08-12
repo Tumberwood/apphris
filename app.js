@@ -505,6 +505,47 @@ app.post('/:page', isLoggedIn, async (req, res) => {
   }
 });
 
+//NEW
+// Universal POST untuk semua method di semua models
+app.post('/:page/:method', isLoggedIn, async (req, res) => {
+  const { page, method } = req.params;
+
+  const model = loadDynamicModel(page);
+  if (!model) return res.status(404).send(`Model '${page}' not found`);
+
+  if (typeof model[method] !== 'function') {
+    return res.status(400).send(`Method '${method}' not found in model '${page}'`);
+  }
+
+  try {
+    const payload = { ...req.body };
+
+    // Normalisasi checkbox
+    for (const key in payload) {
+      if (payload[key] === 'on') payload[key] = 1;
+      else if (payload[key] === undefined) payload[key] = 0;
+    }
+
+    // Panggil function model secara dinamis
+    const result = await model[method](payload);
+
+    // Logging aktivitas (optional, tergantung apakah method itu butuh log)
+    const logger = new ActivityLogger(page, res.locals);
+    await logger.log(method.toUpperCase(), result?.id || null, '');
+
+    // Kalau mau support JSON API response
+    if (req.xhr || req.headers.accept.indexOf('json') > -1) {
+      res.json({ success: true, data: result });
+    } else {
+      res.redirect(`/${page}`);
+    }
+
+  } catch (err) {
+    console.error(`POST error on /${page}/${method}:`, err);
+    res.status(500).send(`Gagal memproses '${method}' untuk model '${page}'`);
+  }
+});
+
 // Universal POST untuk delete
 app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
   const page = req.params.page;

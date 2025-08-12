@@ -32,6 +32,8 @@ hbs.registerPartials(path.join(__dirname, 'views/layouts'));
 hbs.registerHelper('json', (context) => JSON.stringify(context, null, 2));
 
 // Fungsi ubah array flat menu jadi tree berdasarkan parent-child relationship
+
+// Fungsi bikin tree (urutkan berdasarkan urutan juga)
 function buildMenuTree(menus) {
   const map = {};
   const roots = [];
@@ -47,6 +49,16 @@ function buildMenuTree(menus) {
       map[menu.parent].children.push(map[menu.id]);
     }
   });
+
+  // Urutkan children berdasarkan urutan
+  function sortTree(nodes) {
+    nodes.sort((a, b) => a.urutan - b.urutan);
+    nodes.forEach(n => {
+      if (n.children.length) sortTree(n.children);
+    });
+  }
+
+  sortTree(roots);
 
   return roots;
 }
@@ -206,6 +218,44 @@ app.use(async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+hbs.registerHelper('renderMenu', function(menus, options) {
+  // level: default 0 untuk root
+  const level = options.hash.level || 0;
+
+  // Class untuk ul berdasarkan level
+  let ulClass = 'nav nav-pills nav-sidebar flex-column';
+  if (level > 0) ulClass = 'nav nav-treeview';
+
+  let out = `<ul class="${ulClass}"${level === 0 ? ' data-widget="treeview" role="menu" data-accordion="false"' : ''}>`;
+
+  menus.forEach(menu => {
+    const hasChildren = menu.children && menu.children.length > 0;
+    const activeClass = menu.active ? 'active menu-open' : '';
+    const link = hasChildren ? '#' : menu.link;
+    const icon = menu.icon || 'far fa-circle';
+
+    // Padding untuk link bertingkat sesuai level (default 1 level = 15px)
+    const paddingLeft = 15 + level * 15;
+
+    out += `<li class="nav-item ${hasChildren ? 'has-treeview' : ''} ${activeClass}">`;
+    out += `<a href="${link}" class="nav-link ${menu.active ? 'active' : ''}" style="padding-left: ${paddingLeft}px;">`;
+    out += `<i class="nav-icon ${icon}"></i>`;
+    out += `<p>${menu.title}${hasChildren ? '<i class="right fas fa-angle-left"></i>' : ''}</p>`;
+    out += `</a>`;
+
+    if (hasChildren) {
+      // Panggil rekursif dengan level+1
+      out += hbs.handlebars.helpers.renderMenu(menu.children, { hash: { level: level + 1 } });
+    }
+
+    out += '</li>';
+  });
+
+  out += '</ul>';
+
+  return new hbs.handlebars.SafeString(out);
 });
 
 // Middleware cek login
@@ -455,6 +505,47 @@ app.post('/:page', isLoggedIn, async (req, res) => {
   }
 });
 
+//NEW
+// Universal POST untuk semua method di semua models
+app.post('/:page/:method', isLoggedIn, async (req, res) => {
+  const { page, method } = req.params;
+
+  const model = loadDynamicModel(page);
+  if (!model) return res.status(404).send(`Model '${page}' not found`);
+
+  if (typeof model[method] !== 'function') {
+    return res.status(400).send(`Method '${method}' not found in model '${page}'`);
+  }
+
+  try {
+    const payload = { ...req.body };
+
+    // Normalisasi checkbox
+    for (const key in payload) {
+      if (payload[key] === 'on') payload[key] = 1;
+      else if (payload[key] === undefined) payload[key] = 0;
+    }
+
+    // Panggil function model secara dinamis
+    const result = await model[method](payload);
+
+    // Logging aktivitas (optional, tergantung apakah method itu butuh log)
+    const logger = new ActivityLogger(page, res.locals);
+    await logger.log(method.toUpperCase(), result?.id || null, '');
+
+    // Kalau mau support JSON API response
+    if (req.xhr || req.headers.accept.indexOf('json') > -1) {
+      res.json({ success: true, data: result });
+    } else {
+      res.redirect(`/${page}`);
+    }
+
+  } catch (err) {
+    console.error(`POST error on /${page}/${method}:`, err);
+    res.status(500).send(`Gagal memproses '${method}' untuk model '${page}'`);
+  }
+});
+
 // Universal POST untuk delete
 app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
   const page = req.params.page;
@@ -499,6 +590,35 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
   } catch (err) {
     console.error(`NONAKTIF error on /${page}/nonaktif/${id}:`, err);
     res.status(500).send('Gagal menonaktifkan data.');
+  }
+});
+
+app.post('/api/data/:modelName', async (req, res) => {
+  const { modelName } = req.params;
+  const { method = 'getData', ...params } = req.body; // default ke getData
+
+  // Cari model (custom dulu, baru core)
+  let modelPath = path.resolve(__dirname, 'models/custom', modelName + '.js');
+  if (!fs.existsSync(modelPath)) {
+    modelPath = path.resolve(__dirname, 'models/core', modelName + '.js');
+    if (!fs.existsSync(modelPath)) {
+      return res.status(404).json({ error: 'Model tidak ditemukan' });
+    }
+  }
+
+  try {
+    const Model = require(modelPath);
+
+    if (typeof Model[method] !== 'function') {
+      return res.status(400).json({ error: `Model tidak support method ${method}` });
+    }
+
+    const data = await Model[method](params);
+    res.json({ data });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
