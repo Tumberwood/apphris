@@ -43,6 +43,18 @@
 
   {{!-- Dark Model Select2 --}}
   <style>
+    html, body, .wrapper {
+      overflow-x: hidden !important;
+      max-width: 100vw !important;
+    }
+
+    @media (max-width: 575.98px) {
+      .navbar .input-group {
+        width: 100% !important;
+        max-width: 200px; /* optional */
+      }
+    }
+
     /* Container select2 (all types) di dark mode */
     body.dark-mode .select2-container--bootstrap4.select2-container--focus .select2-selection,
     body.dark-mode .select2-container--bootstrap4 .select2-selection {
