@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{title_pages}}</title>
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <table id="blank_hTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th>Aksi</th>
+                        <th>ID</th>
+                        <th>Kode</th>
+                        <th>Nama</th>
+                        <th>Aktif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+                  <!-- Modal Tunggal untuk View & Edit Blank_h -->
+                  <div
+                    class="modal fade"
+                    id="blank_hModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="blank_hModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/blank_h" class="modal-content" id="blank_hForm">
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="blank_hModalLabel">Blank_h</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="blank_hId" />
+
+                          <div class="form-group">
+                            <label>Kode</label>
+                            <input
+                              type="text"
+                              name="kode"
+                              id="blank_hKode"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+                          
+                          <div class="form-group">
+                            <label>Nama</label>
+                            <input
+                              type="text"
+                              name="nama"
+                              id="blank_hNama"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+
+                          {{!-- <Textarea> --}}
+                          <div class="form-group">
+                            <label>Keterangan</label>
+                            <textarea
+                              name="keterangan"
+                              id="blank_hKeterangan"
+                              class="form-control"
+                              rows="3"
+                              required
+                            ></textarea>
+                          </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelBlank_h">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitBlank_h">Update Blank_h</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseBlank_h" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                  <!-- Modal Detail FORM -->
+                  <div
+                    class="modal fade"
+                    id="blank_dModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="blank_dModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/blank_d/" class="modal-content" id="blank_dForm">
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="blank_dModalLabel">Blank_d</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="blank_dId" />
+
+                            <div class="form-group" hidden>
+                              <label>id_blank_h</label>
+                              <input
+                                type="text"
+                                name="id_blank_h"
+                                id="blank_did_blank_h"
+                                class="form-control"
+                              />
+                            </div>
+                            
+                            <div class="form-group">
+                              <label>Kode</label>
+                              <input
+                                type="text"
+                                name="kode"
+                                id="blank_dKode"
+                                class="form-control"
+                                required
+                              />
+                            </div>
+                            
+                            <div class="form-group">
+                              <label>Nama</label>
+                              <input
+                                type="text"
+                                name="nama"
+                                id="blank_dNama"
+                                class="form-control"
+                                required
+                              />
+                            </div>
+
+                            {{!-- <Textarea> --}}
+                            <div class="form-group">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="blank_dKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelBlank_d">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitBlank_d">Update Blank_d</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseBlank_d" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  //Definisikan nama tabel dan field inputan
+  const configs = [
+    {
+      name: "blank_h", //table blank_h
+      fields: ['nama', 'kode', 'keterangan'], //fieldnya
+      addUrl: "/blank_h",
+      nonaktifUrlPrefix: "/blank_h/nonaktif/",
+      columns: 
+      [
+        { data: 'id', visible: false },
+        { data: 'kode' },
+        { data: 'nama' },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        }
+      ],
+    },
+
+    // detail
+    
+    {
+      name: "blank_d",
+      title: "Detail",
+      fields: ['id_blank_h','kode','nama', 'keterangan'],
+      addUrl: "/blank_d",
+      nonaktifUrlPrefix: "/blank_d/nonaktif/",
+      columns_detail: [
+        {
+            title: 'Aksi', // Kolom aksi
+            data: null,
+            orderable: false,
+            searchable: false,
+            render: function (data, type, row) {
+                return `
+                    <div class="dropdown">
+                        <button
+                            class="btn btn-warning btn-sm dropdown-toggle"
+                            type="button"
+                            id="dropdownMenuButton-${row.id}"
+                            data-toggle="dropdown"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                        >
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-${row.id}">
+                            <button
+                                class="dropdown-item btnViewBlank_d"
+                                type="button"
+                                data-id="${row.id}"
+                                data-all='${JSON.stringify(row)}'
+                            >
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button
+                                class="dropdown-item btnEditBlank_d"
+                                type="button"
+                                data-id="${row.id}"
+                                data-all='${JSON.stringify(row)}'
+                            >
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <form
+                                action="/blank_d/nonaktif/${row.id}"
+                                method="POST"
+                                style="display: inline;"
+                            >
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fas fa-ban"></i> Nonaktif
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+        },
+        { title: 'ID', data: 'id' },
+        { title: 'Kode', data: 'kode' },
+        { title: 'Nama', data: 'nama' },
+        { title: 'Keterangan', data: 'keterangan' },
+      ]
+    },
+  ];
+
+  $(function () {
+    headerDetailExpand(configs)
+    
+  });
+</script>
+
+</body>
+</html>
