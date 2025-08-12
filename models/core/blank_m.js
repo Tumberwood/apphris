@@ -13,22 +13,22 @@ function queryAsync(sql, params = []) {
 
 // Ambil semua data aktif
 exports.getData = async () => {
-  const rows = await queryAsync('SELECT * FROM blank WHERE is_active = 1 ORDER BY id ASC');
-  return { blank_table: rows };
+  const rows = await queryAsync('SELECT * FROM blank_m WHERE is_active = 1 ORDER BY id ASC');
+  return { blank_m_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM blank WHERE id = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM blank_m WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru
 exports.insertData = async (data) => {
-  const { nama } = data;
+  const { kode, nama, keterangan } = data;
   const result = await queryAsync(
-    'INSERT INTO blank (nama) VALUES (?)',
-    [nama]
+    'INSERT INTO blank_m (kode, nama, keterangan) VALUES (?,?,?)',
+    [kode, nama, keterangan]
   );
   return result.insertId; // insertId ini akan ada dari mysql
 };
@@ -36,19 +36,19 @@ exports.insertData = async (data) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  const { nama } = data;
+  const { kode, nama, keterangan } = data;
   await queryAsync(
-    'UPDATE blank SET nama = ? WHERE id = ?',
-    [nama, id]
+    'UPDATE blank_m SET kode = ?, nama = ?, keterangan = ? WHERE id = ?',
+    [kode, nama, keterangan, id]
   );
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM blank WHERE id = ?', [id]);
+  await queryAsync('DELETE FROM blank_m WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE blank SET is_active = 0 WHERE id = ?', [id]);
+  await queryAsync('UPDATE blank_m SET is_active = 0 WHERE id = ?', [id]);
 };
