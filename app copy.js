@@ -498,7 +498,9 @@ app.post('/:page', isLoggedIn, async (req, res) => {
     const logger = new ActivityLogger(page, res.locals);
     await logger.log(actionType, insertedOrUpdatedId, '');
 
-    res.redirect(`/${page}`);
+    //res.redirect(`/${page}`);
+    res.redirect(req.originalUrl);
+
   } catch (err) {
     console.error(`POST error on /${page}:`, err);
     res.status(500).send('Gagal menyimpan data.');
