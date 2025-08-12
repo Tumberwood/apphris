@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{userName}}</title>
+  <title>{{title_pages}}</title>
 
   {{> template_css}}
   <!-- Bootstrap 4 CSS sudah include di template_css -->
@@ -20,7 +20,14 @@
           <div class="col-12">
             <div class="card">
               <div class="card-header">
-                <h3 class="card-title">Users</h3>
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
               </div>
               <div class="card-body">
                 <div class="table-responsive">

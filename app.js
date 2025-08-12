@@ -202,6 +202,16 @@ app.use(async (req, res, next) => {
       } else {
         const tree = buildMenuTree(menus);
         res.locals.menus = markActiveMenus(tree, req.path);
+
+        const currentMenu = menus.find(m => m.link === req.path);
+        if (currentMenu) {
+          res.locals.title_pages = currentMenu.title;
+          res.locals.info_pages = currentMenu.keterangan || '';
+        } else {
+          res.locals.title_pages = '';
+          res.locals.info_pages = '';
+        }
+
       }
 
       const userId = req.session.userId;
@@ -212,8 +222,11 @@ app.use(async (req, res, next) => {
         } else {
           res.locals.customize = results.length > 0 ? results[0] : null;
         }
+
+        // Beri info current path dan page (page di sini diambil dari path)
         next();
       });
+      res.locals.currentPath = req.path;
     });
   } catch (err) {
     next(err);
@@ -291,6 +304,7 @@ app.get('/logout', (req, res) => {
 // Import handler register dan login dari model (fixed)
 const handleRegister = require('./models/core/register');
 const handleLogin = require('./models/core/login');
+const { getCipherInfo } = require('crypto');
 
 // Routes proses register dan login
 app.post('/auth/register', handleRegister);

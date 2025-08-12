@@ -130,11 +130,11 @@ exports.getDataById = async (id) => {
 
 // Tambah menu baru dan permission-nya
 exports.insertData = async (data) => {
-  const { title, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+  const { title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
 
   const result = await queryAsync(
-    'INSERT INTO menus (title, link, icon, urutan, parent, dropdown) VALUES (?, ?, ?, ?, ?, ?)',
-    [title, link, icon, urutan, parent, dropdown]
+    'INSERT INTO menus (title, keterangan, link, icon, urutan, parent, dropdown) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [title, keterangan, link, icon, urutan, parent, dropdown]
   );
 
   const menuId = result.insertId;
@@ -153,11 +153,11 @@ exports.insertData = async (data) => {
 
 // Update menu dan permission-nya
 exports.updateData = async (id, data) => {
-  const { title, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+  const { title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
 
   await queryAsync(
-    'UPDATE menus SET title = ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
-    [title, link, icon, urutan, parent, dropdown, id]
+    'UPDATE menus SET title = ?,  keterangan= ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
+    [title, keterangan, link, icon, urutan, parent, dropdown, id]
   );
 
   await queryAsync('DELETE FROM menus_permissions WHERE id_menus = ?', [id]);
