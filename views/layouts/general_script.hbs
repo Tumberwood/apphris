@@ -1,4 +1,164 @@
 <script> 
+    function generateSearchModals(name, filter = []) {
+  if (!filter || filter.length === 0) return;
+
+  let modalTemplate = '';
+
+  if (filter.includes('SF')) {
+    modalTemplate += `
+    <!-- Modal SearchPanes -->
+    <div class="modal fade" id="SPModal${name}" tabindex="-1" role="dialog" aria-labelledby="customSearchPanesLabel${name}" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="customSearchPanesLabel${name}">Filter Data</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body" id="customSearchPanesContainer${name}"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (filter.includes('SB')) {
+    modalTemplate += `
+    <!-- Modal SearchBuilder -->
+    <div class="modal fade" id="SBModal${name}" tabindex="-1" role="dialog" aria-labelledby="customSearchBuilderLabel${name}" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="customSearchBuilderLabel${name}">Advanced Search</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body" id="customSearchBuilderContainer${name}"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (modalTemplate) {
+    document.body.insertAdjacentHTML('beforeend', modalTemplate);
+  }
+}
+
+    // Fungsi init DataTable sesuai filter
+    function initDataTable(config) {
+        const nama_table = config.name;
+        const filter = config.filter || [];
+
+        // Generate modals dulu
+        generateSearchModals(nama_table, filter);
+
+        // Siapkan tombol default
+        const buttons = [
+            {
+            extend: 'collection',
+            text: '<i class="fas fa-bars"></i>',
+            className: 'btn btn-secondary btn-sm',
+            buttons: [
+                { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
+                { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
+                { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
+                { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
+                { extend: 'print', className: 'btn btn-outline-info btn-sm' },
+                { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+            ]
+            },
+            {
+            text: `<i class="fas fa-plus"></i> Add Data`,
+            className: `btn btn-success btn-sm btnCreate${capitalize(nama_table)}`,
+            action: () => openModal(config, { mode: 'add' }),
+            },
+        ];
+
+        // Tambahkan tombol SearchBuilder jika ada di filter
+        if (filter.includes('SB')) {
+            buttons.push({
+            extend: 'searchBuilder',
+            className: 'btn btn-danger btn-sm',
+            text: `<i class="fas fa-filter"></i>`,
+            action: function (e, dt, node, configBtn) {
+                $(`#SBModal${nama_table}`).modal('show');
+                setTimeout(() => dt.searchBuilder.container().appendTo(`#customSearchBuilderContainer${nama_table}`), 0);
+            }
+            });
+        }
+
+        // Tambahkan tombol SearchPanes jika ada di filter
+        if (filter.includes('SF')) {
+            buttons.push({
+            extend: 'searchPanes',
+            className: 'btn btn-warning btn-sm',
+            text: `<i class="fas fa-filter"></i>`,
+            action: function (e, dt, node, configBtn) {
+                $(`#SPModal${nama_table}`).modal('show');
+                setTimeout(() => dt.searchPanes.container().appendTo(`#customSearchPanesContainer${nama_table}`), 0);
+            }
+            });
+        }
+
+        // Opsi searchBuilder & searchPanes
+        const searchBuilderOption = filter.includes('SB')
+            ? { depthLimit: 2 }
+            : false;
+
+        const searchPanesOption = filter.includes('SF')
+            ? {
+                initCollapsed: true,
+                cascadePanes: true,
+                layout: 'columns-3',
+                panes: [],
+                dtOpts: {
+                paging: false,
+                searching: false
+                }
+            }
+            : false;
+
+        // Init DataTable
+        const table = $(config.tableSelector).DataTable({
+            ajax: {
+            url: `/api/data/${nama_table}`,
+            type: 'POST',
+            contentType: 'application/json',
+            data: () => JSON.stringify({ method: 'getData' }),
+            dataSrc: `data.${nama_table}_table`
+            },
+            columns: config.columns,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            order: [[1, 'asc']],
+            dom:
+            "<'row mb-2'<'col-sm-6'l><'col-sm-6'>>" +
+            "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+            "<'row'<'col-sm-12'tr>>" +
+            "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+            buttons: buttons,
+            searchBuilder: searchBuilderOption,
+            searchPanes: searchPanesOption,
+            columnDefs: [
+            {
+                targets: 0,
+                orderable: false,
+                searchable: false,
+                searchPanes: { show: false }
+            }
+            ]
+        });
+
+        return table;
+    }
+
     function reloadFooterMarquee() {
         $.ajax({
             url: '/api/data/notif_footer',
@@ -176,46 +336,7 @@
                 config.columns = [getDefaultActionColumn(config), ...config.columns];
             }
 
-            const table = $(config.tableSelector).DataTable({
-                ajax: {
-                    url: `/api/data/${config.name}`,
-                    type: 'POST',
-                    contentType: 'application/json',
-                    data: function () {
-                        return JSON.stringify({ method: 'getData' });
-                    },
-                    dataSrc: `data.${config.name}_table`
-                },
-                columns: config.columns,
-                pageLength: 10,
-                lengthMenu: [5, 10, 25, 50, 100],
-                order: [[1, 'asc']],
-                dom:
-                    "<'row mb-2'<'col-sm-6'l>>" +
-                    "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
-                buttons: [
-                    {
-                        extend: 'collection',
-                        text: '<i class="fas fa-bars"></i>',
-                        className: 'btn btn-secondary btn-sm',
-                        buttons: [
-                            { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                            { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                            { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                            { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                            { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                            { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
-                        ]
-                    },
-                    {
-                        text: `<i class="fas fa-plus"></i> Add Data`,
-                        className: `btn btn-success btn-sm btnCreate${capitalize(config.name)}`,
-                        action: () => openModal(config, { mode: 'add' }),
-                    },
-                ],
-            });
+            const table = initDataTable(config);
 
             // Event tombol View dan Edit
             $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
