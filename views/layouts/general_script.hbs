@@ -4,7 +4,7 @@
 
         let modalTemplate = '';
 
-        if (filter.includes('SF')) {
+        if (filter.includes('SP')) {
             modalTemplate += `
             <!-- Modal SearchPanes -->
             <div class="modal fade" id="SPModal${name}" tabindex="-1" role="dialog" aria-labelledby="customSearchPanesLabel${name}" aria-hidden="true">
@@ -95,7 +95,7 @@
         }
 
         // Tambahkan tombol SearchPanes jika ada di filter
-        if (filter.includes('SF')) {
+        if (filter.includes('SP')) {
             buttons.push({
                 extend: 'searchPanes',
                 className: 'btn btn-warning btn-sm',
@@ -112,7 +112,7 @@
             ? { depthLimit: 2 }
             : false;
 
-        const searchPanesOption = filter.includes('SF')
+        const searchPanesOption = filter.includes('SP')
             ? {
                 initCollapsed: true,
                 cascadePanes: true,
