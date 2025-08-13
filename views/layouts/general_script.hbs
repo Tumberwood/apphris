@@ -695,7 +695,7 @@
         });
 
         configs.forEach((config, idx) => {
-          if (idx === 0) {
+            if (idx === 0) {
                 const $theadRow = $(config.tableSelector + ' thead tr');
                 $theadRow.prepend('<th></th>');
                         
@@ -767,13 +767,22 @@
                     e.stopPropagation();
                     const tr = $(this).closest('tr');
                     const row = table.row(tr);
-                    const rowData = row.data();
 
                     if (row.child.isShown()) {
+                        // Jika baris ini sudah terbuka, tutup saja
                         destroyChild(row);
                         tr.removeClass('shown');
                     } else {
-                        createChild(configs, row, rowData.id);
+                        // Tutup semua baris yang sedang terbuka dulu
+                        table.rows().every(function () {
+                            if (this.child.isShown()) {
+                                destroyChild(this);
+                                $(this.node()).removeClass('shown');
+                            }
+                        });
+
+                        // Buka baris yang diklik
+                        createChild(configs, row, row.data().id);
                         tr.addClass('shown');
                     }
                 });
