@@ -159,7 +159,11 @@
                     },
                     targets: "_all"
                 }
-            ]
+            ],
+            select: {
+                style: 'single', // pilih 1 row
+                selector: 'td:not(:last-child)' // supaya klik tombol di row tidak ikut select
+            }
         });
 
         return table;
@@ -625,50 +629,7 @@
                     config.columns = [getDefaultActionColumn(config), ...config.columns];
                 }
 
-                const table = $(config.tableSelector).DataTable({
-                    ajax: {
-                        url: `/api/data/${config.name}`,
-                        type: 'POST',
-                        contentType: 'application/json',
-                        data: function () {
-                            return JSON.stringify({ method: 'getData' });
-                        },
-                        dataSrc: `data.${config.name}_table`
-                    },
-                    columns: config.columns,
-                    pageLength: 10,
-                    lengthMenu: [5, 10, 25, 50, 100],
-                    order: [[1, 'asc']],
-                    dom:
-                        "<'row mb-2'<'col-sm-6'l>>" +
-                        "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
-                        "<'row'<'col-sm-12'tr>>" +
-                        "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
-                    buttons: [
-                        {
-                            extend: 'collection',
-                            text: '<i class="fas fa-bars"></i>',
-                            className: 'btn btn-secondary btn-sm',
-                            buttons: [
-                                { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                                { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                                { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                                { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                                { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                                { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
-                            ]
-                        },
-                        {
-                            text: `<i class="fas fa-plus"></i> Add Data`,
-                            className: `btn btn-success btn-sm btnCreate${capitalize(config.name)}`,
-                            action: () => openModal(config, { mode: 'add' }),
-                        },
-                    ],
-                    select: {
-                        style: 'single', // pilih 1 row
-                        selector: 'td:not(:last-child)' // supaya klik tombol di row tidak ikut select
-                    }
-                });
+                const table = initDataTable(config);
                 
                 // Event ketika row di-select
                 table.on('select', function (e, dt, type, indexes) {
@@ -844,50 +805,7 @@
                     config.columns = [expandColumn, ...config.columns];
                 }
 
-                const table = $(config.tableSelector).DataTable({
-                    ajax: {
-                        url: `/api/data/${config.name}`,
-                        type: 'POST',
-                        contentType: 'application/json',
-                        data: function () {
-                            return JSON.stringify({ method: 'getData' });
-                        },
-                        dataSrc: `data.${config.name}_table`
-                    },
-                    columns: config.columns,
-                    pageLength: 10,
-                    lengthMenu: [5, 10, 25, 50, 100],
-                    order: [[1, 'asc']],
-                    dom:
-                        "<'row mb-2'<'col-sm-6'l>>" +
-                        "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
-                        "<'row'<'col-sm-12'tr>>" +
-                        "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
-                    buttons: [
-                        {
-                            extend: 'collection',
-                            text: '<i class="fas fa-bars"></i>',
-                            className: 'btn btn-secondary btn-sm',
-                            buttons: [
-                                { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                                { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                                { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                                { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                                { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                                { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
-                            ]
-                        },
-                        {
-                            text: `<i class="fas fa-plus"></i> Add Data`,
-                            className: `btn btn-success btn-sm btnCreate${capitalize(config.name)}`,
-                            action: () => openModal(config, { mode: 'add' }),
-                        },
-                    ],
-                    select: {
-                        style: 'single',
-                        selector: 'td:not(.dt-control):not(:nth-child(2))'
-                    }
-                });
+                const table = initDataTable(config);
 
                 // Klik expand bawaan DataTables
                 $(config.tableSelector + ' tbody').on('click', 'td.dt-control', function (e) {
