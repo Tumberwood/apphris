@@ -6,6 +6,7 @@
   <title>{{title_pages}}</title>
 
   {{> template_css}}
+  
   <!-- Bootstrap 4 CSS sudah include di template_css -->
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
@@ -31,6 +32,18 @@
               </div>
               <div class="card-body">
                 <div class="table-responsive">
+                  <form id="dateFilterForm" class="form-inline mb-3">
+                    <div class="form-group mr-2">
+                      <label for="startDate" class="mr-2">Tanggal Mulai:</label>
+                      <input type="text" id="startDate" name="startDate" class="form-control form-control-sm datePicker" />
+                    </div>
+                    <div class="form-group mr-2">
+                      <label for="endDate" class="mr-2">Tanggal Akhir:</label>
+                      <input type="text" id="endDate" name="endDate" class="form-control form-control-sm datePicker" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                    <button type="button" id="resetFilter" class="btn btn-secondary btn-sm ml-2">Reset</button>
+                  </form>
 
                   <table id="blank_hTable" class="table table-striped table-hover table-bordered display" style="width:100%">
                     <thead>
@@ -78,6 +91,19 @@
                               required
                             />
                           </div>
+
+                          <div class="form-group">
+  <label>Tanggal</label>
+  <input
+    type="text"
+    name="tanggal"
+    id="blank_hTanggal"
+    class="form-control datePicker"
+    required
+    autocomplete="off"
+  />
+</div>
+
                           
                           <div class="form-group">
                             <label>Nama</label>
@@ -300,6 +326,31 @@
   $(function () {
     headerDetailExpand(configs)
     
+    const blank_hTable = $('#blank_hTable').DataTable();
+
+    //FILTER
+    
+    // Tangkap form dan tombol reset
+    const dateFilterForm = document.getElementById('dateFilterForm');
+    const resetFilterBtn = document.getElementById('resetFilter');
+
+    // Event submit form filter tanggal
+    dateFilterForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const startDate = this.startDate.value; 
+      const endDate = this.endDate.value;
+
+      console.log(startDate);
+      console.log(endDate);
+      blank_hTable.ajax.reload(null, false);
+    });
+
+    // Reset filter tanggal
+    resetFilterBtn.addEventListener('click', function() {
+      dateFilterForm.startDate.value = '';
+      dateFilterForm.endDate.value = '';
+    });
   });
 </script>
 

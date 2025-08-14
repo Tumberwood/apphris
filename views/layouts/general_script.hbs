@@ -131,18 +131,27 @@
             url: `/api/data/${nama_table}`,
             type: 'POST',
             contentType: 'application/json',
-            data: () => JSON.stringify({ method: 'getData' }),
-            dataSrc: `data.${nama_table}_table`
+            data: function () {
+                const startDate = $('#startDate').val(); // ambil dari input
+                const endDate = $('#endDate').val();
+
+                return JSON.stringify({
+                    method: 'getData',
+                    start_date: startDate,
+                    end_date: endDate
+                });
+                },
+                dataSrc: `data.${nama_table}_table`
             },
             columns: config.columns,
             pageLength: 10,
             lengthMenu: [5, 10, 25, 50, 100],
             order: [[1, 'asc']],
             dom:
-            "<'row mb-2'<'col-sm-6'l><'col-sm-6'>>" +
-            "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
-            "<'row'<'col-sm-12'tr>>" +
-            "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+                "<'row mb-2'<'col-sm-6'l><'col-sm-6'>>" +
+                "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
             buttons: buttons,
             searchBuilder: searchBuilderOption,
             searchPanes: searchPanesOption,
