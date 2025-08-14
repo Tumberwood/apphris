@@ -9,7 +9,7 @@ module.exports = async function handleLogin(req, res) {
     if (error) return console.log(error);
 
     if (results.length === 0) {
-      return res.render('login', { message: 'Username tidak ditemukan' });
+      return res.render('core/login', { message: 'Username tidak ditemukan' });
     }
 
     const user = results[0];
@@ -24,14 +24,14 @@ module.exports = async function handleLogin(req, res) {
         const token = crypto.randomBytes(64).toString('hex');
         db.query('UPDATE users SET remember_token = ? WHERE id = ?', [token, user.id]);
         res.cookie('remember_token', token, {
-          maxAge: 30 * 24 * 60 * 60 * 1000, // 30 hari
+          maxAge: 30 * 24 * 60 * 60 * 1000,
           httpOnly: true,
         });
       }
 
       res.redirect('/dashboard');
     } else {
-      res.render('login', { message: 'Password salah' });
+      res.render('core/login', { message: 'Password salah' });
     }
   });
 };

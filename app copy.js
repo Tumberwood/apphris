@@ -569,7 +569,7 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
         id: id,
         action: 'NONAKTIF'
       });
-      
+
     } else {
       res.status(400).send('nonaktifData function not found in model');
     }
@@ -581,9 +581,14 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
 
 app.post('/api/data/:modelName', async (req, res) => {
   const { modelName } = req.params;
-  const { method = 'getData', ...params } = req.body; // default ke getData
+  const { method = 'getData', ...params } = req.body;
 
-  // Cari model (custom dulu, baru core)
+  // Tambahkan userId dari session ke params agar model dapat akses userId
+  if (req.session && req.session.userId) {
+    params.userId = req.session.userId;
+  }
+
+  // Cari model
   let modelPath = path.resolve(__dirname, 'models/custom', modelName + '.js');
   if (!fs.existsSync(modelPath)) {
     modelPath = path.resolve(__dirname, 'models/core', modelName + '.js');
@@ -599,6 +604,7 @@ app.post('/api/data/:modelName', async (req, res) => {
       return res.status(400).json({ error: `Model tidak support method ${method}` });
     }
 
+    // Panggil method dengan params yang sudah ada userId
     const data = await Model[method](params);
     res.json({ data });
 
@@ -607,6 +613,7 @@ app.post('/api/data/:modelName', async (req, res) => {
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
+
 
 // Jalankan server
 app.listen(5000, () => {

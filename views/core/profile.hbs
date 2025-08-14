@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{title_pages}}</title>
+
+  {{> template_css}}
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row justify-content-center">
+          <div class="col-md-6">
+            <div class="card card-primary">
+              <div class="card-header">
+                <h3 class="card-title">Profiles</h3>
+              </div>
+              <form method="POST" action="/profile" enctype="multipart/form-data" id="formProfile">
+                <div class="card-body">
+                  <!-- Hidden ID untuk mode edit -->
+                  <input type="hidden" name="id" value="{{userId}}">
+
+                  <!-- Foto Profil -->
+                  <div class="form-group text-center">
+                    <label>Profile Picture</label>
+                    <div>
+                      <img id="previewImg" 
+                        class="img-thumbnail" style="width:150px; height:150px; object-fit:cover;">
+                    </div>
+                    <input type="file" id="web_path" name="web_path" accept="image/*" class="form-control mt-2">
+                  </div>
+
+                  <!-- Full Name -->
+                  <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                  </div>
+
+                  <!-- Username (readonly) -->
+                  <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" readonly>
+                  </div>
+
+                  <!-- Email -->
+                  <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                  </div>
+
+                  <hr>
+
+                  <!-- Password baru -->
+                  <div class="form-group">
+                    <label for="password">New Password</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Leave empty if not change">
+                  </div>
+
+                  <!-- Konfirmasi password -->
+                  <div class="form-group">
+                    <label for="password_confirm">Confirm New Password</label>
+                    <input type="password" class="form-control" id="password_confirm" name="password_confirm" placeholder="Leave empty if not change">
+                  </div>
+                </div>
+
+                <div class="card-footer">
+                  <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+              </form>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+  {{> general_script}}
+
+  <script>
+    function autoFill(userId) {
+      $.ajax({
+          url: '/api/data/profile',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({ method: 'getData', userId: userId }),
+          success: function(res) {
+            const user = res.data.user_profile[0];
+
+            let imgPath = user.web_path ? user.web_path : '/public/dist/img/user2-160x160.jpg'; //kenapa muncul jpg ni?
+            $('#previewImg').attr('src', imgPath);
+
+            // Set value untuk input teks lainnya
+            $('#name').val(user.name);
+            $('#email').val(user.email);
+            $('#username').val(user.username); // readonly, optional
+          },
+          error: function(err) {
+            console.error(err);
+          }
+      });
+    }
+
+    $(function () {
+      // panggil dengan userId dari session / template
+      autoFill({{userId}});
+      dataUser({{userId}});
+
+      // Preview foto sebelum upload
+      $('#web_path').on('change', function() {
+        const file = this.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            $('#previewImg').attr('src', e.target.result);
+          }
+          reader.readAsDataURL(file);
+        }
+      });
+
+$(document).ready(function() {
+    var password = document.getElementById('password');
+    var confirm = document.getElementById('password_confirm');
+
+    // Reset custom validity saat user mengetik ulang
+    password.addEventListener('input', function() {
+        confirm.setCustomValidity('');
+    });
+
+    confirm.addEventListener('input', function() {
+        confirm.setCustomValidity('');
+    });
+
+    $(document).on('submit', '#formProfile', function (e) {
+        e.preventDefault();
+        const $form = $(this);
+        const formData = new FormData(this);
+
+        // Validasi confirm password
+        if (password.value && password.value != confirm.value) {
+            confirm.setCustomValidity("Confirm password does not match the new password.");
+            confirm.reportValidity();
+            return;
+        }
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You want to update your profile?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, update it!',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '/profile',
+                    method: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (res) {
+                        Swal.fire('Success!', 'Profile has been updated.', 'success');
+                        location.reload();
+                    },
+                    error: function (err) {
+                        Swal.fire('Error!', 'Failed to update profile.', 'error');
+                        console.error(err);
+                    }
+                });
+            }
+        });
+    });
+});
+
+    });
+  </script>
+</body>
+</html>
