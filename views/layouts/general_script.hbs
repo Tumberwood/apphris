@@ -1,4 +1,32 @@
 <script> 
+    
+    function getCRUD(userId, id_menus_pages) {
+        $.ajax({
+            url: '/api/data/menus_permissions',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ method: 'getCRUD', id_users: userId, id_menus_pages: id_menus_pages }),
+            success: function(res) {
+                //console.log(res.data.getCRUD);
+                var hak_create = res.data.getCRUD.hak_create
+                var hak_update = res.data.getCRUD.hak_update
+                var hak_delete = res.data.getCRUD.hak_delete
+                var hak_print = res.data.getCRUD.hak_print
+                var hak_approve = res.data.getCRUD.hak_approve
+                var hak_disapprove = res.data.getCRUD.hak_disapprove
+                var hak_reject = res.data.getCRUD.hak_reject
+
+                // Hide tombol Create jika hak_create = 0, show jika >0
+                $('.btnCreate').toggle(hak_create != 0);
+                $('.btnEdit').toggle(hak_update != 0);
+                $('.btnNonaktif').toggle(hak_delete != 0);
+            },
+            error: function(err) {
+                console.error("AJAX error:", err);
+            }
+        });
+    }
+    
     function generateSearchModals(name, filter = []) {
         if (!filter || filter.length === 0) return;
 
@@ -76,7 +104,7 @@
             },
             {
                 text: `<i class="fas fa-plus"></i> Add Data`,
-                className: `btn btn-success btn-sm btnCreate${capitalize(nama_table)}`,
+                className: `btn btn-success btn-sm btnCreate btnCreate${capitalize(nama_table)}`,
                 action: () => openModal(config, { mode: 'add' }),
             },
         ];
@@ -172,6 +200,10 @@
             select: {
                 style: 'single', // pilih 1 row
                 selector: 'td:not(:last-child)' // supaya klik tombol di row tidak ikut select
+            },
+            drawCallback: function(settings) {
+                //hak akses CRUD
+                getCRUD({{userId}}, {{id_menus_pages}});
             }
         });
 
@@ -319,12 +351,12 @@
                         data-id="${data.id}" data-all='${JSON.stringify(data)}'>
                         <i class="fas fa-eye"></i> View
                     </button>
-                    <button class="dropdown-item btnEdit${capitalize(config.name)}" 
+                    <button class="dropdown-item btnEdit btnEdit${capitalize(config.name)}" 
                         data-id="${data.id}" data-all='${JSON.stringify(data)}'>
                         <i class="fas fa-edit"></i> Edit
                     </button>
                     <form action="${config.nonaktifUrlPrefix || `/${config.name}/nonaktif/`}${data.id}" method="POST" style="display:inline;">
-                        <button type="submit" class="dropdown-item text-danger">
+                        <button type="submit" class="dropdown-item text-danger btnNonaktif">
                             <i class="fas fa-ban"></i> Nonaktif
                         </button>
                     </form>
@@ -574,31 +606,35 @@
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
                 buttons: [
-                {
-                    extend: 'collection',
-                    text: '<i class="fas fa-bars"></i>',
-                    className: 'btn btn-secondary btn-sm',
-                    buttons: [
-                    { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                    { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                    { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                    { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                    { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                    { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
-                    ]
-                },
-                {
-                    text: `<i class="fas fa-plus"></i> Add Data`,
-                    className: `btn btn-warning btn-sm btnCreate${capitalize(config.name)}`,
-                    action: () => openModal(config, { 
-                        mode: 'add', 
-                        data: { 
-                            id_menus: id_menus, 
-                            id_header_field: `id_${header_tabel}` 
-                        } 
-                    }),
-                }
+                    {
+                        extend: 'collection',
+                        text: '<i class="fas fa-bars"></i>',
+                        className: 'btn btn-secondary btn-sm',
+                        buttons: [
+                        { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
+                        { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
+                        { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
+                        { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
+                        { extend: 'print', className: 'btn btn-outline-info btn-sm' },
+                        { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                        ]
+                    },
+                    {
+                        text: `<i class="fas fa-plus"></i> Add Data`,
+                        className: `btn btn-warning btn-sm btnCreate btnCreate${capitalize(config.name)}`,
+                        action: () => openModal(config, { 
+                            mode: 'add', 
+                            data: { 
+                                id_menus: id_menus, 
+                                id_header_field: `id_${header_tabel}` 
+                            } 
+                        }),
+                    }
                 ],
+                drawCallback: function(settings) {
+                    //hak akses CRUD
+                    getCRUD({{userId}}, {{id_menus_pages}});
+                }
             });
         
         });

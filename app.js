@@ -216,9 +216,11 @@ app.use(async (req, res, next) => {
 
         const currentMenu = menus.find(m => m.link === req.path);
         if (currentMenu) {
+          res.locals.id_menus_pages = currentMenu.id;
           res.locals.title_pages = currentMenu.title;
           res.locals.info_pages = currentMenu.keterangan || '';
         } else {
+          res.locals.id_menus_pages = '';
           res.locals.title_pages = '';
           res.locals.info_pages = '';
         }

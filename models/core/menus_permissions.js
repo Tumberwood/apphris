@@ -36,10 +36,30 @@ exports.getData = async ({ id_header }) => {
 };
 
 
-// Ambil satu data untuk edit
-exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM blank_d WHERE id = ?', [id]);
-  return rows[0];
+exports.getCRUD = async ({ id_users, id_menus_pages }) => {
+
+  const sql = `
+    SELECT
+      c.id_menus,
+      d.title,
+    IF(SUM(hak_create) > 0, 1, 0) hak_create,
+    IF(SUM(hak_update) > 0, 1, 0) hak_update,
+    IF(SUM(hak_delete) > 0, 1, 0) hak_delete,
+    IF(SUM(hak_approve) > 0, 1, 0) hak_approve,
+    IF(SUM(hak_disapprove) > 0, 1, 0) hak_disapprove,
+    IF(SUM(hak_reject) > 0, 1, 0) hak_reject,
+    IF(SUM(hak_print) > 0, 1, 0) hak_print
+    FROM users e
+    LEFT JOIN users_permissions a ON a.id_users = e.id
+    LEFT JOIN permissions b ON b.id = a.id_permissions
+    LEFT JOIN menus_permissions c ON c.id_permissions = b.id
+    LEFT JOIN menus d ON d.id = c.id_menus
+    WHERE e.id = ? AND d.id = ?
+  `;
+
+  const rows = await queryAsync(sql, [id_users, id_menus_pages]);
+
+  return { getCRUD: rows[0] };
 };
 
 // Insert data baru
@@ -76,15 +96,4 @@ exports.updatePermission = async ({ id, data }) => {
       console.error('Error update permission:', error);
       return { success: false, error: error.message };
   }
-};
-
-
-// Hapus data permanen
-exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM blank_d WHERE id = ?', [id]);
-};
-
-// Nonaktifkan data (ubah is_active jadi 0)
-exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE blank_d SET is_active = 0 WHERE id = ?', [id]);
 };
