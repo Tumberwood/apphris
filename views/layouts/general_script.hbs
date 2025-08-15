@@ -413,6 +413,14 @@
             // Fokuskan input pertama saat modal tampil
             $(config.modalId).on('shown.bs.modal', () => {
                 const $form = $(config.formId);
+
+                //Set Focus
+                if (config.set_focus) {
+                    const $el = $('#'+config.name+capitalize(config.set_focus));
+                    if ($el.length) {
+                        $el.trigger('focus');
+                    }
+                }
                 $form.find('input:not([readonly]), textarea:not([readonly])').first().trigger('focus');
             });
 
