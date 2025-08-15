@@ -92,18 +92,48 @@ exports.updateData = async (id, data) => {
       'UPDATE permissions SET nama = ? WHERE id = ?',
       [nama, id]
     );
+    
+    // Ambil data existing dari DB (pair id_menus + id_permissions)
+    const existingRows = await queryAsync(
+      'SELECT id_menus, id_permissions FROM menus_permissions WHERE id_permissions = ?',
+      [id]
+    );
 
-    // Delete existing permission relationships first to prevent duplicates
-    await queryAsync('DELETE FROM menus_permissions WHERE id_permissions = ?', [id]);
+    // Buat Set string "id_menus-id_permissions" untuk perbandingan
+    const existingSet = new Set(existingRows.map(r => `${r.id_menus}-${r.id_permissions}`));
 
-    // Insert new permission relationships
-    if (menus.length > 0) {
-      const values = Array.isArray(menus)
-        ? menus.map(menuId => [menuId, id])
-        : [[menus, id]];
+    // Konversi input baru ke array pasangan [id_menus, id_permissions]
+    const newPairs = Array.isArray(menus)
+      ? menus.map(menuId => [menuId, id])
+      : [[menus, id]];
 
-      await queryAsync('INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?', [values]);
+    // Buat Set string baru untuk perbandingan
+    const newSet = new Set(newPairs.map(p => `${p[0]}-${p[1]}`));
+
+    // Cari yang harus dihapus (ada di DB tapi tidak ada di input baru)
+    const toDelete = existingRows
+      .filter(r => !newSet.has(`${r.id_menus}-${r.id_permissions}`))
+      .map(r => r.id_menus);
+
+    // Cari yang harus di-insert (ada di input baru tapi tidak ada di DB)
+    const toInsert = newPairs.filter(p => !existingSet.has(`${p[0]}-${p[1]}`));
+
+    // Hanya jalankan delete kalau ada
+    if (toDelete.length > 0) {
+      await queryAsync(
+        'DELETE FROM menus_permissions WHERE id_permissions = ? AND id_menus IN (?)',
+        [id, toDelete]
+      );
     }
+
+    // Hanya jalankan insert kalau ada
+    if (toInsert.length > 0) {
+      await queryAsync(
+        'INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?',
+        [toInsert]
+      );
+    }
+
   } catch (error) {
     // Handle or rethrow the error
     console.error('Error updating data:', error);

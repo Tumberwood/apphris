@@ -146,7 +146,7 @@
             columns: config.columns,
             pageLength: 10,
             lengthMenu: [5, 10, 25, 50, 100],
-            order: [[1, 'asc']],
+            order: config.order ? config.order : [[1, 'asc']],
             dom:
                 "<'row mb-2'<'col-sm-6'l><'col-sm-6'>>" +
                 "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +

@@ -154,21 +154,55 @@ exports.insertData = async (data) => {
 exports.updateData = async (id, data) => {
   const { title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
 
-  await queryAsync(
-    'UPDATE menus SET title = ?,  keterangan= ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
-    [title, keterangan, link, icon, urutan, parent, dropdown, id]
-  );
+  try {
+    // Update data menu
+    await queryAsync(
+      'UPDATE menus SET title = ?, keterangan = ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
+      [title, keterangan, link, icon, urutan, parent, dropdown, id]
+    );
 
-  await queryAsync('DELETE FROM menus_permissions WHERE id_menus = ?', [id]);
+    // Ambil data existing permission untuk menu ini
+    const existingRows = await queryAsync(
+      'SELECT id_permissions, id_menus FROM menus_permissions WHERE id_menus = ?',
+      [id]
+    );
 
-  if (permissions.length > 0) {
-    const values = Array.isArray(permissions)
-      ? permissions.map(pid => [id, pid])
-      : [[id, permissions]];
+    const existingSet = new Set(existingRows.map(r => `${r.id_menus}-${r.id_permissions}`));
 
-    await queryAsync('INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?', [values]);
+    // Convert input baru ke array pasangan [id_menus, id_permissions]
+    const newPairs = (Array.isArray(permissions) ? permissions : []).map(pid => [id, pid]);
+    const newSet = new Set(newPairs.map(p => `${p[0]}-${p[1]}`));
+
+    // Cari yang harus dihapus (ada di DB tapi tidak ada di input baru)
+    const toDelete = existingRows
+      .filter(r => !newSet.has(`${r.id_menus}-${r.id_permissions}`))
+      .map(r => r.id_permissions);
+
+    // Cari yang harus di-insert (ada di input baru tapi tidak ada di DB)
+    const toInsert = newPairs.filter(p => !existingSet.has(`${p[0]}-${p[1]}`));
+
+    // Hanya jalankan delete kalau ada
+    if (toDelete.length > 0) {
+      await queryAsync(
+        'DELETE FROM menus_permissions WHERE id_menus = ? AND id_permissions IN (?)',
+        [id, toDelete]
+      );
+    }
+
+    // Hanya jalankan insert kalau ada
+    if (toInsert.length > 0) {
+      await queryAsync(
+        'INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?',
+        [toInsert]
+      );
+    }
+
+  } catch (error) {
+    console.error('Error updating menu & permissions:', error);
+    throw error;
   }
 };
+
 
 // Hapus menu permanen
 exports.deleteData = async (id) => {
