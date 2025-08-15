@@ -144,246 +144,109 @@
       ],
     }
   ];
+  
+  function createChild(config_detail, row, id_permissions) {
+      $.ajax({
+        url: '/api/data/menus_permissions',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ method: 'getData', id_header: id_permissions }),
+        success: function(res) {
+            const menus_permissions = res.data.menus_permissions || [];
 
-function createChild(config_detail, row, id_menus, permissionData) {
-    permissionData =
-    [
-      {
-	"table": "menus_permissions",
-	"rows":
-	[
-		{
-			"title": "Dashboard",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Users",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Settings",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Menus",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Permission",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "baru 1",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "tes",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Running Text",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Testing Bro",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Testing 1",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Testing 1.1",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Testing 2",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Testing 1.1.1",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Blank master",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Blank Header Detail",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		},
-		{
-			"title": "Profile",
-			"hak_create": 0,
-			"hak_update": 0,
-			"hak_delete": 0,
-			"hak_approve": 0,
-			"hak_disapprove": 0,
-			"hak_reject": 0,
-			"hak_print": 0
-		}
-	]
-}
-    ]
-
-    // Generate HTML tabel permission
-    let tableHTML = `
-        <div class="table-responsive">
-            <table class="table table-striped table-bordered" id="permissionTable-${id_menus}">
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Menu</th>
-                        <th>Add</th>
-                        <th>Edit</th>
-                        <th>Delete</th>
-                        <th>Print</th>
-                        <th>Approve</th>
-                        <th>Disapprove</th>
-                        <th>Reject</th>
-                    </tr>
-                </thead>
-                <tbody id="permissionBody-${id_menus}"></tbody>
-            </table>
-        </div>
-    `;
-
-    // Tampilkan child row
-    row.child(tableHTML).show();
-
-    // Render tabel permission
-    const tbody = document.getElementById(`permissionBody-${id_menus}`);
-    function renderTable(data) {
-        tbody.innerHTML = "";
-        data.forEach((perm, idx) => {
-            const tr = document.createElement("tr");
-            tr.dataset.id = idx; // bisa diganti id unik jika ada
-            tr.innerHTML = `
-                <td>${idx + 1}</td>
-                <td class="text-left">${perm.title}</td>
-                <td><input type="checkbox" class="check-add" ${perm.hak_create === "1" ? "checked" : ""}></td>
-                <td><input type="checkbox" class="check-edit" ${perm.hak_update === "1" ? "checked" : ""}></td>
-                <td><input type="checkbox" class="check-delete" ${perm.hak_delete === "1" ? "checked" : ""}></td>
-                <td><input type="checkbox" class="check-print" ${perm.hak_print === "1" ? "checked" : ""}></td>
-                <td><input type="checkbox" class="check-approve" ${perm.hak_approve === "1" ? "checked" : ""}></td>
-                <td><input type="checkbox" class="check-disapprove" ${perm.hak_disapprove === "1" ? "checked" : ""}></td>
-                <td><input type="checkbox" class="check-reject" ${perm.hak_reject === "1" ? "checked" : ""}></td>
+            // Generate HTML tabel permission
+            let tableHTML = `
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered" id="permissionTable-${id_permissions}">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Menu</th>
+                                <th>Add</th>
+                                <th>Edit</th>
+                                <th>Delete</th>
+                                <th>Print</th>
+                                <th>Approve</th>
+                                <th>Disapprove</th>
+                                <th>Reject</th>
+                            </tr>
+                        </thead>
+                        <tbody id="permissionBody-${id_permissions}"></tbody>
+                    </table>
+                </div>
             `;
-            tbody.appendChild(tr);
-        });
-    }
 
-    // Render awal dengan data real
-    renderTable(permissionData);
+            // Tampilkan child row
+            row.child(tableHTML).show();
 
-    // Event listener untuk update checkbox
-    const table = document.getElementById(`permissionTable-${id_menus}`);
-    table.addEventListener("change", function(e) {
-        const rowTarget = e.target.closest("tr");
-        const idx = rowTarget.dataset.id;
-        const data = {
-            idx,
-            add: rowTarget.querySelector(".check-add").checked,
-            edit: rowTarget.querySelector(".check-edit").checked,
-            delete: rowTarget.querySelector(".check-delete").checked,
-            print: rowTarget.querySelector(".check-print").checked,
-            approve: rowTarget.querySelector(".check-approve").checked,
-            disapprove: rowTarget.querySelector(".check-disapprove").checked,
-            reject: rowTarget.querySelector(".check-reject").checked
-        };
-        console.log("Update permission:", data);
-    });
-}
+            // Render tabel permission
+            const tbody = document.getElementById(`permissionBody-${id_permissions}`);
+
+            function renderTable(data) {
+                tbody.innerHTML = "";
+                data.forEach((perm, idx) => {
+                    const tr = document.createElement("tr");
+                    tr.dataset.id = idx; // atau gunakan perm.id
+                    tr.innerHTML = `
+                        <td>${idx + 1}</td>
+                        <td class="text-left">${perm.title}</td>
+                        <td><input type="checkbox" class="check-add" ${perm.hak_create == 1 ? "checked" : ""}></td>
+                        <td><input type="checkbox" class="check-edit" ${perm.hak_update == 1 ? "checked" : ""}></td>
+                        <td><input type="checkbox" class="check-delete" ${perm.hak_delete == 1 ? "checked" : ""}></td>
+                        <td><input type="checkbox" class="check-print" ${perm.hak_print == 1 ? "checked" : ""}></td>
+                        <td><input type="checkbox" class="check-approve" ${perm.hak_approve == 1 ? "checked" : ""}></td>
+                        <td><input type="checkbox" class="check-disapprove" ${perm.hak_disapprove == 1 ? "checked" : ""}></td>
+                        <td><input type="checkbox" class="check-reject" ${perm.hak_reject == 1 ? "checked" : ""}></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Render awal dengan data dari server
+            renderTable(menus_permissions);
+
+            // Event listener untuk update checkbox
+            const table = document.getElementById(`permissionTable-${id_permissions}`);
+            table.addEventListener("change", function(e) {
+                const rowTarget = e.target.closest("tr");
+                if (!rowTarget) return;
+
+                const idx = rowTarget.dataset.id;
+                const updatedData = {
+                    add: rowTarget.querySelector(".check-add").checked ? 1 : 0,
+                    edit: rowTarget.querySelector(".check-edit").checked ? 1 : 0,
+                    del: rowTarget.querySelector(".check-delete").checked ? 1 : 0,
+                    print: rowTarget.querySelector(".check-print").checked ? 1 : 0,
+                    approve: rowTarget.querySelector(".check-approve").checked ? 1 : 0,
+                    disapprove: rowTarget.querySelector(".check-disapprove").checked ? 1 : 0,
+                    reject: rowTarget.querySelector(".check-reject").checked ? 1 : 0
+                };
+
+                const idPermission = menus_permissions[idx].id;
+
+                $.ajax({
+                    url: '/api/data/menus_permissions',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ method: 'updatePermission', id: idPermission, data: updatedData }),
+                    success: function(res) {
+                        if (res.data.success) {
+                            console.log("Permission updated successfully");
+                        } else {
+                            console.error("Failed to update permission:", res.error);
+                        }
+                    },
+                    error: function(err) {
+                        console.error("AJAX error:", err);
+                    }
+                });
+              });
+          },
+          error: function(err) {
+              console.error(err);
+          }
+      });
+  }
 
   $(function () {
     headerDetailExpand(configs)
