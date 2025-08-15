@@ -203,6 +203,26 @@ exports.updateData = async (id, data) => {
   }
 };
 
+//SELECT2 MULTI UNTUK YG NORMAL
+
+// exports.updateData = async (id, data) => {
+//   const { title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+
+//   await queryAsync(
+//     'UPDATE menus SET title = ?,  keterangan= ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
+//     [title, keterangan, link, icon, urutan, parent, dropdown, id]
+//   );
+
+//   await queryAsync('DELETE FROM menus_permissions WHERE id_menus = ?', [id]);
+
+//   if (permissions.length > 0) {
+//     const values = Array.isArray(permissions)
+//       ? permissions.map(pid => [id, pid])
+//       : [[id, permissions]];
+
+//     await queryAsync('INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?', [values]);
+//   }
+// };
 
 // Hapus menu permanen
 exports.deleteData = async (id) => {
