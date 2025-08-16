@@ -1,4 +1,5 @@
 const db = require('../../utils/db');
+const moment = require('moment');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 
 // Helper Promise wrapper
@@ -25,21 +26,26 @@ exports.getDataById = async (id) => {
 
 // Insert data baru
 exports.insertData = async (data) => {
-  const { kode, nama, keterangan } = data;
+  const { kode, nama, tanggal, keterangan } = data;
+  const tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
+
   const result = await queryAsync(
-    'INSERT INTO blank_h (kode, nama, keterangan) VALUES (?,?,?)',
-    [kode, nama, keterangan]
+    'INSERT INTO blank_h (kode, nama, tanggal, keterangan) VALUES (?,?,?,?)',
+    [kode, nama, tanggal_ymd, keterangan]
   );
-  return result.insertId; // insertId ini akan ada dari mysql
+
+  return result.insertId;
 };
 
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  const { kode, nama, keterangan } = data;
+  const { kode, nama, tanggal, keterangan } = data;
+  const tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
+
   await queryAsync(
-    'UPDATE blank_h SET kode = ?, nama = ?, keterangan = ? WHERE id = ?',
-    [kode, nama, keterangan, id]
+    'UPDATE blank_h SET kode = ?, nama = ?, tanggal = ?, keterangan = ? WHERE id = ?',
+    [kode, nama, tanggal_ymd, keterangan, id]
   );
 };
 

@@ -263,6 +263,13 @@
             let value = data[field] != null ? data[field].toString() : '';
             const $input = $form.find(`[name="${field}"]`);
 
+            // Jika field tanggal, format ke "28 Apr 2025"
+            if ($input.hasClass('datepicker') || field.toLowerCase().includes('tanggal')) {
+                if (value) {
+                    value = moment(value).format('DD MMM YYYY');
+                }
+            }
+            
             // SELECT input
             if ($input.is('select')) {
                 const isMulti = field.endsWith('[]');

@@ -127,9 +127,11 @@
     
     reloadMenuGrid();
     dataUser({{userId}});
+
     $('.datePicker').daterangepicker({
       singleDatePicker: true,
       showDropdowns: true,
+      autoApply: true,
       autoUpdateInput: true,
       locale: {
         format: 'DD MMM YYYY', // Contoh: 28 Apr 2024
