@@ -32,18 +32,41 @@
               </div>
               <div class="card-body">
                 <div class="table-responsive">
-                  <form id="dateFilterForm" class="form-inline mb-3">
-                    <div class="form-group mr-2">
-                      <label for="startDate" class="mr-2">Tanggal Mulai:</label>
-                      <input type="text" id="startDate" name="startDate" class="form-control form-control-sm datePicker" />
+
+                  <!-- Modal Filter -->
+                  <div class="modal fade" id="blank_hFilterModal" tabindex="-1" role="dialog" aria-labelledby="blank_hFilterModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                      <div class="modal-content">
+
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="blank_hFilterModalLabel">Filter</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <form id="blank_hFilterSubmit">
+                            <div class="form-group">
+                              <label for="start_date">Tanggal Mulai:</label>
+                              <input type="text" id="start_date" name="start_date" class="form-control form-control-sm datePicker" />
+                            </div>
+                            <div class="form-group">
+                              <label for="end_date">Tanggal Akhir:</label>
+                              <input type="text" id="end_date" name="end_date" class="form-control form-control-sm datePicker" />
+                            </div>
+                          </form>
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" id="blank_hFilterReset" class="btn btn-warning btn-sm">Clear</button>
+                          <button type="submit" form="blank_hFilterSubmit" class="btn btn-success btn-sm">Filter</button>
+                          {{!-- <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Tutup</button> --}}
+                        </div>
+
+                      </div>
                     </div>
-                    <div class="form-group mr-2">
-                      <label for="endDate" class="mr-2">Tanggal Akhir:</label>
-                      <input type="text" id="endDate" name="endDate" class="form-control form-control-sm datePicker" />
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-                    <button type="button" id="resetFilter" class="btn btn-secondary btn-sm ml-2">Reset</button>
-                  </form>
+                  </div>
 
                   <table id="blank_hTable" class="table table-striped table-hover table-bordered display" style="width:100%">
                     <thead>
@@ -324,34 +347,40 @@
     },
   ];
 
+  //Set Default Value Filter
+  document.getElementById('start_date').value = firstDayOfMonth;
+  document.getElementById('end_date').value = today_dmy
+
   $(function () {
+    start_date = $('#start_date').val();
+    end_date = $('#end_date').val();
+
     headerDetailExpand(configs)
     
-    const blank_hTable = $('#blank_hTable').DataTable();
 
     //FILTER
-    
+    const blank_hTable = $('#blank_hTable').DataTable();
     // Tangkap form dan tombol reset
-    const dateFilterForm = document.getElementById('dateFilterForm');
-    const resetFilterBtn = document.getElementById('resetFilter');
+    const blank_hFilterSubmit = document.getElementById('blank_hFilterSubmit');
+    const blank_hFilterResetBtn = document.getElementById('blank_hFilterReset');
 
     // Event submit form filter tanggal
-    dateFilterForm.addEventListener('submit', function(e) {
+    blank_hFilterSubmit.addEventListener('submit', function(e) {
       e.preventDefault();
 
-      const startDate = this.startDate.value; 
-      const endDate = this.endDate.value;
+      var start_date = this.start_date.value; 
+      var end_date = this.end_date.value;
 
-      console.log(startDate);
-      console.log(endDate);
+      $('#blank_hFilterModal').modal('hide');
       blank_hTable.ajax.reload(null, false);
     });
 
     // Reset filter tanggal
-    resetFilterBtn.addEventListener('click', function() {
-      dateFilterForm.startDate.value = '';
-      dateFilterForm.endDate.value = '';
+    blank_hFilterResetBtn.addEventListener('click', function() {
+      blank_hFilterSubmit.start_date.value = '';
+      blank_hFilterSubmit.end_date.value = '';
     });
+
   });
 </script>
 

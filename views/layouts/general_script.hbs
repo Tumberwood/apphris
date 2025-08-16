@@ -107,6 +107,14 @@
                 className: `btn btn-success btn-sm btnCreate btnCreate${capitalize(nama_table)}`,
                 action: () => openModal(config, { mode: 'add' }),
             },
+            {
+                text: `<i class="fas fa-filter"></i> Filter`,
+                className: 'btn btn-info btn-sm',
+                action: () => {
+                    // buka modal filter
+                    $(`#${nama_table}FilterModal`).modal('show');
+                }
+            }
         ];
 
         // Tambahkan tombol SearchBuilder jika ada di filter
@@ -156,18 +164,18 @@
         // Init DataTable
         const table = $(config.tableSelector).DataTable({
             ajax: {
-            url: `/api/data/${nama_table}`,
-            type: 'POST',
-            contentType: 'application/json',
-            data: function () {
-                const startDate = $('#startDate').val(); // ambil dari input
-                const endDate = $('#endDate').val();
+                url: `/api/data/${nama_table}`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: function () {
+                    start_date = $('#start_date').val();
+                    end_date = $('#end_date').val();
 
-                return JSON.stringify({
-                    method: 'getData',
-                    start_date: startDate,
-                    end_date: endDate
-                });
+                    return JSON.stringify({
+                        method: 'getData',
+                        start_date: start_date,
+                        end_date: end_date
+                    });
                 },
                 dataSrc: `data.${nama_table}_table`
             },

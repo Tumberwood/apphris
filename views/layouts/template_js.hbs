@@ -118,10 +118,8 @@
 
   //Moment JS, Today
   const today_dmy = moment().format('DD MMM YYYY'); 
+  const firstDayOfMonth = moment().startOf('month').format('DD MMM YYYY');
   const lastDayOfMonth = moment().endOf('month').format('DD MMM YYYY');
-
-  //document.getElementById('startDate').value = today_dmy;
-  //document.getElementById('endDate').value = lastDayOfMonth;
 
   $(document).ready(function () {
     

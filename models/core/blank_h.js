@@ -12,9 +12,17 @@ function queryAsync(sql, params = []) {
   });
 }
 
-// Ambil semua data aktif
-exports.getData = async () => {
-  const rows = await queryAsync('SELECT * FROM blank_h WHERE is_active = 1 ORDER BY id ASC');
+exports.getData = async (data = {}) => {
+  const start_date = data.start_date ? moment(data.start_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;
+  const end_date   = data.end_date   ? moment(data.end_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;
+
+  const rows = await queryAsync(
+    `SELECT * FROM blank_h WHERE is_active = 1` +
+    (start_date && end_date ? ` AND tanggal BETWEEN ? AND ?` : '') +
+    ` ORDER BY id ASC`,
+    start_date && end_date ? [start_date, end_date] : []
+  );
+
   return { blank_h_table: rows };
 };
 
