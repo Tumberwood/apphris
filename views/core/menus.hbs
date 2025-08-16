@@ -183,6 +183,82 @@
                   </div>
                 </div>
 
+                  <!-- Modal Detail FORM -->
+                  <div
+                    class="modal fade"
+                    id="menus_dokumenModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="menus_dokumenModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/menus_dokumen/" class="modal-content" id="menus_dokumenForm">
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="menus_dokumenModalLabel">Menus_dokumen</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="menus_dokumenId" />
+
+                            <div class="form-group" hidden>
+                              <label>id_menus</label>
+                              <input
+                                type="text"
+                                name="id_menus"
+                                id="menus_dokumenid_menus"
+                                class="form-control"
+                              />
+                            </div>
+                            
+                            <div class="form-group">
+                              <label>Kode</label>
+                              <input
+                                type="text"
+                                name="kode"
+                                id="menus_dokumenKode"
+                                class="form-control"
+                                required
+                              />
+                            </div>
+                            
+                            <div class="form-group">
+                              <label>Nama</label>
+                              <input
+                                type="text"
+                                name="nama"
+                                id="menus_dokumenNama"
+                                class="form-control"
+                                required
+                              />
+                            </div>
+
+                            {{!-- <Textarea> --}}
+                            <div class="form-group">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="menus_dokumenKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelMenus_dokumen">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitMenus_dokumen">Update Menus_dokumen</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseMenus_dokumen" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+
               </div>
             </div>
           </div>
@@ -230,10 +306,74 @@
         },
       ],
     },
+    // detail
+    
+    {
+      name: "menus_dokumen",
+      title: "Detail",
+      fields: ['id_menus','kode','nama', 'keterangan'],
+      addUrl: "/menus_dokumen",
+      nonaktifUrlPrefix: "/menus_dokumen/nonaktif/",
+      columns_detail: [
+        {
+            title: 'Aksi', // Kolom aksi
+            data: null,
+            orderable: false,
+            searchable: false,
+            render: function (data, type, row) {
+                return `
+                    <div class="dropdown">
+                        <button
+                            class="btn btn-warning btn-sm dropdown-toggle"
+                            type="button"
+                            id="dropdownMenuButton-${row.id}"
+                            data-toggle="dropdown"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                        >
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-${row.id}">
+                            <button
+                                class="dropdown-item btnViewMenus_dokumen"
+                                type="button"
+                                data-id="${row.id}"
+                                data-all='${JSON.stringify(row)}'
+                            >
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button
+                                class="dropdown-item btnEdit btnEditMenus_dokumen"
+                                type="button"
+                                data-id="${row.id}"
+                                data-all='${JSON.stringify(row)}'
+                            >
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <form
+                                action="/menus_dokumen/nonaktif/${row.id}"
+                                method="POST"
+                                style="display: inline;"
+                            >
+                                <button type="submit" class="dropdown-item btnNonaktif text-danger">
+                                    <i class="fas fa-ban"></i> Nonaktif
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+        },
+        { title: 'ID', data: 'id' },
+        { title: 'Kode', data: 'kode' },
+        { title: 'Nama', data: 'nama' },
+        { title: 'Keterangan', data: 'keterangan' },
+      ]
+    },
   ];
 
   $(function () {
-    masterHeader(configs);
+    headerDetailExpand(configs);
 
     //Jika ingin custom datatables
     const menusTable = $('#menusTable').DataTable();

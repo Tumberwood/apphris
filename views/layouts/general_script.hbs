@@ -107,26 +107,29 @@
                 className: `btn btn-success btn-sm btnCreate btnCreate${capitalize(nama_table)}`,
                 action: () => openModal(config, { mode: 'add' }),
             },
-            {
-                text: `<i class="fas fa-filter"></i> Filter`,
-                className: 'btn btn-info btn-sm',
-                action: () => {
-                    // buka modal filter
-                    $(`#${nama_table}FilterModal`).modal('show');
-                }
-            }
         ];
+
+        // Tambahkan tombol SearchBuilder jika ada di filter
+        if (filter.includes('Filter')) {
+            buttons.push({
+            text: `<i class="fas fa-filter"></i> Filter`,
+            className: 'btn btn-info btn-sm',
+            action: function (e, dt, node, configBtn) {
+                $(`#${nama_table}FilterModal`).modal('show');
+            }
+            });
+        }
 
         // Tambahkan tombol SearchBuilder jika ada di filter
         if (filter.includes('SB')) {
             buttons.push({
-            extend: 'searchBuilder',
-            className: 'btn btn-danger btn-sm',
-            text: `<i class="fas fa-filter"></i>`,
-            action: function (e, dt, node, configBtn) {
-                $(`#SBModal${nama_table}`).modal('show');
-                setTimeout(() => dt.searchBuilder.container().appendTo(`#customSearchBuilderContainer${nama_table}`), 0);
-            }
+                extend: 'searchBuilder',
+                className: 'btn btn-danger btn-sm',
+                text: `Search Builder`,
+                action: function (e, dt, node, configBtn) {
+                    $(`#SBModal${nama_table}`).modal('show');
+                    setTimeout(() => dt.searchBuilder.container().appendTo(`#customSearchBuilderContainer${nama_table}`), 0);
+                }
             });
         }
 
