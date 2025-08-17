@@ -69,14 +69,13 @@
                         <div class="modal-body">
                           <input type="hidden" name="id" id="blank_mId" />
 
-                          <div class="form-group">
+                          <div class="form-group" hidden> {{!hidden !}}
                             <label>Kode</label>
                             <input
                               type="text"
                               name="kode"
                               id="blank_mKode"
                               class="form-control"
-                              required
                             />
                           </div>
                           
@@ -140,6 +139,7 @@
       fields: ['nama', 'kode', 'keterangan'], //fieldnya
       addUrl: "/blank_m",
       nonaktifUrlPrefix: "/blank_m/nonaktif/",
+      set_focus: 'nama', //Set Focus Form
       columns: 
       [
         { data: 'id', visible: false },
