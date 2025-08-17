@@ -214,27 +214,59 @@
                                 class="form-control"
                               />
                             </div>
+
+                            <div class="form-group">
+                              <label>Mode </label>
+                              <select
+                                name="mode"
+                                id="menus_dokumenmode"
+                                class="form-control"
+                                required
+                              >
+                                <option value="1">P/YYMM/1234</option>
+                                <option value="2">P1234</option>
+                                <option value="5">PYY001234</option>
+                              </select>
+                              <small class="form-text text-muted">
+                                P: Prefix; Y: Tahun; M: Bulan
+                              </small>
+                            </div>
                             
                             <div class="form-group">
-                              <label>Kode</label>
+                              <label>Prefix</label>
                               <input
                                 type="text"
-                                name="kode"
-                                id="menus_dokumenKode"
+                                name="prefix"
+                                id="menus_dokumenPrefix"
                                 class="form-control"
                                 required
                               />
                             </div>
                             
                             <div class="form-group">
-                              <label>Nama</label>
+                              <label>Digit</label>
                               <input
-                                type="text"
-                                name="nama"
-                                id="menus_dokumenNama"
+                                type="number"
+                                name="digit"
+                                min="1"
+                                id="menus_dokumenDigit"
                                 class="form-control"
                                 required
                               />
+                            </div>
+                            
+                            <div class="form-group">
+                              <label>Separator</label>
+                              <input
+                                type="text"
+                                name="separator"
+                                id="menus_dokumenSeparator"
+                                class="form-control"
+                                required
+                              />
+                              <small class="form-text text-muted">
+                                Karakter Pembagi: / atau - <br>Contoh: P/YYMM/1234 atau P-YYMM-1234
+                              </small>
                             </div>
 
                             {{!-- <Textarea> --}}
@@ -311,7 +343,7 @@
     {
       name: "menus_dokumen",
       title: "Detail",
-      fields: ['id_menus','kode','nama', 'keterangan'],
+      fields: ['id_menus','mode','prefix', 'digit', 'separator', 'keterangan'],
       addUrl: "/menus_dokumen",
       nonaktifUrlPrefix: "/menus_dokumen/nonaktif/",
       columns_detail: [
@@ -365,8 +397,9 @@
             }
         },
         { title: 'ID', data: 'id' },
-        { title: 'Kode', data: 'kode' },
-        { title: 'Nama', data: 'nama' },
+        { title: 'Prefix', data: 'prefix' },
+        { title: 'Digit', data: 'digit' },
+        { title: 'Separator', data: 'separator' },
         { title: 'Keterangan', data: 'keterangan' },
       ]
     },
