@@ -1,5 +1,6 @@
 const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
+const CodeGenerator = require('../../utils/generateCode');   // pastikan path benar
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
@@ -23,16 +24,28 @@ exports.getDataById = async (id) => {
   return rows[0];
 };
 
-// Insert data baru
+// Insert data baru dan generate kode otomatis
 exports.insertData = async (data) => {
   const { kode, nama, keterangan } = data;
+
+  // 1. Insert data dulu
   const result = await queryAsync(
     'INSERT INTO blank_m (kode, nama, keterangan) VALUES (?,?,?)',
-    [kode, nama, keterangan]
+    [kode || '', nama, keterangan]
   );
-  return result.insertId; // insertId ini akan ada dari mysql
-};
+  const insertId = result.insertId;
+  
+  // 2. Generate kode otomatis setelah insert
+  try {
+    const generator = new CodeGenerator('blank_m'); // cukup nama tabel
+    await generator.generate(insertId, { state: 1 });
+  } catch (err) {
+    console.error('Generate kode gagal:', err);
+  }
 
+  // Kembalikan ID insert saja
+  return insertId;
+};
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {

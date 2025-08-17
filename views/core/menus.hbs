@@ -219,7 +219,7 @@
                               <label>Mode </label>
                               <select
                                 name="mode"
-                                id="menus_dokumenmode"
+                                id="menus_dokumenMode"
                                 class="form-control"
                                 required
                               >
@@ -266,6 +266,22 @@
                               />
                               <small class="form-text text-muted">
                                 Karakter Pembagi: / atau - <br>Contoh: P/YYMM/1234 atau P-YYMM-1234
+                              </small>
+                            </div>
+
+                            <div class="form-group">
+                              <label>Reset Kode </label>
+                              <select
+                                name="reset_by"
+                                id="menus_dokumenReset_by"
+                                class="form-control"
+                                required
+                              >
+                                <option value="Bulan">Bulan</option>
+                                <option value="Tahun">Tahun</option>
+                              </select>
+                              <small class="form-text text-muted">
+                                Reset Kode
                               </small>
                             </div>
 
@@ -343,7 +359,7 @@
     {
       name: "menus_dokumen",
       title: "Detail",
-      fields: ['id_menus','mode','prefix', 'digit', 'separator', 'keterangan'],
+      fields: ['id_menus','mode','prefix', 'digit', 'separator', 'reset_by', 'keterangan'],
       addUrl: "/menus_dokumen",
       nonaktifUrlPrefix: "/menus_dokumen/nonaktif/",
       columns_detail: [
@@ -400,6 +416,7 @@
         { title: 'Prefix', data: 'prefix' },
         { title: 'Digit', data: 'digit' },
         { title: 'Separator', data: 'separator' },
+        { title: 'Reset By', data: 'reset_by' },
         { title: 'Keterangan', data: 'keterangan' },
       ]
     },
