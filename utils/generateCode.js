@@ -45,7 +45,7 @@ class CodeGenerator {
       options.kategori_dokumen_value
     );
     trKode = String(newNumber).padStart(cfg.digit, '0');
-    console.log('cfg.mode:' + cfg.mode);
+    // console.log('cfg.mode:' + cfg.mode);
     // Generate kode sesuai mode
     switch (cfg.mode) {
       case 1: // Mode Tahun/Bulan
@@ -66,8 +66,8 @@ class CodeGenerator {
         break;
     }
 
-    console.log('trKode:' + trKode);
-    console.log('formattedKode:' + formattedKode);
+    // console.log('trKode:' + trKode);
+    // console.log('formattedKode:' + formattedKode);
     // Update kode di transaksi
     const result = await this.updateKode(this.tableName, id_transaksi, formattedKode);
 
@@ -135,7 +135,7 @@ class CodeGenerator {
   }  
 
   async updateKode(table, id, kode) {
-    console.log(kode);
+    // console.log(kode);
     const sql = `UPDATE \`${table}\` SET kode = ? WHERE id = ?`;
     const res = await queryAsync(sql, [kode, id]);
     return res.affectedRows > 0;

@@ -13,9 +13,22 @@ module.exports = async function handleLogin(req, res) {
     }
 
     const user = results[0];
+
+    if (user.is_blokir) {
+      return res.render('core/login', { message: 'Akun diblokir karena terlalu banyak percobaan gagal' });
+    }
+
     const passwordMatch = await bcrypt.compare(password, user.password);
 
     if (passwordMatch) {
+      // Reset failed_login jika berhasil login
+      await new Promise((resolve, reject) => {
+        db.query('UPDATE users SET failed_login = 0 WHERE id = ?', [user.id], (err) => {
+          if (err) return reject(err);
+          resolve();
+        });
+      });
+
       req.session.loggedin = true;
       req.session.userId = user.id;
       req.session.userName = user.name;
@@ -31,7 +44,22 @@ module.exports = async function handleLogin(req, res) {
 
       res.redirect('/dashboard');
     } else {
-      res.render('core/login', { message: 'Password salah' });
+      // Increment failed_login
+      const failed = user.failed_login + 1;
+      let isBlokir = failed >= 6 ? 1 : 0;
+
+      await new Promise((resolve, reject) => {
+        db.query('UPDATE users SET failed_login = ?, is_blokir = ? WHERE id = ?', [failed, isBlokir, user.id], (err) => {
+          if (err) return reject(err);
+          resolve();
+        });
+      });
+
+      const message = isBlokir
+        ? 'Password salah. Akun diblokir karena terlalu banyak percobaan gagal.'
+        : `Password salah. Percobaan gagal ke-${failed} dari 6.`;
+
+      res.render('core/login', { message });
     }
   });
 };
