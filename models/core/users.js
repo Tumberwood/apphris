@@ -132,3 +132,23 @@ exports.isUnique = async (field, value, excludeId = null) => {
   const rows = await queryAsync(sql, params);
   return rows[0].count === 0;
 };
+
+// Update hak akses permission
+exports.unblockUser = async ({ id}) => {
+ 
+  try {
+      await queryAsync(
+          `UPDATE users SET 
+            is_blokir = 0, 
+            failed_login = 0
+          WHERE id = ?`,
+          [id]
+      );
+
+      // selalu return object, mirip getData
+      return { success: true };
+  } catch (error) {
+      console.error('Error update permission:', error);
+      return { success: false, error: error.message };
+  }
+};

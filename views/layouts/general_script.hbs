@@ -83,6 +83,7 @@
     function initDataTable(config) {
         const nama_table = config.name;
         const filter = config.filter || [];
+        const custom_button_top = config.custom_button_top || [];
 
         // Generate modals dulu
         generateSearchModals(nama_table, filter);
@@ -112,11 +113,11 @@
         // Tambahkan tombol SearchBuilder jika ada di filter
         if (filter.includes('Filter')) {
             buttons.push({
-            text: `<i class="fas fa-filter"></i> Filter`,
-            className: 'btn btn-info btn-sm',
-            action: function (e, dt, node, configBtn) {
-                $(`#${nama_table}FilterModal`).modal('show');
-            }
+                text: `<i class="fas fa-filter"></i> Filter`,
+                className: 'btn btn-info btn-sm',
+                action: function (e, dt, node, configBtn) {
+                    $(`#${nama_table}FilterModal`).modal('show');
+                }
             });
         }
 
@@ -146,6 +147,11 @@
             });
         }
 
+        // Append tombol custom_button_top jika ada
+        if (typeof custom_button_top !== 'undefined' && Array.isArray(custom_button_top)) {
+            custom_button_top.forEach(btn => buttons.push(btn));
+        }
+        
         // Opsi searchBuilder & searchPanes
         const searchBuilderOption = filter.includes('SB')
             ? { depthLimit: 2 }

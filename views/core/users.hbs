@@ -42,6 +42,7 @@
                         <th>Email</th>
                         <th>Permissions</th>
                         <th>Aktif</th>
+                        <th>Blokir</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -178,6 +179,53 @@
       fields: ['username', 'name', 'email', 'password', 'permissions[]'], //fieldnya
       addUrl: "/users",
       nonaktifUrlPrefix: "/users/nonaktif/",
+      set_focus: 'name', //Set Focus Form
+      custom_button_top: [
+        {
+          text: `Unblock User`,
+          className: 'btn btn-warning btn-sm',
+          action: function (e, dt, node, configBtn) {
+            var table = $('#usersTable').DataTable();
+            var selectedData = table.row({ selected: true }).data();
+            if (!selectedData) {
+                Swal.fire('Oops!', 'Please select a user first.', 'warning');
+                return;
+            }
+            var selectedId = selectedData.id; // ganti 'id' sesuai nama field di data table
+
+            Swal.fire({
+              title: 'Are you sure?',
+              text: "You want to unblock this user?",
+              icon: 'question',
+              showCancelButton: true,
+              confirmButtonText: 'Yes, submit it!',
+              cancelButtonText: 'Cancel',
+              reverseButtons: true,
+            }).then((result) => {
+              if (result.isConfirmed) {
+                // Kirim ke server
+                $.ajax({
+                  url: '/api/data/users',
+                  method: 'POST',
+                  contentType: 'application/json',
+                  data: JSON.stringify({ method: 'unblockUser', id: selectedId }),
+                  success: function(res) {
+                    if (res.data.success) {
+                      Swal.fire('Success!', 'User has been unblocked.', 'success');
+                      table.ajax.reload(null, false);
+                    } else {
+                      console.error("Failed to update permission:", res.error);
+                    }
+                  },
+                  error: function(err) {
+                    console.error("AJAX error:", err);
+                  }
+                });
+              }
+            });
+          }
+        }
+      ],
       columns: 
       [
         { data: 'id', visible: false },
@@ -188,7 +236,11 @@
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'
-        }
+        },
+        {
+            data: 'is_blokir',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
       ],
     }
   ];
