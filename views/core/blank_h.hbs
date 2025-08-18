@@ -81,19 +81,14 @@
                     <tbody>
                     </tbody>
                   </table>
-
-                  <!-- Modal Tunggal untuk View & Edit Blank_h -->
-                  <div
-                    class="modal fade"
-                    id="blank_hModal"
-                    tabindex="-1"
-                    role="dialog"
-                    data-backdrop="static" data-keyboard="false"
-                    aria-labelledby="blank_hModalLabel"
-                    aria-hidden="true"
-                  >
-                    <div class="modal-dialog" role="document">
+                  
+                  <!-- Modal dengan Tabs -->
+                  <div class="modal fade" id="blank_hModal" tabindex="-1" role="dialog" 
+                      data-backdrop="static" data-keyboard="false"
+                      aria-labelledby="blank_hModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-md" role="document">
                       <form method="POST" action="/blank_h" class="modal-content" id="blank_hForm">
+                        
                         <div class="modal-header">
                           <h5 class="modal-title" id="blank_hModalLabel">Blank_h</h5>
                           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -102,55 +97,48 @@
                         </div>
 
                         <div class="modal-body">
-                          <input type="hidden" name="id" id="blank_hId" />
+                          <!-- Nav Tabs -->
+                          <ul class="nav nav-tabs" id="blankHTab" role="tablist">
+                            <li class="nav-item">
+                              <a class="nav-link active" id="tab-utama" data-toggle="tab" href="#content-utama" role="tab">Data Utama</a>
+                            </li>
+                            <li class="nav-item">
+                              <a class="nav-link" id="tab-keterangan" data-toggle="tab" href="#content-keterangan" role="tab">Keterangan</a>
+                            </li>
+                          </ul>
 
-                          <div class="form-group">
-                            <label>Kode</label>
-                            <input
-                              type="text"
-                              name="kode"
-                              id="blank_hKode"
-                              class="form-control"
-                              required
-                            />
+                          <!-- Tab Content -->
+                          <div class="tab-content mt-3" id="blankHTabContent">
+                            <!-- Tab 1 -->
+                            <div class="tab-pane fade show active" id="content-utama" role="tabpanel">
+                              <input type="hidden" name="id" id="blank_hId" />
+
+                              <div class="form-group">
+                                <label>Kode</label>
+                                <input type="text" name="kode" id="blank_hKode" class="form-control" required />
+                              </div>
+
+                              <div class="form-group">
+                                <label>Tanggal</label>
+                                <input type="text" name="tanggal" id="blank_hTanggal" 
+                                      class="form-control datePicker" required autocomplete="off" />
+                              </div>
+
+                              <div class="form-group">
+                                <label>Nama</label>
+                                <input type="text" name="nama" id="blank_hNama" class="form-control" required />
+                              </div>
+                            </div>
+
+                            <!-- Tab 2 -->
+                            <div class="tab-pane fade" id="content-keterangan" role="tabpanel">
+                              <div class="form-group">
+                                <label>Keterangan</label>
+                                <textarea name="keterangan" id="blank_hKeterangan" 
+                                          class="form-control" rows="5" required></textarea>
+                              </div>
+                            </div>
                           </div>
-
-                          <div class="form-group">
-                            <label>Tanggal</label>
-                            <input
-                              type="text"
-                              name="tanggal"
-                              id="blank_hTanggal"
-                              class="form-control datePicker"
-                              required
-                              autocomplete="off"
-                            />
-                          </div>
-
-                          
-                          <div class="form-group">
-                            <label>Nama</label>
-                            <input
-                              type="text"
-                              name="nama"
-                              id="blank_hNama"
-                              class="form-control"
-                              required
-                            />
-                          </div>
-
-                          {{!-- <Textarea> --}}
-                          <div class="form-group">
-                            <label>Keterangan</label>
-                            <textarea
-                              name="keterangan"
-                              id="blank_hKeterangan"
-                              class="form-control"
-                              rows="3"
-                              required
-                            ></textarea>
-                          </div>
-
                         </div>
 
                         <div class="modal-footer">
@@ -158,10 +146,11 @@
                           <button type="submit" class="btn btn-primary" id="btnSubmitBlank_h">Update Blank_h</button>
                           <button type="button" class="btn btn-secondary" id="btnCloseBlank_h" data-dismiss="modal">Close</button>
                         </div>
+
                       </form>
                     </div>
                   </div>
-                  
+
                   <!-- Modal Detail FORM -->
                   <div
                     class="modal fade"
