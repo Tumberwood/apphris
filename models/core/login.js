@@ -40,7 +40,7 @@ module.exports = async function handleLogin(req, res) {
 
         req.session.loggedin = true;
         req.session.userId = user.id;
-        req.session.userName = user.name;
+        req.session.userName = user.username;
 
         if (remember) {
           const token = crypto.randomBytes(64).toString('hex');
