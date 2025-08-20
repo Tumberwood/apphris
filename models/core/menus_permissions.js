@@ -1,6 +1,6 @@
 const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
-const ActivityLogger = require('../../utils/ActivityLogger'); // sesuaikan path
+// const ActivityLogger = require('../../utils/ActivityLogger'); // sesuaikan path
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
@@ -104,8 +104,8 @@ exports.updatePermission = async ({ id, data,start_at }) => {
     }
 
     // Buat ActivityLogger dengan username
-    const logger = new ActivityLogger('menus_permissions', { userId, userName: username });// username bisa ditambah jika ada
-    await logger.log('EDIT', id, 'Update hak akses permission');
+    // const logger = new ActivityLogger('menus_permissions', { userId, userName: username });// username bisa ditambah jika ada
+    // await logger.log('EDIT', id, 'Update hak akses permission');
 
     return { success: true };
   } catch (error) {
