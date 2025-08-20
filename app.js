@@ -528,9 +528,8 @@ app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
     // Tambahkan semua file dari req.files ke payload
     if (req.files && req.files.length > 0) {
       req.files.forEach(file => {
-        // fieldname sesuai input di form
-        payload[file.fieldname] = file; // kirim object file ke model
-        // optional: payload['web_path_' + file.fieldname] = `/uploads/${file.filename}`;
+        // pastikan fieldname sama dengan input name di form
+        payload[file.fieldname] = file; // file object, termasuk buffer
       });
     }
 
@@ -546,28 +545,36 @@ app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
     let actionType = '';
 
     if (id && typeof model.updateData === 'function') {
-      await model.updateData(id, data);
+      const updatedData = await model.updateData(id, data);
+
       insertedOrUpdatedId = id;
       actionType = 'EDIT';
+
+      // Jika updateData mengembalikan path file, kirim ke XHR
+      res.json({
+        success: true,
+        id: insertedOrUpdatedId,
+        action: actionType,
+        web_path: updatedData.web_path || null
+      });
     } else if (typeof model.insertData === 'function') {
       insertedOrUpdatedId = await model.insertData(data);
       actionType = 'CREATE';
+
+      res.json({
+        success: true,
+        id: insertedOrUpdatedId,
+        action: actionType
+      });
     } else {
       return res.status(400).send('Fungsi insert/update tidak ditemukan di model');
     }
-    
+
     // Logging aktivitas, skip untuk page "profile"
     if (page !== 'profile') {
       const logger = new ActivityLogger(page, res.locals);
       await logger.log(actionType, insertedOrUpdatedId, '');
     }
-
-
-    res.json({
-      success: true,
-      id: insertedOrUpdatedId,
-      action: actionType
-    });
 
   } catch (err) {
     console.error(`POST error on /${page}:`, err);
