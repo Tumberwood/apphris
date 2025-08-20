@@ -639,6 +639,6 @@ app.post('/api/data/:modelName', async (req, res) => {
 
 
 // Jalankan server
-app.listen(443, () => {
-  console.log('Server berjalan di http://localhost:443');
+app.listen(5000, () => {
+  console.log('Server berjalan di http://localhost:5000');
 });
