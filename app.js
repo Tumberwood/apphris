@@ -297,7 +297,7 @@ function redirectIfLoggedIn(req, res, next) {
 }
 
 // Routes halaman utama dan autentikasi
-app.get('/', redirectIfLoggedIn, (req, res) => res.render('core/index'));
+app.get('/', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 app.get('/register', redirectIfLoggedIn, (req, res) => res.render('core/register'));
 app.get('/login', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 
