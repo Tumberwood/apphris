@@ -21,13 +21,21 @@ app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+// PENTING: Tambahkan baris ini untuk mempercayai proxy
+// Ini diperlukan di VPS yang menggunakan reverse proxy seperti CyberPanel
+app.set('trust proxy', 1); 
+
 // Session setup
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'secret_key_anda',
-  resave: false,
-  saveUninitialized: true,
+    secret: process.env.SESSION_SECRET || 'secret_key_anda',
+    resave: false,
+    saveUninitialized: true,
+    // PENTING: Tambahkan properti 'cookie' ini
+    // 'secure: true' harus diatur saat menggunakan HTTPS
+    cookie: {
+        secure: true
+    }
 }));
-
 
 // Setup partials untuk hbs
 hbs.registerPartials(path.join(__dirname, 'views/layouts'));

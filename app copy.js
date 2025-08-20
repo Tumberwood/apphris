@@ -11,6 +11,10 @@ const { asyncLocalStorage } = require('./utils/asyncContext');
 
 dotenv.config();
 const app = express();
+const multer = require('multer');
+
+// pakai memoryStorage agar file bisa diakses di req.files
+const upload = multer({ storage: multer.memoryStorage() });
 
 // Middleware parsing
 app.use(cookieParser());
@@ -100,6 +104,7 @@ function loadDynamicModel(page) {
 }
 
 // Set view engine
+app.set('views', path.join(__dirname, 'views')); // <-- penting
 app.set('view engine', 'hbs');
 
 // Static folder
@@ -118,7 +123,10 @@ app.use((req, res, next) => {
     const user = results[0];
     req.session.loggedin = true;
     req.session.userId = user.id;
-    req.session.userName = user.name;
+    req.session.this_user_fullname = user.name;
+    req.session.userName = user.username;
+    req.session.this_user_email = user.email;
+    req.session.this_user_photo = user.web_path;
 
     console.log('Session after set:', req.session); // Debug
     next();
@@ -138,6 +146,9 @@ app.use((req, res, next) => {
   if (req.session.loggedin) {
     res.locals.userName = req.session.userName;
     res.locals.userId = req.session.userId;
+    res.locals.this_user_fullname = req.session.this_user_fullname;
+    res.locals.this_user_email = req.session.this_user_email;
+    res.locals.this_user_photo = req.session.this_user_photo;
   } else {
     res.locals.userName = null;
     res.locals.userId = null;
@@ -205,9 +216,11 @@ app.use(async (req, res, next) => {
 
         const currentMenu = menus.find(m => m.link === req.path);
         if (currentMenu) {
+          res.locals.id_menus_pages = currentMenu.id;
           res.locals.title_pages = currentMenu.title;
           res.locals.info_pages = currentMenu.keterangan || '';
         } else {
+          res.locals.id_menus_pages = '';
           res.locals.title_pages = '';
           res.locals.info_pages = '';
         }
@@ -284,7 +297,7 @@ function redirectIfLoggedIn(req, res, next) {
 }
 
 // Routes halaman utama dan autentikasi
-app.get('/', redirectIfLoggedIn, (req, res) => res.render('core/index'));
+app.get('/', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 app.get('/register', redirectIfLoggedIn, (req, res) => res.render('core/register'));
 app.get('/login', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 
@@ -476,8 +489,8 @@ app.get('/:page', isLoggedIn, (req, res, next) => {
 });
 // AKHIR HAK AKSES
 
-// Universal POST untuk insert/update
-app.post('/:page', isLoggedIn, async (req, res) => {
+// Universal POST untuk insert/update (dengan file support)
+app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
   const page = req.params.page;
   console.log(req.path);
 
@@ -486,6 +499,15 @@ app.post('/:page', isLoggedIn, async (req, res) => {
 
   try {
     const payload = { ...req.body };
+
+    // Tambahkan semua file dari req.files ke payload
+    if (req.files && req.files.length > 0) {
+      req.files.forEach(file => {
+        // fieldname sesuai input di form
+        payload[file.fieldname] = file; // kirim object file ke model
+        // optional: payload['web_path_' + file.fieldname] = `/uploads/${file.filename}`;
+      });
+    }
 
     // Normalisasi checkbox
     for (const key in payload) {
@@ -508,13 +530,14 @@ app.post('/:page', isLoggedIn, async (req, res) => {
     } else {
       return res.status(400).send('Fungsi insert/update tidak ditemukan di model');
     }
+    
+    // Logging aktivitas, skip untuk page "profile"
+    if (page !== 'profile') {
+      const logger = new ActivityLogger(page, res.locals);
+      await logger.log(actionType, insertedOrUpdatedId, '');
+    }
 
-    // Logging aktivitas
-    const logger = new ActivityLogger(page, res.locals);
-    await logger.log(actionType, insertedOrUpdatedId, '');
 
-    //res.redirect(`/${page}`);
-    //res.redirect(req.originalUrl);
     res.json({
       success: true,
       id: insertedOrUpdatedId,
@@ -610,7 +633,7 @@ app.post('/api/data/:modelName', async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Internal Server Error' });
+    res.status(500).json({ error: ' Error Bro' });
   }
 });
 
@@ -619,3 +642,8 @@ app.post('/api/data/:modelName', async (req, res) => {
 app.listen(5000, () => {
   console.log('Server berjalan di http://localhost:5000');
 });
+
+// const PORT = process.env.PORT || 500; // Passenger akan set PORT
+// app.listen(PORT, () => {
+//   console.log(`Server berjalan di port ${PORT}`);
+// });
