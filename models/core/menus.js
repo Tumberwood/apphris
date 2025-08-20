@@ -129,11 +129,11 @@ exports.getDataById = async (id) => {
 
 // Tambah menu baru dan permission-nya
 exports.insertData = async (data) => {
-  const { title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+  const { start_at, title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
 
   const result = await queryAsync(
-    'INSERT INTO menus (title, keterangan, link, icon, urutan, parent, dropdown) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [title, keterangan, link, icon, urutan, parent, dropdown]
+    'INSERT INTO menus (start_at, title, keterangan, link, icon, urutan, parent, dropdown) VALUES (?,?, ?, ?, ?, ?, ?, ?)',
+    [start_at, title, keterangan, link, icon, urutan, parent, dropdown]
   );
 
   const menuId = result.insertId;
@@ -152,13 +152,13 @@ exports.insertData = async (data) => {
 
 // Update menu dan permission-nya
 exports.updateData = async (id, data) => {
-  const { title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+  const { start_at, title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
 
   try {
     // Update data menu
     await queryAsync(
-      'UPDATE menus SET title = ?, keterangan = ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
-      [title, keterangan, link, icon, urutan, parent, dropdown, id]
+      'UPDATE menus SET start_at = ?, title = ?, keterangan = ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
+      [start_at, title, keterangan, link, icon, urutan, parent, dropdown, id]
     );
 
     // Ambil data existing permission untuk menu ini

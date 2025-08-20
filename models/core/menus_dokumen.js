@@ -35,10 +35,10 @@ exports.getDataById = async (id) => {
 
 // Insert data baru
 exports.insertData = async (data) => {
-  const { id_menus, mode, keterangan, digit, separator, reset_by, prefix } = data;
+  const { start_at, id_menus, mode, keterangan, digit, separator, reset_by, prefix } = data;
   const result = await queryAsync(
-    'INSERT INTO menus_dokumen (id_menus, mode, keterangan, digit, `separator`, reset_by, prefix) VALUES (?,?,?,?,?,?,?)',
-    [id_menus, mode, keterangan, digit, separator, reset_by, prefix]
+    'INSERT INTO menus_dokumen (start_at, id_menus, mode, keterangan, digit, `separator`, reset_by, prefix) VALUES (?,?,?,?,?,?,?,?)',
+    [start_at, id_menus, mode, keterangan, digit, separator, reset_by, prefix]
   );
   return result.insertId; // insertId ini akan ada dari mysql
 };
@@ -46,10 +46,10 @@ exports.insertData = async (data) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  const { id_menus, mode, keterangan, digit, separator, reset_by, prefix } = data;
+  const { start_at, id_menus, mode, keterangan, digit, separator, reset_by, prefix } = data;
   await queryAsync(
-    'UPDATE menus_dokumen SET id_menus = ?, mode = ?, keterangan = ?, digit = ?, `separator` = ?, reset_by = ?, prefix = ? WHERE id = ?',
-    [id_menus, mode, keterangan, digit, separator, reset_by, prefix, id]
+    'UPDATE menus_dokumen SET start_at = ?, id_menus = ?, mode = ?, keterangan = ?, digit = ?, `separator` = ?, reset_by = ?, prefix = ? WHERE id = ?',
+    [start_at, id_menus, mode, keterangan, digit, separator, reset_by, prefix, id]
   );
 };
 

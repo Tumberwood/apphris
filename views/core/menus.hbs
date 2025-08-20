@@ -74,6 +74,16 @@
                       <div class="modal-body">
                         <input type="hidden" name="id" id="menusId" />
 
+                        <div class="form-group" hidden> {{!hidden !}}
+                          <label>start_at</label>
+                          <input
+                            type="text"
+                            name="start_at"
+                            id="menusstart_at"
+                            class="form-control"
+                          />
+                        </div>
+
                         <div class="form-group">
                           <label>Judul Menu</label>
                           <input
@@ -204,6 +214,16 @@
 
                         <div class="modal-body">
                           <input type="hidden" name="id" id="menus_dokumenId" />
+
+                          <div class="form-group" hidden> {{!hidden !}}
+                            <label>start_at</label>
+                            <input
+                              type="text"
+                              name="start_at"
+                              id="menus_dokumenstart_at"
+                              class="form-control"
+                            />
+                          </div>
 
                             <div class="form-group" hidden>
                               <label>id_menus</label>
@@ -362,6 +382,7 @@
       fields: ['id_menus','mode','prefix', 'digit', 'separator', 'reset_by', 'keterangan'],
       addUrl: "/menus_dokumen",
       nonaktifUrlPrefix: "/menus_dokumen/nonaktif/",
+      set_focus: 'mode', //Set Focus Form
       columns_detail: [
         {
             title: 'Aksi', // Kolom aksi
@@ -427,7 +448,6 @@
 
     //Jika ingin custom datatables
     const menusTable = $('#menusTable').DataTable();
-    menusTable.column(1).visible(false); // sembunyikan kolom index 1
 
   });
 </script>
