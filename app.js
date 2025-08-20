@@ -14,7 +14,9 @@ const app = express();
 const multer = require('multer');
 
 // pakai memoryStorage agar file bisa diakses di req.files
-const upload = multer({ storage: multer.memoryStorage() });
+// const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({ dest: path.join(__dirname, 'uploads/') });
+
 
 // Middleware parsing
 app.use(cookieParser());
@@ -33,8 +35,11 @@ app.use(session({
     // PENTING: Tambahkan properti 'cookie' ini
     // 'secure: true' harus diatur saat menggunakan HTTPS
     cookie: {
-        secure: true
-    }
+      secure: process.env.NODE_ENV === 'production', // hanya secure di https
+      httpOnly: true,   // keamanan extra
+      sameSite: 'lax'
+  }
+  
 }));
 
 // Setup partials untuk hbs
@@ -143,10 +148,16 @@ app.use((req, res, next) => {
 
 // Pasang AsyncLocalStorage middleware, supaya setiap request punya context terpisah
 app.use((req, res, next) => {
+  // asyncLocalStorage.run(new Map(), () => {
+  //   asyncLocalStorage.getStore().set('userId', req.session.userId || null);
+  //   next();
+  // });
   asyncLocalStorage.run(new Map(), () => {
-    asyncLocalStorage.getStore().set('userId', req.session.userId || null);
+    const store = asyncLocalStorage.getStore();
+    if (store) store.set('userId', req.session.userId || null);
     next();
   });
+  
 });
 
 // Middleware assign userName dan userId ke res.locals supaya bisa diakses di template
@@ -173,6 +184,8 @@ async function loadAllModelFunctions() {
   const results = {};
 
   for (const dir of modelsDirs) {
+    // const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
+    if (!fs.existsSync(dir)) continue;
     const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
 
     for (const file of files) {
@@ -441,7 +454,10 @@ function getAccessibleMenusLinks(userId, callback) {
 
         UNION ALL
 
-        SELECT 1
+        SELECT
+          menus.id
+        FROM menus
+        where id = 1
       )
     ORDER BY a.id ASC
   `;
@@ -457,6 +473,7 @@ function getAccessibleMenusLinks(userId, callback) {
 app.get('/:page', isLoggedIn, (req, res, next) => {
   const page = req.params.page;
   const userId = req.session.userId;
+  if (page === 'favicon.ico') return res.status(204).end();
 
   getAccessibleMenusLinks(userId, (err, allowedLinks) => {
     if (err) return next(err);
@@ -643,6 +660,11 @@ app.post('/api/data/:modelName', async (req, res) => {
     console.error(err);
     res.status(500).json({ error: ' Error Bro' });
   }
+});
+
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err);
+  res.status(500).render('core/error_500', { error: err.message });
 });
 
 
