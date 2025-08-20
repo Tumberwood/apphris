@@ -1,5 +1,6 @@
 const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
+const ActivityLogger = require('../../utils/ActivityLogger'); // sesuaikan path
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
@@ -72,28 +73,43 @@ exports.insertData = async (data) => {
   return result.insertId; // insertId ini akan ada dari mysql
 };
 
-// Update hak akses permission
-exports.updatePermission = async ({ id, data }) => {
+
+// Update hak akses permission & log activity
+exports.updatePermission = async ({ id, data,start_at }) => {
   const { add, edit, del, print, approve, disapprove, reject } = data;
 
   try {
-      await queryAsync(
-          `UPDATE menus_permissions SET 
-              hak_create = ?, 
-              hak_update = ?, 
-              hak_delete = ?, 
-              hak_print = ?, 
-              hak_approve = ?, 
-              hak_disapprove = ?, 
-              hak_reject = ?
-          WHERE id = ?`,
-          [add, edit, del, print, approve, disapprove, reject, id]
-      );
+    await queryAsync(
+      `UPDATE menus_permissions SET 
+          start_at = ?, 
+          hak_create = ?, 
+          hak_update = ?, 
+          hak_delete = ?, 
+          hak_print = ?, 
+          hak_approve = ?, 
+          hak_disapprove = ?, 
+          hak_reject = ?
+      WHERE id = ?`,
+      [start_at, add, edit, del, print, approve, disapprove, reject, id]
+    );
 
-      // selalu return object, mirip getData
-      return { success: true };
+    // --- Insert activity log manual ---
+    const userId = await getUserId();
+
+    // Ambil username dari DB
+    let username = null;
+    if (userId) {
+      const rows = await queryAsync('SELECT username FROM users WHERE id = ? LIMIT 1', [userId]);
+      if (rows.length > 0) username = rows[0].username;
+    }
+
+    // Buat ActivityLogger dengan username
+    const logger = new ActivityLogger('menus_permissions', { userId, userName: username });// username bisa ditambah jika ada
+    await logger.log('EDIT', id, 'Update hak akses permission');
+
+    return { success: true };
   } catch (error) {
-      console.error('Error update permission:', error);
-      return { success: false, error: error.message };
+    console.error('Error update permission:', error);
+    return { success: false, error: error.message };
   }
 };

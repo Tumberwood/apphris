@@ -68,6 +68,16 @@
                         <div class="modal-body">
                           <input type="hidden" name="id" id="permissionsId" />
 
+                          <div class="form-group" hidden> {{!hidden !}}
+                            <label>start_at</label>
+                            <input
+                              type="text"
+                              name="start_at"
+                              id="permissionsstart_at"
+                              class="form-control"
+                            />
+                          </div>
+
                           <div class="form-group">
                             <label>Permissions</label>
                             <input
@@ -218,7 +228,9 @@
           renderTable(menus_permissions);
 
           const table = document.getElementById(`permissionTable-${id_permissions}`);
-          table.addEventListener("change", function(e) {
+          table.addEventListener("change", function(e) {e
+              var start_at = moment().format('YYYY-MM-DD HH:mm:ss'); 
+
               const rowTarget = e.target.closest("tr");
               if (!rowTarget) return;
 
@@ -250,7 +262,7 @@
                           url: '/api/data/menus_permissions',
                           method: 'POST',
                           contentType: 'application/json',
-                          data: JSON.stringify({ method: 'updatePermission', id: idPermission, data: updatedData }),
+                          data: JSON.stringify({ method: 'updatePermission', id: idPermission, data: updatedData, start_at: start_at }),
                           success: function(res) {
                               if (res.data.success) {
                                   Swal.fire('Success!', 'Permission updated successfully.', 'success');
