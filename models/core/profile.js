@@ -54,6 +54,8 @@ exports.updateData = async (id, data) => {
   if (!userId) throw new Error('User ID tidak ditemukan');
 
   const { name, password, web_path } = data;
+  console.log('updateData web_path:', web_path); // <<== tampilkan isi web_path
+
 
   let sql = 'UPDATE users SET name = ?';
   const params = [name];
