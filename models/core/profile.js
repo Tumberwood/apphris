@@ -13,6 +13,41 @@ function queryAsync(sql, params = []) {
   });
 }
 
+
+// Ambil semua data aktif
+
+exports.getData = async (params = {}) => {
+  // pakai userId dari params jika ada, kalau tidak fallback ke AsyncLocalStorage
+  const userId = params.userId|| 0;
+
+  const rows = await queryAsync(`
+      SELECT DISTINCT
+       e.*
+      FROM users e
+      WHERE e.id = ?
+  `, [userId]);
+
+  return { user_profile: rows };
+};
+
+
+// Insert user baru: simpan username + hashed password + permissions
+exports.insertData = async (data) => {
+  const { username, name, email, password} = data;
+
+  // Hash password sebelum simpan
+  const hashedPassword = await bcrypt.hash(password, 8);
+
+  const result = await queryAsync(
+    'INSERT INTO users (username, name, email, password) VALUES (?, ?,?, ?)',
+    [username, name, email, hashedPassword]
+  );
+
+  const userId = result.insertId;
+
+  return userId;
+};
+
 // Update profil user versi aman
 exports.updateData = async (id, data) => {
   const userId = id || getUserId(); 
