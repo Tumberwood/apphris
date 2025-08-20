@@ -14,8 +14,8 @@ const app = express();
 const multer = require('multer');
 
 // pakai memoryStorage agar file bisa diakses di req.files
-// const upload = multer({ storage: multer.memoryStorage() });
-const upload = multer({ dest: path.join(__dirname, 'uploads/') });
+const upload = multer({ storage: multer.memoryStorage() });
+//const upload = multer({ dest: path.join(__dirname, 'uploads/') });
 
 
 // Middleware parsing
