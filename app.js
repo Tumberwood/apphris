@@ -662,11 +662,18 @@ app.post('/api/data/:modelName', async (req, res) => {
   }
 });
 
-app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err);
-  res.status(500).render('core/error_500', { error: err.message });
+app.use((req, res, next) => {
+  console.log('REQ:', req.method, req.path, 'Cookies:', req.cookies);
+  next();
 });
 
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err); // log di server console
+  res.status(500).json({ 
+    error: err.message, 
+    stack: process.env.NODE_ENV !== 'production' ? err.stack : undefined 
+  });
+});
 
 // Jalankan server
 app.listen(5000, () => {
