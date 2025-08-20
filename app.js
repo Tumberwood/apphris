@@ -453,79 +453,48 @@ function getAccessibleMenusLinks(userId, callback) {
     callback(null, links);
   });
 }
-// app.js atau routes/index.js
 
-app.get('/:page', isLoggedIn, async (req, res, next) => {
-  try {
-      const page = req.params.page;
-      const userId = req.session.userId;
+app.get('/:page', isLoggedIn, (req, res, next) => {
+  const page = req.params.page;
+  const userId = req.session.userId;
 
-      // Pastikan userId ada di sesi
-      if (!userId) {
-          console.log('Error: userId tidak ditemukan di sesi.');
-          return res.status(401).send('Unauthorized');
-      }
+  getAccessibleMenusLinks(userId, (err, allowedLinks) => {
+    if (err) return next(err);
+    
+    if (!allowedLinks.includes('/' + page)) {
+      res.status(403);
+      return res.render('core/error_404');
+    }
 
-      console.log(`1. Meminta akses ke halaman: ${page} untuk user: ${userId}`);
+    // lanjut cari view dan model seperti biasa
+    const coreView = path.join(__dirname, 'views', 'core', `${page}.hbs`);
+    const customView = path.join(__dirname, 'views', 'custom', `${page}.hbs`);
+    const viewFile = fs.existsSync(coreView) ? coreView : fs.existsSync(customView) ? customView : null;
 
-      // Menggunakan await dengan promisify atau callback
-      const allowedLinks = await new Promise((resolve, reject) => {
-          getAccessibleMenusLinks(userId, (err, links) => {
-              if (err) return reject(err);
-              resolve(links);
-          });
-      });
+    if (!viewFile) return res.status(404).send('Page not found');
 
-      console.log('2. Hak akses berhasil diverifikasi.');
+    const model = loadDynamicModel(page);
+    if (!model) return res.status(404).send('Model not found');
 
-      if (!allowedLinks.includes('/' + page)) {
-          console.log('3. Akses ditolak: Halaman tidak ada dalam daftar yang diizinkan.');
-          res.status(403);
-          return res.render('core/error_404');
-      }
-
-      console.log('4. Akses diizinkan. Mencari view dan model.');
-      
-      // Lanjut cari view dan model seperti biasa
-      const coreView = path.join(__dirname, 'views', 'core', `${page}.hbs`);
-      const customView = path.join(__dirname, 'views', 'custom', `${page}.hbs`);
-      const viewFile = fs.existsSync(coreView) ? coreView : fs.existsSync(customView) ? customView : null;
-
-      if (!viewFile) {
-          console.log('5. View file tidak ditemukan.');
-          return res.status(404).send('Page not found');
-      }
-
-      console.log('6. View file ditemukan. Mencoba memuat model.');
-      const model = loadDynamicModel(page);
-      
-      if (!model) {
-          console.log('7. Model tidak ditemukan.');
-          return res.status(404).send('Model not found');
-      }
-
-      let data = {};
-      if (typeof model.getData === 'function') {
-          console.log('8. Model memiliki getData, memanggilnya.');
-          data = await model.getData() || {};
-          console.log('9. Data berhasil diambil dari model.');
-      } else {
-          console.log('8. Model tidak memiliki getData, menggunakan data kosong.');
-      }
-
-      const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile)
+    let data = {};
+    if (typeof model.getData === 'function') {
+      model.getData().then(result => {
+        data = result || {};
+        const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile)
           .replace(/\\/g, '/')
           .replace(/\.hbs$/, '');
 
-      console.log(`10. Rendering halaman: ${viewRelativePath}`);
-      res.render(viewRelativePath, { ...data, allowedLinks });
+        res.render(viewRelativePath, { ...data });
+      }).catch(next);
+    } else {
+      const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile)
+        .replace(/\\/g, '/')
+        .replace(/\.hbs$/, '');
 
-  } catch (error) {
-      console.error('Terjadi kesalahan fatal di rute generik:', error.stack);
-      res.status(500).send('Internal Server Error');
-  }
+      res.render(viewRelativePath, { ...data });
+    }
+  });
 });
-
 // AKHIR HAK AKSES
 
 // Universal POST untuk insert/update (dengan file support)
