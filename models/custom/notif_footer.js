@@ -25,10 +25,10 @@ exports.getDataById = async (id) => {
 
 // Insert data baru
 exports.insertData = async (data) => {
-  const { keterangan, color } = data;
+  const { start_at, keterangan, color } = data;
   const result = await queryAsync(
-    'INSERT INTO notif_footer (keterangan, color) VALUES (?,?)',
-    [keterangan, color]
+    'INSERT INTO notif_footer (start_at, keterangan, color) VALUES (?,?,?)',
+    [start_at, keterangan, color]
   );
   return result.insertId; // insertId ini akan ada dari mysql
 };
@@ -36,10 +36,10 @@ exports.insertData = async (data) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  const { keterangan, color } = data;
+  const { start_at, keterangan, color } = data;
   await queryAsync(
-    'UPDATE notif_footer SET keterangan = ?, color = ? WHERE id = ?',
-    [keterangan, color, id]
+    'UPDATE notif_footer SET start_at = ?, keterangan = ?, color = ? WHERE id = ?',
+    [start_at, keterangan, color, id]
   );
 };
 
