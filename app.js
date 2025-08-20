@@ -310,8 +310,6 @@ app.get('/dashboard', isLoggedIn, (req, res) => {
     res.status(500).send('Internal Server Error');
   }
 });
-  res.render('core/dashboard');
-});
 
 app.get('/logout', (req, res) => {
   const userId = req.session.userId;
