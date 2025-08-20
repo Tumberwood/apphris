@@ -309,20 +309,9 @@ app.get('/', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 app.get('/register', redirectIfLoggedIn, (req, res) => res.render('core/register'));
 app.get('/login', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 
-// app.get('/dashboard', isLoggedIn, (req, res) => {
-//   res.render('core/dashboard');
-// });
-
-app.get('/dashboard', (req, res) => {
-  console.log('Session:', req.session);
-  try {
-    res.render('dashboard', { user: req.session });
-  } catch (err) {
-    console.error('Render dashboard error:', err);
-    res.status(500).send('Internal Server Error');
-  }
+app.get('/dashboard', isLoggedIn, (req, res) => {
+  res.render('core/dashboard');
 });
-
 
 app.get('/logout', (req, res) => {
   const userId = req.session.userId;
