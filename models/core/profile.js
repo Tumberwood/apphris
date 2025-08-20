@@ -48,9 +48,9 @@ exports.insertData = async (data) => {
   return userId;
 };
 
-// Update profil user
+// Update profil user dan return web_path untuk XHR
 exports.updateData = async (id, data) => {
-  const userId = id || getUserId(); //
+  const userId = id || getUserId(); 
   if (!userId) throw new Error('User ID tidak ditemukan');
 
   const { name, password, web_path } = data;
@@ -65,19 +65,26 @@ exports.updateData = async (id, data) => {
     params.push(hashed);
   }
 
-  // Update foto profile jika ada
-  if (web_path) {
+  let savedFilePath = null;
+
+  // Update foto profile jika buffer tersedia
+  if (web_path && web_path.buffer) {
     const uploadDir = path.join(__dirname, '../../public/files/profile');
     if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
-    const ext = path.extname(web_path.originalname);
+    const ext = path.extname(web_path.originalname) || '.png';
     const filename = `user_${userId}${ext}`;
     const filepath = path.join(uploadDir, filename);
 
-    fs.writeFileSync(filepath, web_path.buffer);
-
-    sql += ', web_path = ?';
-    params.push(`/public/files/profile/${filename}`);
+    try {
+      fs.writeFileSync(filepath, web_path.buffer);
+      sql += ', web_path = ?';
+      const relativePath = `/public/files/profile/${filename}`;
+      params.push(relativePath);
+      savedFilePath = relativePath; // simpan path untuk dikirim ke XHR
+    } catch (err) {
+      console.error('Gagal menulis file profile:', err);
+    }
   }
 
   sql += ' WHERE id = ?';
@@ -85,6 +92,11 @@ exports.updateData = async (id, data) => {
 
   await queryAsync(sql, params);
 
-  return true;
+  // Return info update termasuk path file untuk response
+  return {
+    success: true,
+    userId,
+    web_path: savedFilePath, // null jika tidak ada file
+  };
 };
 
