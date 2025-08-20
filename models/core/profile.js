@@ -2,7 +2,7 @@ const db = require('../../utils/db');
 const bcrypt = require('bcryptjs');
 const path = require('path');
 const fs = require('fs');
-const { getUserId } = require('../../utils/asyncContext'); 
+const { getUserId } = require('../../utils/asyncContext');  // ambil helper AsyncLocalStorage
 
 function queryAsync(sql, params = []) {
   return new Promise((resolve, reject) => {
@@ -48,9 +48,9 @@ exports.insertData = async (data) => {
   return userId;
 };
 
-// Update profil user versi aman
+// Update profil user
 exports.updateData = async (id, data) => {
-  const userId = id || getUserId(); 
+  const userId = id || getUserId(); //
   if (!userId) throw new Error('User ID tidak ditemukan');
 
   const { name, password, web_path } = data;
@@ -65,25 +65,19 @@ exports.updateData = async (id, data) => {
     params.push(hashed);
   }
 
-  // Update foto profile jika ada file dan buffer tersedia
-  if (web_path && web_path.buffer) {
+  // Update foto profile jika ada
+  if (web_path) {
     const uploadDir = path.join(__dirname, '../../public/files/profile');
-
-    // Buat folder kalau belum ada
     if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
-    const ext = path.extname(web_path.originalname) || '.png';
+    const ext = path.extname(web_path.originalname);
     const filename = `user_${userId}${ext}`;
     const filepath = path.join(uploadDir, filename);
 
-    try {
-      fs.writeFileSync(filepath, web_path.buffer);
-      sql += ', web_path = ?';
-      params.push(`/public/files/profile/${filename}`);
-    } catch (err) {
-      console.error('Gagal menulis file profile:', err);
-      throw new Error('Gagal menyimpan file profile');
-    }
+    fs.writeFileSync(filepath, web_path.buffer);
+
+    sql += ', web_path = ?';
+    params.push(`/public/files/profile/${filename}`);
   }
 
   sql += ' WHERE id = ?';
@@ -93,3 +87,4 @@ exports.updateData = async (id, data) => {
 
   return true;
 };
+
