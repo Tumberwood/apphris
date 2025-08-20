@@ -7,7 +7,7 @@ exports.getMenus = (callback) => {
     SELECT 
       a.*
     FROM menus a
-    WHERE a.is_active = 1
+    WHERE a.is_active = 1  AND is_show_sidebar = 1
       AND a.id IN (
         SELECT DISTINCT
           c.id_menus
@@ -87,7 +87,7 @@ exports.menu_navbar = async ({ userId }) => {
     SELECT 
       a.*
     FROM menus a
-    WHERE a.is_active = 1  AND a.link <> "#"
+    WHERE a.is_active = 1  AND a.link <> "#" AND is_show_sidebar = 1
     AND a.id IN 
     (
       SELECT DISTINCT
