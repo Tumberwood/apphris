@@ -526,7 +526,6 @@ app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
       actionType = 'EDIT';
     } else if (typeof model.insertData === 'function') {
       insertedOrUpdatedId = await model.insertData(data);
-      insertedOrUpdatedId = id;
       actionType = 'CREATE';
     } else {
       return res.status(400).send('Fungsi insert/update tidak ditemukan di model');

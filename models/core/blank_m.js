@@ -26,12 +26,12 @@ exports.getDataById = async (id) => {
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data) => {
-  const { kode, nama, keterangan } = data;
+  const { start_at, kode, nama, keterangan } = data;
 
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO blank_m (kode, nama, keterangan) VALUES (?,?,?)',
-    [kode || '', nama, keterangan]
+    'INSERT INTO blank_m (start_at, kode, nama, keterangan) VALUES (?,?,?,?)',
+    [start_at, kode || '', nama, keterangan]
   );
   const insertId = result.insertId;
   
@@ -49,10 +49,10 @@ exports.insertData = async (data) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  const { kode, nama, keterangan } = data;
+  const { start_at, kode, nama, keterangan } = data;
   await queryAsync(
-    'UPDATE blank_m SET kode = ?, nama = ?, keterangan = ? WHERE id = ?',
-    [kode, nama, keterangan, id]
+    'UPDATE blank_m SET start_at = ?, kode = ?, nama = ?, keterangan = ? WHERE id = ?',
+    [start_at, kode, nama, keterangan, id]
   );
 };
 

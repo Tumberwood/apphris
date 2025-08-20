@@ -450,6 +450,13 @@
             $(config.modalId).on('shown.bs.modal', () => {
                 const $form = $(config.formId);
 
+                // Set start_at ke tanggal sekarang
+                const $startAt = $form.find('input[name="start_at"]');
+                if ($startAt.length && !$startAt.val()) { // kalau belum ada value
+                    start_at = moment().format('YYYY-MM-DD HH:mm:ss'); 
+                    $startAt.val(start_at);
+                }
+
                 //Set Focus
                 if (config.set_focus) {
                     const $el = $('#'+config.name+capitalize(config.set_focus));

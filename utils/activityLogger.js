@@ -1,4 +1,5 @@
 const db = require('./db');
+const moment = require('moment');
 
 class ActivityLogger {
   constructor(tableName, locals = {}) {
@@ -13,20 +14,44 @@ class ActivityLogger {
       const dataRows = await this.getRowData(id_transaksi);
       let jsonData = dataRows ? JSON.stringify(dataRows) : '{}';
 
-      // Gabungkan keterangan manual dan data json (bisa sesuaikan format)
-      const fullKeterangan = keterangan ? `${keterangan} | Data: ${jsonData}` : `Data: ${jsonData}`;
+      let startOn;
+      
+      // Ambil start_on dari field start_at
+      if (kode == "NONAKTIF") {
+        // start_on = now() juga kalau Nonaktif
+        startOn = moment();
+      } else {
+        // Ambil start_on dari field start_at
+        startOn = dataRows && dataRows.start_at ? moment(dataRows.start_at) : null;
+      }
+
+      const finishOn = moment(); // sekarang
+
+      // Hitung durasi_detik
+      const durasiDetik = startOn ? finishOn.diff(startOn, 'seconds') : null;
+
+      // Gabungkan keterangan manual dan data json
+      const fullKeterangan = keterangan
+        ? `${keterangan} | Data: ${jsonData} | Durasi: ${durasiDetik || 0} detik`
+        : `Data: ${jsonData} | Durasi: ${durasiDetik || 0} detik`;
 
       const sql = `
-        INSERT INTO activity_log (id_transaksi, kode, nama, keterangan, created_by, username)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO activity_log 
+        (id_transaksi, kode, nama, keterangan, created_by, username, start_on, finish_on, created_on, durasi_detik)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?)
       `;
+
       const params = [
         id_transaksi,
         kode,
         this.tableName,
         fullKeterangan,
         this.created_by,
-        this.username
+        this.username,
+        startOn ? startOn.format('YYYY-MM-DD HH:mm:ss') : null,
+        finishOn.format('YYYY-MM-DD HH:mm:ss'),
+        finishOn.format('YYYY-MM-DD HH:mm:ss'),
+        durasiDetik
       ];
 
       await queryAsync(sql, params);
@@ -40,7 +65,6 @@ class ActivityLogger {
     if (!id || id === 0) return null;
 
     // Berhati-hati agar nama tabel valid dan tidak inject sql langsung (disarankan whitelist)
-    // Untuk contoh sederhana:
     const sql = `SELECT * FROM \`${this.tableName}\` WHERE id = ? LIMIT 1`;
     const rows = await queryAsync(sql, [id]);
     return rows[0] || null;
