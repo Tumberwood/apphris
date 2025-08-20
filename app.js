@@ -302,6 +302,14 @@ app.get('/register', redirectIfLoggedIn, (req, res) => res.render('core/register
 app.get('/login', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 
 app.get('/dashboard', isLoggedIn, (req, res) => {
+  try {
+    console.log('Session user:', req.session);
+    res.render('core/dashboard', { user: req.session });
+  } catch (err) {
+    console.error('ERROR di /dashboard:', err);
+    res.status(500).send('Internal Server Error');
+  }
+});
   res.render('core/dashboard');
 });
 
