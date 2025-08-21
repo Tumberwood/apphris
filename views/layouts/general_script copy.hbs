@@ -1,9 +1,410 @@
 <script> 
-    function masterHeader(configs) {
     
-        function capitalize(str) {
-            return str.charAt(0).toUpperCase() + str.slice(1);
+    function getCRUD(userId, id_menus_pages) {
+        $.ajax({
+            url: '/api/data/menus_permissions',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ method: 'getCRUD', id_users: userId, id_menus_pages: id_menus_pages }),
+            success: function(res) {
+                //console.log(res.data.getCRUD);
+                var hak_create = res.data.getCRUD.hak_create
+                var hak_update = res.data.getCRUD.hak_update
+                var hak_delete = res.data.getCRUD.hak_delete
+                var hak_print = res.data.getCRUD.hak_print
+                var hak_approve = res.data.getCRUD.hak_approve
+                var hak_disapprove = res.data.getCRUD.hak_disapprove
+                var hak_reject = res.data.getCRUD.hak_reject
+
+                // Hide tombol Create jika hak_create = 0, show jika >0
+                $('.btnCreate').toggle(hak_create != 0);
+                $('.btnEdit').toggle(hak_update != 0);
+                $('.btnNonaktif').toggle(hak_delete != 0);
+            },
+            error: function(err) {
+                console.error("AJAX error:", err);
+            }
+        });
+    }
+    
+    function generateSearchModals(name, filter = []) {
+        if (!filter || filter.length === 0) return;
+
+        let modalTemplate = '';
+
+        if (filter.includes('SP')) {
+            modalTemplate += `
+            <!-- Modal SearchPanes -->
+            <div class="modal fade" id="SPModal${name}" tabindex="-1" role="dialog" aria-labelledby="customSearchPanesLabel${name}" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="customSearchPanesLabel${name}">Filter Data</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="customSearchPanesContainer${name}"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+                </div>
+                </div>
+            </div>
+            </div>`;
         }
+
+        if (filter.includes('SB')) {
+            modalTemplate += `
+            <!-- Modal SearchBuilder -->
+            <div class="modal fade" id="SBModal${name}" tabindex="-1" role="dialog" aria-labelledby="customSearchBuilderLabel${name}" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="customSearchBuilderLabel${name}">Advanced Search</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="customSearchBuilderContainer${name}"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+                </div>
+                </div>
+            </div>
+            </div>`;
+        }
+
+        if (modalTemplate) {
+            document.body.insertAdjacentHTML('beforeend', modalTemplate);
+        }
+    }
+
+    // Fungsi init DataTable sesuai filter
+    function initDataTable(config) {
+        const nama_table = config.name;
+        const filter = config.filter || [];
+        const custom_button_top = config.custom_button_top || [];
+
+        // Generate modals dulu
+        generateSearchModals(nama_table, filter);
+
+        // Siapkan tombol default
+        const buttons = [
+            {
+                extend: 'collection',
+                text: '<i class="fas fa-bars"></i>',
+                className: 'btn btn-secondary btn-sm',
+                buttons: [
+                    { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
+                    { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
+                    { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
+                    { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
+                    { extend: 'print', className: 'btn btn-outline-info btn-sm' },
+                    { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                ]
+            },
+            {
+                text: `<i class="fas fa-plus"></i> Add Data`,
+                name: `btnCreate${capitalize(config.name)}`,
+                className: `btn btn-success btn-sm btnCreate btnCreate${capitalize(nama_table)}`,
+                action: () => openModal(config, { mode: 'add' }),
+            },
+        ];
+
+        // Tambahkan tombol SearchBuilder jika ada di filter
+        if (filter.includes('Filter')) {
+            buttons.push({
+                text: `<i class="fas fa-filter"></i> Filter`,
+                className: 'btn btn-info btn-sm',
+                action: function (e, dt, node, configBtn) {
+                    $(`#${nama_table}FilterModal`).modal('show');
+                }
+            });
+        }
+
+        // Tambahkan tombol SearchBuilder jika ada di filter
+        if (filter.includes('SB')) {
+            buttons.push({
+                extend: 'searchBuilder',
+                className: 'btn btn-danger btn-sm',
+                text: `Search Builder`,
+                action: function (e, dt, node, configBtn) {
+                    $(`#SBModal${nama_table}`).modal('show');
+                    setTimeout(() => dt.searchBuilder.container().appendTo(`#customSearchBuilderContainer${nama_table}`), 0);
+                }
+            });
+        }
+
+        // Tambahkan tombol SearchPanes jika ada di filter
+        if (filter.includes('SP')) {
+            buttons.push({
+                extend: 'searchPanes',
+                className: 'btn btn-warning btn-sm',
+                text: `<i class="fas fa-filter"></i>`,
+                action: function (e, dt, node, configBtn) {
+                    $(`#SPModal${nama_table}`).modal('show');
+                    setTimeout(() => dt.searchPanes.container().appendTo(`#customSearchPanesContainer${nama_table}`), 0);
+                }
+            });
+        }
+
+        // Append tombol custom_button_top jika ada
+        if (typeof custom_button_top !== 'undefined' && Array.isArray(custom_button_top)) {
+            custom_button_top.forEach(btn => buttons.push(btn));
+        }
+        
+        // Opsi searchBuilder & searchPanes
+        const searchBuilderOption = filter.includes('SB')
+            ? { depthLimit: 2 }
+            : false;
+
+        const searchPanesOption = filter.includes('SP')
+            ? {
+                initCollapsed: true,
+                cascadePanes: true,
+                layout: 'columns-3',
+                panes: [],
+                dtOpts: {
+                paging: false,
+                searching: false
+                }
+            }
+            : false;
+
+        // Init DataTable
+        const table = $(config.tableSelector).DataTable({
+            ajax: {
+                url: `/api/data/${nama_table}`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: function () {
+                    start_date = $('#start_date').val();
+                    end_date = $('#end_date').val();
+
+                    return JSON.stringify({
+                        method: 'getData',
+                        start_date: start_date,
+                        end_date: end_date
+                    });
+                },
+                dataSrc: `data.${nama_table}_table`
+            },
+            columns: config.columns,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            order: config.order ? config.order : [[1, 'asc']],
+            dom:
+                "<'row mb-2'<'col-sm-6'l><'col-sm-6'>>" +
+                "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+            buttons: buttons,
+            searchBuilder: searchBuilderOption,
+            searchPanes: searchPanesOption,
+            columnDefs: [
+                {
+                    searchPanes:{
+                        show: true
+                    },
+                    targets: config.field_filter !== undefined ? config.field_filter : '_all',
+                },
+                {
+                    searchPanes:{
+                        show: false
+                    },
+                    targets: "_all"
+                }
+            ],
+            select: {
+                style: 'single', // pilih 1 row
+                selector: 'td:not(:last-child)' // supaya klik tombol di row tidak ikut select
+            },
+            drawCallback: function(settings) {
+                //hak akses CRUD
+                getCRUD({{userId}}, {{id_menus_pages}});
+            }
+        });
+
+        return table;
+    }
+
+    function reloadFooterMarquee() {
+        $.ajax({
+            url: '/api/data/notif_footer',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ method: 'getData' }),
+            success: function(res) {
+            // Ambil data notif_footer_table dari response
+            const notifFooterData = (res.data && res.data.notif_footer_table) || [];
+            const marquee = $('#myMarquee');
+            
+            let html = '';
+            notifFooterData.forEach((item, idx) => {
+                html += `<b style="color: ${item.color}">${item.keterangan}</b>`;
+                if (idx < notifFooterData.length - 1) html += '&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;';
+            });
+            
+            marquee.html(html);
+
+            // Restart marquee animation by cloning node (hack supaya marquee restart scroll)
+            const el = marquee.get(0);
+            const parent = el.parentNode;
+            parent.removeChild(el);
+            parent.appendChild(el);
+            },
+            error: function(err) {
+            console.error('Failed to reload footer marquee', err);
+            }
+        });
+    }
+
+    function capitalize(str) {
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function openModal(config, {mode, data = {}}) {
+        const $modal = $(config.modalId);
+        const $form = $(config.formId);
+        const $label = $(config.modalLabelId);
+        const $btnSubmit = $(config.btnSubmitId);
+        const $btnCancel = $(config.btnCancelId);
+        const $btnClose = $(config.btnCloseId);
+
+        $label.text(
+            mode === 'add' ? `Tambah Data` :
+            mode === 'edit' ? `Edit Data` :
+            `View Data`
+        );
+
+        config.fields.forEach(field => {
+            let value = data[field] != null ? data[field].toString() : '';
+            const $input = $form.find(`[name="${field}"]`);
+
+            //Required auto dikasih bintang
+            $form.find(":input").each(function() {
+                const $input = $(this);
+
+                if ($input.prop("required")) {
+                    const $label = $input.closest(".form-group").find("label").first();
+                    if ($label.length && !$label.html().includes('text-danger')) {
+                    $label.append(' <sup class="text-danger">*</sup>');
+                    }
+                }
+            });
+
+            // Jika field tanggal, format ke "28 Apr 2025"
+            if ($input.hasClass('datepicker') || field.toLowerCase().includes('tanggal')) {
+                if (value) {
+                    value = moment(value).format('DD MMM YYYY');
+                }
+            }
+            
+            // SELECT input
+            if ($input.is('select')) {
+                const isMulti = field.endsWith('[]');
+
+                if (isMulti) {
+                    // Handle SELECT2 MULTI
+                    const key = field.replace('[]', '');
+                    let arr = data[key];
+
+                    if (!Array.isArray(arr)) {
+                        // Dinamis fallback ke data.selected + Capitalize(key)
+                        const fallbackKey = 'selected' + capitalize(key);
+                        arr = data[fallbackKey] || [];
+                    }
+
+                    $input.val(arr.map(String));
+                    $input.prop('disabled', mode === 'view');
+
+                    if (mode === 'view' || mode === 'edit') {
+                        $input.trigger('change');
+                    }
+                } else {
+                    // Handle SELECT biasa
+                    const exists = $input.find(`option[value="${value}"]`).length > 0;
+                    $input.val(exists ? value : '');
+                    $input.prop('disabled', mode === 'view');
+
+                    if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
+                        setTimeout(() => $input.trigger('change'), 0);
+                    }
+                }
+
+            } else if ($input.is(':radio')) {
+                // RADIO input
+                const $radio = $form.find(`[name="${field}"][type="radio"]`);
+                $radio.prop('checked', false);
+
+                if (value === '' && mode === 'add') {
+                    $radio.first().prop('checked', true);
+                } else {
+                    $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
+                }
+
+                $radio.prop('disabled', mode === 'view');
+
+            } else {
+                // INPUT biasa (text, hidden, etc)
+                $input.val(value);
+                $input.prop('readonly', mode === 'view');
+            }
+        });
+
+        $form.find(`[name="id"]`).val(data.id || '');
+        $form.attr('action', mode === 'view' ? '#' : config.addUrl);
+
+        if (mode === 'add' && data.id_menus && data.id_header_field) {
+            $form.find(`input[name="${data.id_header_field}"]`).val(data.id_menus); 
+        }
+
+        if (mode === 'view') {
+            $btnSubmit.hide();
+            $btnCancel.hide();
+            $btnClose.show();
+        } else {
+            $btnSubmit.show().text(mode === 'add' ? `Add` : `Update`);
+            $btnCancel.show();
+            $btnClose.hide();
+        }
+
+        $modal.modal('show');
+    }
+    
+    function getDefaultActionColumn(config) {
+        return {
+            data: null,
+            orderable: false,
+            searchable: false,
+            render: function(data) {
+            return `
+                <div class="dropdown">
+                <button class="btn btn-info btn-sm dropdown-toggle" type="button" data-toggle="dropdown">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item btnView${capitalize(config.name)}" 
+                        data-id="${data.id}" data-all='${JSON.stringify(data)}'>
+                        <i class="fas fa-eye"></i> View
+                    </button>
+                    <button class="dropdown-item btnEdit btnEdit${capitalize(config.name)}" 
+                        data-id="${data.id}" data-all='${JSON.stringify(data)}'>
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <form action="${config.nonaktifUrlPrefix || `/${config.name}/nonaktif/`}${data.id}" method="POST" style="display:inline;">
+                        <button type="submit" class="dropdown-item text-danger btnNonaktif">
+                            <i class="fas fa-ban"></i> Nonaktif
+                        </button>
+                    </form>
+                </div>
+                </div>
+            `;
+            }
+        }
+    }
+
+    function masterHeader(configs) {
 
         // Generate selector dan ID dari nama
         configs.forEach(config => {
@@ -17,210 +418,111 @@
             config.btnCloseId = `#btnClose${capitalize(config.name)}`;
         });
 
-        function openModal(config, {mode, data = {}}) {
-            const $modal = $(config.modalId);
-            const $form = $(config.formId);
-            const $label = $(config.modalLabelId);
-            const $btnSubmit = $(config.btnSubmitId);
-            const $btnCancel = $(config.btnCancelId);
-            const $btnClose = $(config.btnCloseId);
-
-            $label.text(
-                mode === 'add' ? `Tambah Data` :
-                mode === 'edit' ? `Edit Data` :
-                `View Data`
-            );
-
-            config.fields.forEach(field => {
-                let value = data[field] != null ? data[field].toString() : '';
-                const $input = $form.find(`[name="${field}"]`);
-
-                // SELECT input
-                if ($input.is('select')) {
-                    const isMulti = field.endsWith('[]');
-
-                    if (isMulti) {
-                        // Handle SELECT2 MULTI
-                        const key = field.replace('[]', '');
-                        let arr = data[key];
-
-                        if (!Array.isArray(arr)) {
-                            // Dinamis fallback ke data.selected + Capitalize(key)
-                            const fallbackKey = 'selected' + capitalize(key);
-                            arr = data[fallbackKey] || [];
-                        }
-
-                        $input.val(arr.map(String));
-                        $input.prop('disabled', mode === 'view');
-
-                        if (mode === 'view' || mode === 'edit') {
-                            $input.trigger('change');
-                        }
-                    } else {
-                        // Handle SELECT biasa
-                        const exists = $input.find(`option[value="${value}"]`).length > 0;
-                        $input.val(exists ? value : '');
-                        $input.prop('disabled', mode === 'view');
-
-                        if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
-                            setTimeout(() => $input.trigger('change'), 0);
-                        }
-                    }
-
-                } else if ($input.is(':radio')) {
-                    // RADIO input
-                    const $radio = $form.find(`[name="${field}"][type="radio"]`);
-                    $radio.prop('checked', false);
-
-                    if (value === '' && mode === 'add') {
-                        $radio.first().prop('checked', true);
-                    } else {
-                        $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
-                    }
-
-                    $radio.prop('disabled', mode === 'view');
-
-                } else {
-                    // INPUT biasa (text, hidden, etc)
-                    $input.val(value);
-                    $input.prop('readonly', mode === 'view');
-                }
-            });
-
-            $form.find(`[name="id"]`).val(data.id || '');
-            $form.attr('action', mode === 'view' ? '#' : config.addUrl);
-
-            if (mode === 'view') {
-                $btnSubmit.hide();
-                $btnCancel.hide();
-                $btnClose.show();
-            } else {
-                $btnSubmit.show().text(mode === 'add' ? `Add` : `Update`);
-                $btnCancel.show();
-                $btnClose.hide();
+        configs.forEach(config => {
+            const hasActionColumn = config.columns.some(col => col.data === null);
+            if (!hasActionColumn) {
+                config.columns = [getDefaultActionColumn(config), ...config.columns];
             }
 
-            $modal.modal('show');
-        }
+            const table = initDataTable(config);
 
-        configs.forEach(config => {
-            $(config.tableSelector).DataTable({
-                pageLength: 10,
-                lengthMenu: [5, 10, 25, 50, 100],
-                order: [[1, 'asc']],
-                dom:
-                    "<'row mb-2'<'col-sm-6'l>>" +
-                    "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
-                buttons: [
-                    {
-                        extend: 'collection',
-                        text: '<i class="fas fa-bars"></i>',
-                        className: 'btn btn-secondary btn-sm',
-                        buttons: [
-                            { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                            { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                            { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                            { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                            { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                            { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
-                        ]
-                    },
-                    {
-                        text: `<i class="fas fa-plus"></i> Add  Data`,
-                        className: `btn btn-success btn-sm btnCreate${capitalize(config.name)}`,
-                        action: () => openModal(config, {mode: 'add'}),
-                    },
-                ], 
-                select: {
-                    style: 'single' // bisa 'multi', 'single', atau 'os'
-                }
-            });
-
+            // Event tombol View dan Edit
             $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
-                const jsonStr = $(this).attr('data-all');
-                console.log(jsonStr);
                 let data = {};
                 try {
-                    data = JSON.parse(jsonStr);
+                    data = JSON.parse($(this).attr('data-all'));
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
-                openModal(config, {mode: 'view', data});
+                openModal(config, { mode: 'view', data });
             });
 
             $(document).on('click', `.btnEdit${capitalize(config.name)}`, function () {
-                const jsonStr = $(this).attr('data-all');
                 let data = {};
                 try {
-                    data = JSON.parse(jsonStr);
+                    data = JSON.parse($(this).attr('data-all'));
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
-                openModal(config, {mode: 'edit', data});
+                openModal(config, { mode: 'edit', data });
             });
 
+            // Fokuskan input pertama saat modal tampil
             $(config.modalId).on('shown.bs.modal', () => {
                 const $form = $(config.formId);
+
+                // Set start_at ke tanggal sekarang
+                const $startAt = $form.find('input[name="start_at"]');
+                if ($startAt.length && !$startAt.val()) { // kalau belum ada value
+                    start_at = moment().format('YYYY-MM-DD HH:mm:ss'); 
+                    $startAt.val(start_at);
+                }
+
+                //Set Focus
+                if (config.set_focus) {
+                    const $el = $('#'+config.name+capitalize(config.set_focus));
+                    if ($el.length) {
+                        $el.trigger('focus');
+                    }
+                }
                 $form.find('input:not([readonly]), textarea:not([readonly])').first().trigger('focus');
             });
 
-            // Tambahkan event saat modal ditutup
+            // Reset modal saat ditutup
             $(config.modalId).on('hidden.bs.modal', () => {
                 const $form = $(config.formId);
-                $form[0].reset(); // Reset nilai semua input biasa
-                $form.find('input, textarea').prop('readonly', false); // Aktifkan semua input
-                $form.find('select').prop('disabled', false); // Aktifkan select biasa
-
-                // Reset SELECT2 dan SELECT2 MULTI
-                $form.find('select.select2, select.select2bs4').each(function () {
-                    $(this).val(null).trigger('change');
-                });
-
-                // Reset radio button
+                $form[0].reset();
+                $form.find('input, textarea').prop('readonly', false);
+                $form.find('select').prop('disabled', false);
+                $form.find('select.select2, select.select2bs4').val(null).trigger('change');
                 $form.find('input[type="radio"]').prop('checked', false);
-
-                // Kosongkan hidden input ID (jika ada)
                 $form.find(`[name="id"]`).val('');
-
-                // Optional: sembunyikan tombol Submit/Cancel dan tampilkan Close (opsional)
                 $(config.btnSubmitId).show();
                 $(config.btnCancelId).show();
                 $(config.btnCloseId).hide();
             });
 
-        });
-
-        // Konfirmasi sebelum submit form add/edit pakai SweetAlert2
-        configs.forEach(config => {
-            $(document).on('submit', config.formId, function(e) {
-                e.preventDefault(); // cegah submit default
-
-                const form = this;
-
+            // Submit form add/edit pakai AJAX dengan konfirmasi
+            $(document).on('submit', config.formId, function (e) {
+                e.preventDefault();
+                const $form = $(this);
+                const formData = $form.serialize();
                 Swal.fire({
-                title: 'Are you sure?',
-                text: "You want to submit this data?",
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, submit it!',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
+                    title: 'Are you sure?',
+                    text: "You want to submit this data?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, submit it!',
+                    cancelButtonText: 'Cancel',
+                    reverseButtons: true,
                 }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit(); 
-                }
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: config.addUrl,
+                            method: 'POST',
+                            data: formData,
+                            success: function (res) {
+                                Swal.fire('Success!', 'Data has been saved.', 'success');
+                                $(config.modalId).modal('hide');
+                                table.ajax.reload(null, false);
+                                reloadFooterMarquee();
+                                reloadMenuGrid();
+                            },
+                            error: function (err) {
+                                Swal.fire('Error!', 'Failed to save data.', 'error');
+                                console.error(err);
+                            }
+                        });
+                    }
                 });
             });
+
         });
 
         // Konfirmasi sebelum nonaktif data pakai SweetAlert2
-        $(document).on('submit', 'form[action*="/nonaktif/"]', function(e) {
+        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
             e.preventDefault();
-
             const form = this;
-
             Swal.fire({
                 title: 'Are you sure?',
                 text: "You want to deactivate this data?",
@@ -231,100 +533,164 @@
                 reverseButtons: true,
             }).then((result) => {
                 if (result.isConfirmed) {
-                form.submit();
+                    $.ajax({
+                        url: $(form).attr('action'),
+                        method: 'POST',
+                        data: $(form).serialize(),
+                        success: function (res) {
+                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
+                            // Reload datatable (ubah selector sesuai kebutuhan)
+                            // Contoh: reload semua tables atau spesifik
+                            $('table.dataTable').DataTable().ajax.reload(null, false);
+                            reloadFooterMarquee();
+                            reloadMenuGrid();
+                        },
+                        error: function (err) {
+                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
+                            console.error(err);
+                        }
+                    });
                 }
             });
         });
-
     }
 
-   function createChild(row, id_menus) {
-    var tabsContainer = `
-        <div class="tabs-container">
-        <ul class="nav nav-tabs" role="tablist">
+    function createChild(config_detail, row, id_menus) {
+        const header_tabel = config_detail[0].name;
+        //console.log(id_menus);
+        // Mulai bikin tabs header dan content dinamis
+        let tabsHeader = `<ul class="nav nav-tabs" role="tablist">`;
+        let tabsContent = `<div class="tab-content">`;
+
+        configs.forEach((config, idx) => {
+            if (idx === 0) return; // skip index 0
+
+            const activeClass = idx === 1 ? 'active' : ''; // yang pertama aktif
+            const showClass = idx === 1 ? 'show active' : '';
+            const tabId = `${config.name}-tab-${id_menus}`;
+            const tabContentId = `${config.name}-content-${id_menus}`;
+            const tableId = `${config.name}Table`;
+
+            // Tab header
+            tabsHeader += `
             <li class="nav-item">
-            <a
-                class="nav-link active"
-                id="permissions-tab"
+                <a
+                class="nav-link ${activeClass}"
+                id="${tabId}"
                 data-toggle="tab"
-                href="#permissions"
+                href="#${tabContentId}"
                 role="tab"
-                aria-controls="permissions"
-                aria-selected="true"
-            >Permissions</a>
+                aria-controls="${tabContentId}"
+                aria-selected="${activeClass ? 'true' : 'false'}"
+                >${capitalize(config.title)}</a>
             </li>
-        </ul>
-        <div class="tab-content">
+            `;
+
+            // Tab content container + tabel placeholder
+            tabsContent += `
             <div
-            class="tab-pane fade show active"
-            id="permissions"
-            role="tabpanel"
-            aria-labelledby="permissions-tab"
+                class="tab-pane fade ${showClass}"
+                id="${tabContentId}"
+                role="tabpanel"
+                aria-labelledby="${tabId}"
             >
-            <div class="panel-body">
-                <div id="permissionsTableContainer"></div>
+                <div class="panel-body">
+                    <div id="${tableId}Container">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover table-bordered display" style="width:100%" id="${tableId}"></table>
+                        </div>
+                    </div>
+                </div>
             </div>
+            `;
+        });
+
+        tabsHeader += `</ul>`;
+        tabsContent += `</div>`;
+
+        const tabsContainer = `
+            <div class="card">
+                <div class="card-body">
+                <div class="tabs-container">
+                        ${tabsHeader}
+                        ${tabsContent}
+                    </div>
+                </div>
             </div>
-        </div>
-        </div>
-    `;
+        `;
 
-    // Tampilkan dulu child row dengan tabsContainer
-    row.child(tabsContainer).show();
+        // Tampilkan dulu child row dengan tabsContainer
+        row.child(tabsContainer).show();
 
-    // Buat elemen tabel dan append ke container
-    var permissions = $(
-        `<table class="table table-striped table-bordered nowrap" id="permissions_${id_menus}"></table>`
-    );
-    $('#permissionsTableContainer').html(permissions);
+        // Inisialisasi DataTable untuk setiap tab sesuai config
+        configs.forEach((config, idx) => {
+            if (idx === 0) return; // skip index 0
 
-    // Inisialisasi DataTable setelah elemen tabel sudah ada di DOM
-    permissions.DataTable({
-        ajax: {
-        url: '/api/data/menus',
-        type: 'POST',
-        contentType: 'application/json',
-        data: function(d) {
-            return JSON.stringify({
-            method: 'getPermissionsByMenuId',
-            id_menus: id_menus
+            const tableId = `#${config.name}Table`;
+
+            // Sesuaikan AJAX dan columns sesuai config.name
+            $(tableId).DataTable({
+                ajax: {
+                url: `/api/data/${config.name}`,
+                type: 'POST',
+                contentType: 'application/json',
+                data: function(d) {
+                    return JSON.stringify({
+                        method: `getData`,
+                        id_header: id_menus
+                    });
+                },
+                dataSrc: `data.${config.name}`
+                },
+                columns: config.columns_detail,
+                columnDefs: [
+                    {
+                        targets: config.columns_detail.findIndex(col => col.data === 'id'), // cari index kolom 'id'
+                        visible: false
+                    }
+                ],
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50, 100],
+                order: [[1, 'asc']],
+                dom:
+                "<'row mb-2'<'col-sm-6'l>>" +
+                "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
+                buttons: [
+                    {
+                        extend: 'collection',
+                        text: '<i class="fas fa-bars"></i>',
+                        className: 'btn btn-secondary btn-sm',
+                        buttons: [
+                        { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
+                        { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
+                        { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
+                        { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
+                        { extend: 'print', className: 'btn btn-outline-info btn-sm' },
+                        { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                        ]
+                    },
+                    {
+                        text: `<i class="fas fa-plus"></i> Add Data`,
+                        name: `btnCreate${capitalize(config.name)}`,
+                        className: `btn btn-warning btn-sm btnCreate btnCreate${capitalize(config.name)}`,
+                        action: () => openModal(config, { 
+                            mode: 'add', 
+                            data: { 
+                                id_menus: id_menus, 
+                                id_header_field: `id_${header_tabel}` 
+                            } 
+                        }),
+                    }
+                ],
+                drawCallback: function(settings) {
+                    //hak akses CRUD
+                    getCRUD({{userId}}, {{id_menus_pages}});
+                }
             });
-        },
-        dataSrc: 'data.permissions'
-        },
-        columns: [
-        { title: 'ID', data: 'id' },
-        { title: 'Nama Permission', data: 'nama' }
-        ],
-        pageLength: 10,
-        lengthMenu: [5, 10, 25, 50, 100],
-        order: [[1, 'asc']],
-        dom:
-        "<'row mb-2'<'col-sm-6'l>>" +
-        "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
-        "<'row'<'col-sm-12'tr>>" +
-        "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
-        buttons: [
-        {
-            extend: 'collection',
-            text: '<i class="fas fa-bars"></i>',
-            className: 'btn btn-secondary btn-sm',
-            buttons: [
-            { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-            { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-            { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-            { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-            { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-            { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
-            ]
-        },
-        {
-            text: `<i class="fas fa-plus"></i> Add Data`,
-            className: `btn btn-success btn-sm btnCreatePermissions`,
-            action: () => openModal(config, { mode: 'add' }),
-        }
-        ],
-    });
+        
+        });
     }
 
     function destroyChild(row) {
@@ -339,12 +705,7 @@
         }
     }
 
-    
-    function masterHeaderDetail(configs) {
-    
-        function capitalize(str) {
-            return str.charAt(0).toUpperCase() + str.slice(1);
-        }
+    function headerDetailSelect(configs) {
 
         // Generate selector dan ID dari nama
         configs.forEach(config => {
@@ -358,210 +719,136 @@
             config.btnCloseId = `#btnClose${capitalize(config.name)}`;
         });
 
-        function openModal(config, {mode, data = {}}) {
-            const $modal = $(config.modalId);
-            const $form = $(config.formId);
-            const $label = $(config.modalLabelId);
-            const $btnSubmit = $(config.btnSubmitId);
-            const $btnCancel = $(config.btnCancelId);
-            const $btnClose = $(config.btnCloseId);
+        configs.forEach((config, idx) => {
 
-            $label.text(
-                mode === 'add' ? `Tambah Data` :
-                mode === 'edit' ? `Edit Data` :
-                `View Data`
-            );
-
-            config.fields.forEach(field => {
-                let value = data[field] != null ? data[field].toString() : '';
-                const $input = $form.find(`[name="${field}"]`);
-
-                // SELECT input
-                if ($input.is('select')) {
-                    const isMulti = field.endsWith('[]');
-
-                    if (isMulti) {
-                        // Handle SELECT2 MULTI
-                        const key = field.replace('[]', '');
-                        let arr = data[key];
-
-                        if (!Array.isArray(arr)) {
-                            // Dinamis fallback ke data.selected + Capitalize(key)
-                            const fallbackKey = 'selected' + capitalize(key);
-                            arr = data[fallbackKey] || [];
-                        }
-
-                        $input.val(arr.map(String));
-                        $input.prop('disabled', mode === 'view');
-
-                        if (mode === 'view' || mode === 'edit') {
-                            $input.trigger('change');
-                        }
-                    } else {
-                        // Handle SELECT biasa
-                        const exists = $input.find(`option[value="${value}"]`).length > 0;
-                        $input.val(exists ? value : '');
-                        $input.prop('disabled', mode === 'view');
-
-                        if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
-                            setTimeout(() => $input.trigger('change'), 0);
-                        }
-                    }
-
-                } else if ($input.is(':radio')) {
-                    // RADIO input
-                    const $radio = $form.find(`[name="${field}"][type="radio"]`);
-                    $radio.prop('checked', false);
-
-                    if (value === '' && mode === 'add') {
-                        $radio.first().prop('checked', true);
-                    } else {
-                        $form.find(`[name="${field}"][value="${value}"]`).prop('checked', true);
-                    }
-
-                    $radio.prop('disabled', mode === 'view');
-
-                } else {
-                    // INPUT biasa (text, hidden, etc)
-                    $input.val(value);
-                    $input.prop('readonly', mode === 'view');
+            if (idx === 0) {
+                const hasActionColumn = config.columns.some(col => col.data === null);
+                if (!hasActionColumn) {
+                    config.columns = [getDefaultActionColumn(config), ...config.columns];
                 }
-            });
 
-            $form.find(`[name="id"]`).val(data.id || '');
-            $form.attr('action', mode === 'view' ? '#' : config.addUrl);
+                const table = initDataTable(config);
+                
+                // Event ketika row di-select
+                table.on('select', function (e, dt, type, indexes) {
+                    if (type === 'row') {
+                        const rowData = table.row(indexes).data();
+                        const id_menu = rowData.id; // ID ada di kolom index 1
+                        //console.log("Row terpilih:", id_menu, rowData);
 
-            if (mode === 'view') {
-                $btnSubmit.hide();
-                $btnCancel.hide();
-                $btnClose.show();
-            } else {
-                $btnSubmit.show().text(mode === 'add' ? `Add` : `Update`);
-                $btnCancel.show();
-                $btnClose.hide();
+                        // Buat child row
+                        createChild(configs, table.row(indexes), id_menu);
+                        table.row(indexes).nodes().to$().addClass('shown');
+                    }
+                });
+
+                // Event ketika row di-deselect
+                table.on('deselect', function (e, dt, type, indexes) {
+                    if (type === 'row') {
+                        //console.log("Row batal dipilih");
+                        destroyChild(table.row(indexes));
+                        table.row(indexes).nodes().to$().removeClass('shown');
+                    }
+                });
             }
 
-            $modal.modal('show');
-        }
-
-        configs.forEach(config => {
-            $(config.tableSelector).DataTable({
-                pageLength: 10,
-                lengthMenu: [5, 10, 25, 50, 100],
-                order: [[1, 'asc']],
-                dom:
-                    "<'row mb-2'<'col-sm-6'l>>" +
-                    "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
-                buttons: [
-                    {
-                        extend: 'collection',
-                        text: '<i class="fas fa-bars"></i>',
-                        className: 'btn btn-secondary btn-sm',
-                        buttons: [
-                            { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                            { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                            { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                            { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                            { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                            { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
-                        ]
-                    },
-                    {
-                        text: `<i class="fas fa-plus"></i> Add  Data`,
-                        className: `btn btn-success btn-sm btnCreate${capitalize(config.name)}`,
-                        action: () => openModal(config, {mode: 'add'}),
-                    },
-                ], 
-                select: {
-                    style: 'single' // bisa 'multi', 'single', atau 'os'
-                }
-            });
-
+            // Event tombol View dan Edit
             $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
-                const jsonStr = $(this).attr('data-all');
-                console.log(jsonStr);
                 let data = {};
                 try {
-                    data = JSON.parse(jsonStr);
+                    data = JSON.parse($(this).attr('data-all'));
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
-                openModal(config, {mode: 'view', data});
+                openModal(config, { mode: 'view', data });
             });
 
             $(document).on('click', `.btnEdit${capitalize(config.name)}`, function () {
-                const jsonStr = $(this).attr('data-all');
                 let data = {};
                 try {
-                    data = JSON.parse(jsonStr);
+                    data = JSON.parse($(this).attr('data-all'));
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
-                openModal(config, {mode: 'edit', data});
+                openModal(config, { mode: 'edit', data });
             });
 
+            // Fokuskan input pertama saat modal tampil
             $(config.modalId).on('shown.bs.modal', () => {
                 const $form = $(config.formId);
+
+                // Set start_at ke tanggal sekarang
+                const $startAt = $form.find('input[name="start_at"]');
+                if ($startAt.length && !$startAt.val()) { // kalau belum ada value
+                    start_at = moment().format('YYYY-MM-DD HH:mm:ss'); 
+                    $startAt.val(start_at);
+                }
+
+                //Set Focus
+                if (config.set_focus) {
+                    const $el = $('#'+config.name+capitalize(config.set_focus));
+                    if ($el.length) {
+                        $el.trigger('focus');
+                    }
+                }
                 $form.find('input:not([readonly]), textarea:not([readonly])').first().trigger('focus');
             });
 
-            // Tambahkan event saat modal ditutup
+            // Reset modal saat ditutup
             $(config.modalId).on('hidden.bs.modal', () => {
                 const $form = $(config.formId);
-                $form[0].reset(); // Reset nilai semua input biasa
-                $form.find('input, textarea').prop('readonly', false); // Aktifkan semua input
-                $form.find('select').prop('disabled', false); // Aktifkan select biasa
-
-                // Reset SELECT2 dan SELECT2 MULTI
-                $form.find('select.select2, select.select2bs4').each(function () {
-                    $(this).val(null).trigger('change');
-                });
-
-                // Reset radio button
+                $form[0].reset();
+                $form.find('input, textarea').prop('readonly', false);
+                $form.find('select').prop('disabled', false);
+                $form.find('select.select2, select.select2bs4').val(null).trigger('change');
                 $form.find('input[type="radio"]').prop('checked', false);
-
-                // Kosongkan hidden input ID (jika ada)
                 $form.find(`[name="id"]`).val('');
-
-                // Optional: sembunyikan tombol Submit/Cancel dan tampilkan Close (opsional)
                 $(config.btnSubmitId).show();
                 $(config.btnCancelId).show();
                 $(config.btnCloseId).hide();
             });
 
-        });
-
-        // Konfirmasi sebelum submit form add/edit pakai SweetAlert2
-        configs.forEach(config => {
-            $(document).on('submit', config.formId, function(e) {
-                e.preventDefault(); // cegah submit default
-
-                const form = this;
-
+            // Submit form add/edit pakai AJAX dengan konfirmasi
+            $(document).on('submit', config.formId, function (e) {
+                e.preventDefault();
+                const $form = $(this);
+                const formData = $form.serialize();
                 Swal.fire({
-                title: 'Are you sure?',
-                text: "You want to submit this data?",
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, submit it!',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
+                    title: 'Are you sure?',
+                    text: "You want to submit this data?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, submit it!',
+                    cancelButtonText: 'Cancel',
+                    reverseButtons: true,
                 }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit(); 
-                }
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: config.addUrl,
+                            method: 'POST',
+                            data: formData,
+                            success: function (res) {
+                                Swal.fire('Success!', 'Data has been saved.', 'success');
+                                $(config.modalId).modal('hide');
+                                $('table.dataTable').DataTable().ajax.reload(null, false);
+                                reloadFooterMarquee();
+                                reloadMenuGrid();
+                            },
+                            error: function (err) {
+                                Swal.fire('Error!', 'Failed to save data.', 'error');
+                                console.error(err);
+                            }
+                        });
+                    }
                 });
             });
+
         });
 
         // Konfirmasi sebelum nonaktif data pakai SweetAlert2
-        $(document).on('submit', 'form[action*="/nonaktif/"]', function(e) {
+        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
             e.preventDefault();
-
             const form = this;
-
             Swal.fire({
                 title: 'Are you sure?',
                 text: "You want to deactivate this data?",
@@ -572,11 +859,220 @@
                 reverseButtons: true,
             }).then((result) => {
                 if (result.isConfirmed) {
-                form.submit();
+                    $.ajax({
+                        url: $(form).attr('action'),
+                        method: 'POST',
+                        data: $(form).serialize(),
+                        success: function (res) {
+                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
+                            // Reload datatable (ubah selector sesuai kebutuhan)
+                            // Contoh: reload semua tables atau spesifik
+                            $('table.dataTable').DataTable().ajax.reload(null, false);
+                            reloadFooterMarquee();
+                            reloadMenuGrid();
+                        },
+                        error: function (err) {
+                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
+                            console.error(err);
+                        }
+                    });
                 }
             });
         });
+    }
 
+    function headerDetailExpand(configs) {
+
+        // Generate selector dan ID dari nama
+        configs.forEach(config => {
+            config.tableSelector = `#${config.name}Table`;
+            config.modalId = `#${config.name}Modal`;
+            config.formId = `#${config.name}Form`;
+            config.modalLabelId = `#${config.name}ModalLabel`;
+            config.idInputId = `#${config.name}Id`;
+            config.btnSubmitId = `#btnSubmit${capitalize(config.name)}`;
+            config.btnCancelId = `#btnCancel${capitalize(config.name)}`;
+            config.btnCloseId = `#btnClose${capitalize(config.name)}`;
+        });
+
+        configs.forEach((config, idx) => {
+            if (idx === 0) {
+                const $theadRow = $(config.tableSelector + ' thead tr');
+                $theadRow.prepend('<th></th>');
+                        
+                // Kolom expand bawaan DataTables
+                const expandColumn = {
+                    className: 'dt-control',
+                    orderable: false,
+                    searchable: false,
+                    data: null,
+                    defaultContent: '', // biarkan kosong, DataTables yang isi icon
+                    width: '30px'
+                };
+
+                // Kolom aksi
+                const hasActionColumn = config.columns.some(col => col.data === null);
+                if (!hasActionColumn) {
+                    config.columns = [expandColumn, getDefaultActionColumn(config), ...config.columns];
+                } else {
+                    config.columns = [expandColumn, ...config.columns];
+                }
+
+                const table = initDataTable(config);
+
+                // Klik expand bawaan DataTables
+                $(config.tableSelector + ' tbody').on('click', 'td.dt-control', function (e) {
+                    e.stopPropagation();
+                    const tr = $(this).closest('tr');
+                    const row = table.row(tr);
+
+                    if (row.child.isShown()) {
+                        // Jika baris ini sudah terbuka, tutup saja
+                        destroyChild(row);
+                        tr.removeClass('shown');
+                    } else {
+                        // Tutup semua baris yang sedang terbuka dulu
+                        table.rows().every(function () {
+                            if (this.child.isShown()) {
+                                destroyChild(this);
+                                $(this.node()).removeClass('shown');
+                            }
+                        });
+
+                        // Buka baris yang diklik
+                        createChild(configs, row, row.data().id);
+                        tr.addClass('shown');
+                    }
+                });
+            }
+
+            // Event tombol View dan Edit
+            $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
+                let data = {};
+                try {
+                    data = JSON.parse($(this).attr('data-all'));
+                } catch (e) {
+                    console.error("Gagal parse JSON dari data-all:", e);
+                }
+                openModal(config, { mode: 'view', data });
+            });
+
+            $(document).on('click', `.btnEdit${capitalize(config.name)}`, function () {
+                let data = {};
+                try {
+                    data = JSON.parse($(this).attr('data-all'));
+                } catch (e) {
+                    console.error("Gagal parse JSON dari data-all:", e);
+                }
+                openModal(config, { mode: 'edit', data });
+            });
+
+            // Fokuskan input pertama saat modal tampil
+            $(config.modalId).on('shown.bs.modal', () => {
+                const $form = $(config.formId);
+
+                // Set start_at ke tanggal sekarang
+                const $startAt = $form.find('input[name="start_at"]');
+                if ($startAt.length && !$startAt.val()) { // kalau belum ada value
+                    start_at = moment().format('YYYY-MM-DD HH:mm:ss'); 
+                    $startAt.val(start_at);
+                }
+
+                //Set Focus
+                if (config.set_focus) {
+                    const $el = $('#'+config.name+capitalize(config.set_focus));
+                    if ($el.length) {
+                        $el.trigger('focus');
+                    }
+                }
+                $form.find('input:not([readonly]), textarea:not([readonly])').first().trigger('focus');
+            });
+
+            // Reset modal saat ditutup
+            $(config.modalId).on('hidden.bs.modal', () => {
+                const $form = $(config.formId);
+                $form[0].reset();
+                $form.find('input, textarea').prop('readonly', false);
+                $form.find('select').prop('disabled', false);
+                $form.find('select.select2, select.select2bs4').val(null).trigger('change');
+                $form.find('input[type="radio"]').prop('checked', false);
+                $form.find(`[name="id"]`).val('');
+                $(config.btnSubmitId).show();
+                $(config.btnCancelId).show();
+                $(config.btnCloseId).hide();
+            });
+
+            // Submit form add/edit pakai AJAX dengan konfirmasi
+            $(document).on('submit', config.formId, function (e) {
+                e.preventDefault();
+                const $form = $(this);
+                const formData = $form.serialize();
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You want to submit this data?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, submit it!',
+                    cancelButtonText: 'Cancel',
+                    reverseButtons: true,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: config.addUrl,
+                            method: 'POST',
+                            data: formData,
+                            success: function (res) {
+                                Swal.fire('Success!', 'Data has been saved.', 'success');
+                                $(config.modalId).modal('hide');
+                                $('table.dataTable').DataTable().ajax.reload(null, false);
+                                reloadFooterMarquee();
+                                reloadMenuGrid();
+                            },
+                            error: function (err) {
+                                Swal.fire('Error!', 'Failed to save data.', 'error');
+                                console.error(err);
+                            }
+                        });
+                    }
+                });
+            });
+
+        });
+
+        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
+        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
+            e.preventDefault();
+            const form = this;
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to deactivate this data?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, deactivate!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: $(form).attr('action'),
+                        method: 'POST',
+                        data: $(form).serialize(),
+                        success: function (res) {
+                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
+                            // Reload datatable (ubah selector sesuai kebutuhan)
+                            // Contoh: reload semua tables atau spesifik
+                            $('table.dataTable').DataTable().ajax.reload(null, false);
+                            reloadFooterMarquee();
+                            reloadMenuGrid();
+                        },
+                        error: function (err) {
+                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
+                            console.error(err);
+                        }
+                    });
+                }
+            });
+        });
     }
 
 </script>

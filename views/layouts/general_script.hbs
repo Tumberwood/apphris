@@ -103,12 +103,17 @@
                     { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
                 ]
             },
-            {
+        ];
+
+        // Tambahkan tombol Create sesuai aturan config.buttons
+        if (!Array.isArray(config.buttons) || config.buttons.length === 0 || config.buttons.includes('create')) {
+            buttons.push({
                 text: `<i class="fas fa-plus"></i> Add Data`,
+                name: `btnCreate${capitalize(config.name)}`,
                 className: `btn btn-success btn-sm btnCreate btnCreate${capitalize(nama_table)}`,
                 action: () => openModal(config, { mode: 'add' }),
-            },
-        ];
+            });
+        }
 
         // Tambahkan tombol SearchBuilder jika ada di filter
         if (filter.includes('Filter')) {
@@ -372,33 +377,56 @@
     }
     
     function getDefaultActionColumn(config) {
+        // tombol default
+        const defaultButtons = ['view','edit','nonaktif'];
+        const buttons = Array.isArray(config.buttons) && config.buttons.length > 0 
+                        ? config.buttons 
+                        : defaultButtons;
+
         return {
             data: null,
             orderable: false,
             searchable: false,
             render: function(data) {
-            return `
-                <div class="dropdown">
-                <button class="btn btn-info btn-sm dropdown-toggle" type="button" data-toggle="dropdown">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="dropdown-menu">
-                    <button class="dropdown-item btnView${capitalize(config.name)}" 
-                        data-id="${data.id}" data-all='${JSON.stringify(data)}'>
-                        <i class="fas fa-eye"></i> View
-                    </button>
-                    <button class="dropdown-item btnEdit btnEdit${capitalize(config.name)}" 
-                        data-id="${data.id}" data-all='${JSON.stringify(data)}'>
-                        <i class="fas fa-edit"></i> Edit
-                    </button>
-                    <form action="${config.nonaktifUrlPrefix || `/${config.name}/nonaktif/`}${data.id}" method="POST" style="display:inline;">
-                        <button type="submit" class="dropdown-item text-danger btnNonaktif">
-                            <i class="fas fa-ban"></i> Nonaktif
+                let html = `
+                    <div class="dropdown">
+                        <button class="btn btn-info btn-sm dropdown-toggle" type="button" data-toggle="dropdown">
+                            <i class="fas fa-bars"></i>
                         </button>
-                    </form>
-                </div>
-                </div>
-            `;
+                        <div class="dropdown-menu">
+                `;
+
+                // Tambahkan button sesuai array
+                if(buttons.includes('view')) {
+                    html += `
+                        <button class="dropdown-item btnView${capitalize(config.name)}" 
+                            data-id="${data.id}" data-all='${JSON.stringify(data)}'>
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    `;
+                }
+
+                if(buttons.includes('edit')) {
+                    html += `
+                        <button class="dropdown-item btnEdit btnEdit${capitalize(config.name)}" 
+                            data-id="${data.id}" data-all='${JSON.stringify(data)}'>
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    `;
+                }
+
+                if(buttons.includes('nonaktif')) {
+                    html += `
+                        <form action="${config.nonaktifUrlPrefix || `/${config.name}/nonaktif/`}${data.id}" method="POST" style="display:inline;">
+                            <button type="submit" class="dropdown-item text-danger btnNonaktif">
+                                <i class="fas fa-ban"></i> Nonaktif
+                            </button>
+                        </form>
+                    `;
+                }
+
+                html += `</div></div>`;
+                return html;
             }
         }
     }
@@ -625,8 +653,39 @@
         configs.forEach((config, idx) => {
             if (idx === 0) return; // skip index 0
 
-            const tableId = `#${config.name}Table`;
+            let dtButtons = [
+                {
+                    extend: 'collection',
+                    text: '<i class="fas fa-bars"></i>',
+                    className: 'btn btn-secondary btn-sm',
+                    buttons: [
+                        { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
+                        { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
+                        { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
+                        { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
+                        { extend: 'print', className: 'btn btn-outline-info btn-sm' },
+                        { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                    ]
+                }
+            ];
 
+            // Tambahkan btnCreate sesuai kondisi config.buttons
+            if (!Array.isArray(config.buttons) || config.buttons.length === 0 || config.buttons.includes('create')) {
+                dtButtons.push({
+                    text: `<i class="fas fa-plus"></i> Add Data`,
+                    name: `btnCreate${capitalize(config.name)}`,
+                    className: `btn btn-warning btn-sm btnCreate btnCreate${capitalize(config.name)}`,
+                    action: () => openModal(config, { 
+                        mode: 'add', 
+                        data: { 
+                            id_menus: id_menus, 
+                            id_header_field: `id_${header_tabel}` 
+                        } 
+                    }),
+                });
+            }
+
+            const tableId = `#${config.name}Table`;
             // Sesuaikan AJAX dan columns sesuai config.name
             $(tableId).DataTable({
                 ajax: {
@@ -656,32 +715,7 @@
                 "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
-                buttons: [
-                    {
-                        extend: 'collection',
-                        text: '<i class="fas fa-bars"></i>',
-                        className: 'btn btn-secondary btn-sm',
-                        buttons: [
-                        { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                        { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                        { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                        { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                        { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                        { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
-                        ]
-                    },
-                    {
-                        text: `<i class="fas fa-plus"></i> Add Data`,
-                        className: `btn btn-warning btn-sm btnCreate btnCreate${capitalize(config.name)}`,
-                        action: () => openModal(config, { 
-                            mode: 'add', 
-                            data: { 
-                                id_menus: id_menus, 
-                                id_header_field: `id_${header_tabel}` 
-                            } 
-                        }),
-                    }
-                ],
+                buttons: dtButtons,
                 drawCallback: function(settings) {
                     //hak akses CRUD
                     getCRUD({{userId}}, {{id_menus_pages}});
