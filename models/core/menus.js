@@ -155,6 +155,10 @@ exports.updateData = async (id, data) => {
   const { start_at, title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
 
   try {
+    if (parent === null || parent === '' || typeof parent === 'undefined') {
+      parent = 0;
+    }
+    
     // Update data menu
     await queryAsync(
       'UPDATE menus SET start_at = ?, title = ?, keterangan = ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
