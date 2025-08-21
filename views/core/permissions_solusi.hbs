@@ -178,12 +178,12 @@
 
   function createChild(config_detail, row, id_permissions_solusi) {
     $.ajax({
-        url: '/api/data/menus_permissions_solusi',
+        url: '/api/data/menus_permissions',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify({ method: 'getData', id_header: id_permissions_solusi }),
         success: function(res) {
-          const menus_permissions_solusi = res.data.menus_permissions_solusi || [];
+          const menus_permissions = res.data.menus_permissions || [];
 
           // Generate HTML tabel permission
           let tableHTML = `
@@ -246,7 +246,7 @@
               });
           }
 
-          renderTable(menus_permissions_solusi);
+          renderTable(menus_permissions);
 
           const table = document.getElementById(`permissionTable-${id_permissions_solusi}`);
           table.addEventListener("change", function(e) {e
@@ -266,7 +266,7 @@
                   reject: rowTarget.querySelector(".check-reject").checked ? 1 : 0
               };
 
-              const idPermission = menus_permissions_solusi[idx].id;
+              const idPermission = menus_permissions[idx].id;
 
               Swal.fire({
                   title: 'Are you sure?',
@@ -280,7 +280,7 @@
                   if (result.isConfirmed) {
                       // Kirim ke server
                       $.ajax({
-                          url: '/api/data/menus_permissions_solusi',
+                          url: '/api/data/menus_permissions',
                           method: 'POST',
                           contentType: 'application/json',
                           data: JSON.stringify({ method: 'updatePermission', id: idPermission, data: updatedData, start_at: start_at }),
