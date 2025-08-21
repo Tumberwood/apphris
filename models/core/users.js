@@ -49,14 +49,14 @@ exports.getDataById = async (id) => {
 
 // Insert user baru: simpan username + hashed password + permissions
 exports.insertData = async (data) => {
-  const { start_at, username, name, email, password, permissions = [] } = data;
+  const { start_at, is_solusi, username, name, email, password, permissions = [] } = data;
 
   // Hash password sebelum simpan
   const hashedPassword = await bcrypt.hash(password, 8);
 
   const result = await queryAsync(
-    'INSERT INTO users (start_at, username, name, email, password) VALUES (?,?, ?,?, ?)',
-    [start_at, username, name, email, hashedPassword]
+    'INSERT INTO users (start_at, is_solusi, username, name, email, password) VALUES (?,?,?, ?,?, ?)',
+    [start_at, is_solusi, username, name, email, hashedPassword]
   );
 
   const userId = result.insertId;
@@ -78,11 +78,11 @@ exports.insertData = async (data) => {
 
 // Update user: hanya username dan permissions (password tidak diubah)
 exports.updateData = async (id, data) => {
-  const { start_at, name, permissions = [] } = data;
+  const { is_solusi, start_at, name, permissions = [] } = data;
 
   await queryAsync(
-    'UPDATE users SET start_at = ?, name = ? WHERE id = ?',
-    [start_at, name, id]
+    'UPDATE users SET is_solusi = ?, start_at = ?, name = ? WHERE id = ?',
+    [is_solusi, start_at, name, id]
   );
 
   // Hapus permission lama

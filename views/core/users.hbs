@@ -151,6 +151,23 @@
                               {{/each}}
                             </select>
                           </div>
+                          
+                          {{!-- radio --}}
+                          <div class="form-group">
+                            <label>Solusi</label>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="is_solusi" id="is_solusiNo" value="0">
+                              <label class="form-check-label" for="is_solusiNo">
+                                Tidak
+                              </label>
+                            </div>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="is_solusi" id="is_solusiYes" value="1">
+                              <label class="form-check-label" for="is_solusiYes">
+                                Ya
+                              </label>
+                            </div>
+                          </div>
                         </div>
 
                         <div class="modal-footer">
@@ -186,7 +203,7 @@
   const configs = [
     {
       name: "users", //table users
-      fields: ['username', 'name', 'email', 'password', 'permissions[]'], //fieldnya
+      fields: ['username', 'name', 'email', 'password', 'permissions[]', 'is_solusi'], //fieldnya
       addUrl: "/users",
       nonaktifUrlPrefix: "/users/nonaktif/",
       set_focus: 'name', //Set Focus Form
