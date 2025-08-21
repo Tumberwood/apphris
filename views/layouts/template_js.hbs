@@ -70,33 +70,58 @@
       contentType: 'application/json',
       data: JSON.stringify({ method: 'menu_navbar' }),
       success: function(res) {
-          const menuData = (res.data && res.data.menu_navbar) || [];
-          const $menuGrid = $('#menuGrid');
-          let html = '';
+        const menuData = (res.data && res.data.menu_navbar) || [];
 
-          menuData.forEach(item => {
-              if (item.link) {
-                  html += `
-                      <div class="col-4 col-md-3 menu-item">
-                          <div class="menu-card p-2">
-                              <a href="${item.link}" class="btn btn-light w-100 d-flex flex-column align-items-center justify-content-center">
-                                  <i class="${item.icon ? item.icon : 'far fa-circle'}" aria-hidden="true"></i>
-                                  <small>${item.title}</small>
-                              </a>
-                          </div>
-                      </div>
-                  `;
-              }
-          });
+        // === 1. Update Menu Grid ===
+        const $menuGrid = $('#menuGrid');
+        let htmlGrid = '';
+        menuData.forEach(item => {
+          if (item.link) {
+            htmlGrid += `
+              <div class="col-4 col-md-3 menu-item">
+                <div class="menu-card p-2">
+                  <a href="${item.link}" class="btn btn-light w-100 d-flex flex-column align-items-center justify-content-center">
+                    <i class="${item.icon ? item.icon : 'far fa-circle'}" aria-hidden="true"></i>
+                    <small>${item.title}</small>
+                  </a>
+                </div>
+              </div>
+            `;
+          }
+        });
+        $menuGrid.html(htmlGrid);
 
-          $menuGrid.html(html);
+        // === 2. Update Navbar Search Select2 ===
+        const $select = $('#menuSearchNavbar');
+        $select.empty();
+        $select.append('<option value="" disabled selected>Cari Menu...</option>');
+
+        menuData.forEach(item => {
+          if (item.link) {
+            $select.append(`<option value="${item.link}">${item.title}</option>`);
+          }
+        });
+
+        $select.select2({
+          placeholder: "Cari Menu...",
+          allowClear: true,
+          dropdownAutoWidth: true,
+          width: 'resolve',
+          theme: 'bootstrap4'
+        });
+
+        $select.off('select2:select').on('select2:select', function() {
+          const url = $(this).val();
+          if (url) window.location.href = url;
+        });
+
       },
       error: function(err) {
-          console.error('Failed to reload menu grid', err);
+        console.error('Failed to reload menu', err);
       }
     });
   }
- 
+
   function dataUser(userId) {
     $.ajax({
         url: '/api/data/profile',

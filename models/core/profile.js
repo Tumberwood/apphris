@@ -50,12 +50,15 @@ exports.insertData = async (data) => {
 
 // Update profil user
 exports.updateData = async (id, data) => {
-  const userId = id || getUserId(); //
+  const userId = id || getUserId();
   if (!userId) throw new Error('User ID tidak ditemukan');
 
   const { name, password, web_path } = data;
-  console.log('updateData web_path:', web_path); // <<== tampilkan isi web_path
+  console.log('updateData web_path:', web_path); // tampilkan isi web_path
 
+  // Ambil data user dulu untuk cek foto lama
+  const [user] = await queryAsync('SELECT web_path FROM users WHERE id = ?', [userId]);
+  const oldPhotoPath = user && user.web_path ? path.join(__dirname, '../../', user.web_path) : null;
 
   let sql = 'UPDATE users SET name = ?';
   const params = [name];
@@ -76,6 +79,12 @@ exports.updateData = async (id, data) => {
     const filename = `user_${userId}${ext}`;
     const filepath = path.join(uploadDir, filename);
 
+    // Hapus foto lama jika ada
+    if (oldPhotoPath && fs.existsSync(oldPhotoPath)) {
+      fs.unlinkSync(oldPhotoPath);
+    }
+
+    // Simpan file baru
     fs.writeFileSync(filepath, web_path.buffer);
 
     sql += ', web_path = ?';
@@ -89,4 +98,3 @@ exports.updateData = async (id, data) => {
 
   return true;
 };
-

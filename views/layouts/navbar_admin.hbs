@@ -12,15 +12,12 @@
         <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
       </li>
       
-      <!-- Navbar Search as Select2 styled like  -->
+      <!-- Navbar Search -->
       <li class="nav-item">
         <div class="form-inline">
-          <div class="input-group" data-widget="" style="width: 200px;">
+          <div class="input-group" style="width: 200px;">
             <select id="menuSearchNavbar" class="form-control form-control-sidebar">
-              <option value="" disabled selected>Cari Menu...</option> 
-              {{#each menu_navbar}}
-                <option value="{{link}}">{{title}}</option>
-              {{/each}}
+              <option value="" disabled selected>Cari Menu...</option>
             </select>
             <div class="input-group-append">
               <button class="btn btn-sidebar" type="button">
