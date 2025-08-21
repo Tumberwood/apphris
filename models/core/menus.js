@@ -22,7 +22,7 @@ exports.getMenus = (callback) => {
         
         SELECT 1
       )
-    ORDER BY a.id ASC
+    ORDER BY a.urutan ASC
   `;
 
   db.query(query, [userId], (err, results) => {

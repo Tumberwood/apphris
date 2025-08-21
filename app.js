@@ -467,7 +467,7 @@ function getAccessibleMenusLinks(userId, callback) {
         FROM menus
         where id = 1
       )
-    ORDER BY a.id ASC
+    ORDER BY a.urutan ASC
   `;
 
   db.query(sql, [userId], (err, results) => {

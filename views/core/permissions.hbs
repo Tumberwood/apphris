@@ -39,6 +39,7 @@
                         <th>ID</th>
                         <th>Permissions</th>
                         <th>Menus</th>
+                        <th>Solusi</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -164,9 +165,13 @@
         { data: 'nama' },
         { data: 'menus_nama' },
         {
+            data: 'is_solusi',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+        {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'
-        }
+        },
       ],
     }
   ];

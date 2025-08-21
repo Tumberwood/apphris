@@ -27,7 +27,7 @@ exports.getData = async ({ id_header }) => {
       a.hak_print
     FROM menus_permissions a
     INNER JOIN menus b ON b.id = a.id_menus
-    WHERE a.id_permissions = ?
+    WHERE a.id_permissions = ? AND b.is_active = 1
     ORDER BY b.id
   `;
 
