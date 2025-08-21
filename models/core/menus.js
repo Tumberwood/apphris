@@ -152,7 +152,7 @@ exports.insertData = async (data) => {
 
 // Update menu dan permission-nya
 exports.updateData = async (id, data) => {
-  const { start_at, title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+  let { start_at, title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
 
   try {
     if (parent === null || parent === '' || typeof parent === 'undefined') {
