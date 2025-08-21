@@ -99,6 +99,22 @@
                             </select>
                           </div>
                           
+                          {{!-- radio --}}
+                          <div class="form-group">
+                            <label>Solusi</label>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="is_solusi" id="is_solusiNo" value="0">
+                              <label class="form-check-label" for="is_solusiNo">
+                                Tidak
+                              </label>
+                            </div>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="is_solusi" id="is_solusiYes" value="1">
+                              <label class="form-check-label" for="is_solusiYes">
+                                Ya
+                              </label>
+                            </div>
+                          </div>
                         </div>
 
                         <div class="modal-footer">
@@ -133,7 +149,7 @@
   const configs = [
     {
       name: "permissions", //table permissions
-      fields: ['nama', 'menus[]'], //fieldnya
+      fields: ['nama', 'menus[]', 'is_solusi'], //fieldnya
       addUrl: "/permissions",
       nonaktifUrlPrefix: "/permissions/nonaktif/",
       filter: ['SP'],

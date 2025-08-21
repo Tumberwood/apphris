@@ -56,12 +56,12 @@ exports.getDataById = async (id) => {
 };
 // Insert new data
 exports.insertData = async (data) => {
-  const { start_at,nama, menus = [] } = data;
+  const { is_solusi, start_at,nama, menus = [] } = data;
 
   try {
     const result = await queryAsync(
-      'INSERT INTO permissions (start_at,nama) VALUES (?,?)',
-      [start_at,nama]
+      'INSERT INTO permissions (is_solusi, start_at,nama) VALUES (?,?,?)',
+      [is_solusi, start_at,nama]
     );
 
     const permissionsId = result.insertId;
@@ -85,12 +85,12 @@ exports.insertData = async (data) => {
 
 // Update existing data
 exports.updateData = async (id, data) => {
-  const { start_at, nama, menus = [] } = data;
+  const { is_solusi, start_at, nama, menus = [] } = data;
 
   try {
     await queryAsync(
-      'UPDATE permissions SET start_at = ?, nama = ? WHERE id = ?',
-      [start_at, nama, id]
+      'UPDATE permissions SET is_solusi = ?, start_at = ?, nama = ? WHERE id = ?',
+      [is_solusi, start_at, nama, id]
     );
     
     // Ambil data existing dari DB (pair id_menus + id_permissions)

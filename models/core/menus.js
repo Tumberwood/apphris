@@ -127,12 +127,16 @@ exports.getDataById = async (id) => {
   return rows[0];
 };
 
-// Tambah menu baru dan permission-nya
 exports.insertData = async (data) => {
-  const { start_at, title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+  let { start_at, title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+
+  // select2
+  if (parent === null || parent === '' || typeof parent === 'undefined') {
+    parent = 0;
+  }
 
   const result = await queryAsync(
-    'INSERT INTO menus (start_at, title, keterangan, link, icon, urutan, parent, dropdown) VALUES (?,?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO menus (start_at, title, keterangan, link, icon, urutan, parent, dropdown) VALUES (?,?,?,?,?,?,?,?)',
     [start_at, title, keterangan, link, icon, urutan, parent, dropdown]
   );
 
@@ -140,11 +144,43 @@ exports.insertData = async (data) => {
 
   // Insert relasi permission
   if (permissions.length > 0) {
-    const values = Array.isArray(permissions)
-      ? permissions.map(id => [menuId, id])
-      : [[menuId, permissions]];
+    const values = permissions.map(id => {
+      if (parseInt(id) === 7) {
+        // Semua hak = 1 untuk permission id = 7
+        return [
+          menuId,
+          id,
+          1, // hak_create
+          1, // hak_update
+          1, // hak_delete
+          1, // hak_approve
+          1, // hak_disapprove
+          1, // hak_reject
+          1  // hak_print
+        ];
+      } else {
+        // Default hanya hak_create, hak_update, hak_delete = 1, lainnya = 0
+        return [
+          menuId,
+          id,
+          1, // hak_create
+          1, // hak_update
+          1, // hak_delete
+          0, // hak_approve
+          0, // hak_disapprove
+          0, // hak_reject
+          0  // hak_print
+        ];
+      }
+    });
 
-    await queryAsync('INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?', [values]);
+    // Query insert dengan kolom lengkap
+    await queryAsync(
+      `INSERT INTO menus_permissions 
+       (id_menus, id_permissions, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_print) 
+       VALUES ?`,
+      [values]
+    );
   }
 
   return menuId;
