@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{title_pages}}</title>
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <table id="users_solusiTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Permissions</th>
+                        <th>Aktif</th>
+                        <th>Blokir</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+                  <!-- Modal Tunggal untuk View & Edit Users_solusi -->
+                  <div
+                    class="modal fade"
+                    id="users_solusiModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="users_solusiModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/users_solusi" class="modal-content" id="users_solusiForm">
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="users_solusiModalLabel">Users_solusi</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="users_solusiId" />
+
+                          <div class="form-group" hidden> {{!hidden !}}
+                            <label>start_at</label>
+                            <input
+                              type="text"
+                              name="start_at"
+                              id="users_solusistart_at"
+                              class="form-control"
+                            />
+                          </div>
+
+                          <div class="form-group">
+                            <label>Full Name</label>
+                            <input
+                              type="text"
+                              name="name"
+                              id="users_solusiName"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+
+                          <div class="form-group">
+                            <label>Username</label>
+                            <input
+                              type="text"
+                              name="username"
+                              id="users_solusiUsername"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+
+                          <div class="form-group">
+                            <label>Email</label>
+                            <input
+                              type="email"
+                              name="email"
+                              id="users_solusiEmail"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+
+                          <div class="form-group">
+                            <label>Password</label>
+                            <input
+                              type="password"
+                              name="password"
+                              id="users_solusiPassword"
+                              class="form-control"
+                              autocomplete="new-password"
+                              {{!-- required hanya saat create, nanti di JS atur --}}
+                            />
+                          </div>
+
+                          <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input
+                              type="password"
+                              name="password_confirm"
+                              id="users_solusiPasswordConfirm"
+                              class="form-control"
+                              autocomplete="new-password"
+                            />
+                          </div>
+
+                          <div class="form-group">
+                            <label>Permissions</label>                  
+                            <select
+                              name="permissions[]"
+                              id="permissionsSelect"
+                              class="form-control select2bs4"
+                              multiple="multiple"
+                              required
+                            >
+                              {{#each permissions_table}}
+                                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.nama}}</option>
+                              {{/each}}
+                            </select>
+                          </div>
+                          
+                          {{!-- radio --}}
+                          <div class="form-group">
+                            <label>Solusi</label>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="is_solusi" id="is_solusiNo" value="0">
+                              <label class="form-check-label" for="is_solusiNo">
+                                Tidak
+                              </label>
+                            </div>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="is_solusi" id="is_solusiYes" value="1">
+                              <label class="form-check-label" for="is_solusiYes">
+                                Ya
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelUsers_solusi">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitUsers_solusi">Save User</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseUsers_solusi" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  //Definisikan username tabel dan field inputan
+  const configs = [
+    {
+      name: "users_solusi", //table users_solusi
+      fields: ['username', 'name', 'email', 'password', 'permissions[]', 'is_solusi'], //fieldnya
+      addUrl: "/users_solusi",
+      nonaktifUrlPrefix: "/users_solusi/nonaktif/",
+      set_focus: 'name', //Set Focus Form
+      custom_button_top: [
+        {
+          text: `Unblock User`,
+          className: 'btn btn-warning btn-sm',
+          action: function (e, dt, node, configBtn) {
+            var table = $('#users_solusiTable').DataTable();
+            var selectedData = table.row({ selected: true }).data();
+            if (!selectedData) {
+                Swal.fire('Oops!', 'Please select a user first.', 'warning');
+                return;
+            }
+            var selectedId = selectedData.id; // ganti 'id' sesuai nama field di data table
+
+            Swal.fire({
+              title: 'Are you sure?',
+              text: "You want to unblock this user?",
+              icon: 'question',
+              showCancelButton: true,
+              confirmButtonText: 'Yes, submit it!',
+              cancelButtonText: 'Cancel',
+              reverseButtons: true,
+            }).then((result) => {
+              if (result.isConfirmed) {
+                // Kirim ke server
+                $.ajax({
+                  url: '/api/data/users_solusi',
+                  method: 'POST',
+                  contentType: 'application/json',
+                  data: JSON.stringify({ method: 'unblockUser', id: selectedId }),
+                  success: function(res) {
+                    if (res.data.success) {
+                      Swal.fire('Success!', 'User has been unblocked.', 'success');
+                      table.ajax.reload(null, false);
+                    } else {
+                      console.error("Failed to update permission:", res.error);
+                    }
+                  },
+                  error: function(err) {
+                    console.error("AJAX error:", err);
+                  }
+                });
+              }
+            });
+          }
+        }
+      ],
+      columns: 
+      [
+        { data: 'id', visible: false },
+        { data: 'name' },
+        { data: 'username' },
+        { data: 'email' },
+        { data: 'permissions_nama' },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+        {
+            data: 'is_blokir',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    }
+  ];
+
+  $(function () {
+    masterHeader(configs);
+
+    const users_solusiTable = $('#users_solusiTable').DataTable();
+    users_solusiTable.column(1).visible(false);
+
+    function setFormEnabled(enabled) {
+      ['users_solusiPassword', 'users_solusiPasswordConfirm', 'users_solusiEmail', 'users_solusiUsername'].forEach(id => {
+        $(`#${id}`).prop('disabled', !enabled).prop('required', enabled);
+        // Clear previous error if any
+        $(`#${id}`).removeClass('is-invalid');
+        $(`#${id}`).next('.invalid-feedback').remove();
+      });
+    }
+
+    // Edit user
+    $(document).on('click', '.btnEditUsers_solusi', function () {
+      setFormEnabled(false);
+    });
+
+    // Add user
+    $('.btnCreateUsers_solusi').on('click', function () {
+      setFormEnabled(true);
+    });
+
+    // Validasi form saat submit
+    $('#users_solusiForm').on('submit', function(e) {
+      // Jika id kosong berarti create mode
+      const isCreate = $('#users_solusiId').val().trim() === '';
+
+      if (isCreate) {
+        // Hapus dulu pesan error lama
+        $('#users_solusiPassword, #users_solusiPasswordConfirm').removeClass('is-invalid');
+        $('#users_solusiPassword, #users_solusiPasswordConfirm').next('.invalid-feedback').remove();
+
+        const pass = $('#users_solusiPassword').val();
+        const confirmPass = $('#users_solusiPasswordConfirm').val();
+
+        let valid = true;
+
+        if (pass.length < 6) {
+          valid = false;
+          $('#users_solusiPassword').addClass('is-invalid').after('<div class="invalid-feedback">Password minimal 6 karakter</div>');
+        }
+
+        if (pass !== confirmPass) {
+          valid = false;
+          $('#users_solusiPasswordConfirm').addClass('is-invalid').after('<div class="invalid-feedback">Password dan konfirmasi harus sama</div>');
+        }
+
+        if (!valid) {
+          e.preventDefault();
+          return false;
+        }
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
