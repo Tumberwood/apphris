@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{title_pages}}</title>
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <table id="permissions_solusiTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
+                        <th>ID</th>
+                        <th>Permissions</th>
+                        <th>Menus</th>
+                        <th>Solusi</th>
+                        <th>Aktif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+                  <!-- Modal Tunggal untuk View & Edit Permissions_solusi -->
+                  <div
+                    class="modal fade"
+                    id="permissions_solusiModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="permissions_solusiModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/permissions_solusi" class="modal-content" id="permissions_solusiForm">
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="permissions_solusiModalLabel">Permissions</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="permissions_solusiId" />
+
+                          <div class="form-group" hidden> {{!hidden !}}
+                            <label>start_at</label>
+                            <input
+                              type="text"
+                              name="start_at"
+                              id="permissions_solusistart_at"
+                              class="form-control"
+                            />
+                          </div>
+
+                          <div class="form-group">
+                            <label>Permissions</label>
+                            <input
+                              type="text"
+                              name="nama"
+                              id="permissions_solusiNama"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+                          
+                          {{!-- Select2 Multi --}}
+                          <div class="form-group">
+                            <label>Menus</label>                  
+                            <select name="menus[]" id="menusSelect" class="form-control select2bs4" multiple="multiple" required>
+                              {{#each menus_table}}
+                                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.title}}</option>
+                              {{/each}}
+                            </select>
+                          </div>
+                          
+                          {{!-- radio --}}
+                          <div class="form-group">
+                            <label>Solusi</label>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="is_solusi" id="is_solusiNo" value="0">
+                              <label class="form-check-label" for="is_solusiNo">
+                                Tidak
+                              </label>
+                            </div>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="is_solusi" id="is_solusiYes" value="1">
+                              <label class="form-check-label" for="is_solusiYes">
+                                Ya
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelPermissions_solusi">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitPermissions_solusi">Update Permissions</button>
+                          <button type="button" class="btn btn-secondary" id="btnClosePermissions_solusi" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  //Definisikan nama tabel dan field inputan
+  const configs = [
+    {
+      name: "permissions_solusi", //table permissions_solusi
+      fields: ['nama', 'menus[]', 'is_solusi'], //fieldnya
+      addUrl: "/permissions_solusi",
+      nonaktifUrlPrefix: "/permissions_solusi/nonaktif/",
+      filter: ['SP'],
+      //filter: ['SB'],
+      //filter: ['SP','SB'],  // SP: Search Panes | SB: Search Builder
+      field_filter: [2,3], //Untuk menentukan Filter apa saja
+      order: [[3, 'asc']],
+      columns: 
+      [
+      
+        { data: 'id', visible: false },
+        { data: 'nama' },
+        { data: 'menus_nama' },
+        {
+            data: 'is_solusi',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    }
+  ];
+
+  function createChild(config_detail, row, id_permissions_solusi) {
+    $.ajax({
+        url: '/api/data/menus_permissions_solusi',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ method: 'getData', id_header: id_permissions_solusi }),
+        success: function(res) {
+          const menus_permissions_solusi = res.data.menus_permissions_solusi || [];
+
+          // Generate HTML tabel permission
+          let tableHTML = `
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">CRUD</h3>
+              </div>
+              <div class="card-body">
+                  <div class="table-responsive">
+                      <table class="table table-striped table-bordered" id="permissionTable-${id_permissions_solusi}">
+                          <thead>
+                              <tr>
+                                  <th>No</th>
+                                  <th>Menu</th>
+                                  <th>Add</th>
+                                  <th>Edit</th>
+                                  <th>Delete</th>
+                                  <th>Print</th>
+                                  <th>Approve</th>
+                                  <th>Disapprove</th>
+                                  <th>Reject</th>
+                              </tr>
+                          </thead>
+                          <tbody id="permissionBody-${id_permissions_solusi}"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+          `;
+          row.child(tableHTML).show();
+
+          const tbody = document.getElementById(`permissionBody-${id_permissions_solusi}`);
+
+          function renderTable(data) {
+              tbody.innerHTML = "";
+              data.forEach((perm, idx) => {
+                  const tr = document.createElement("tr");
+                  tr.dataset.id = idx;
+                  // Simpan state awal checkbox sebagai data attribute
+                  tr.dataset.initialAdd = perm.hak_create;
+                  tr.dataset.initialEdit = perm.hak_update;
+                  tr.dataset.initialDel = perm.hak_delete;
+                  tr.dataset.initialPrint = perm.hak_print;
+                  tr.dataset.initialApprove = perm.hak_approve;
+                  tr.dataset.initialDisapprove = perm.hak_disapprove;
+                  tr.dataset.initialReject = perm.hak_reject;
+
+                  tr.innerHTML = `
+                      <td>${idx + 1}</td>
+                      <td class="text-left">${perm.title}</td>
+                      <td><input type="checkbox" class="check-add" ${perm.hak_create == 1 ? "checked" : ""}></td>
+                      <td><input type="checkbox" class="check-edit" ${perm.hak_update == 1 ? "checked" : ""}></td>
+                      <td><input type="checkbox" class="check-delete" ${perm.hak_delete == 1 ? "checked" : ""}></td>
+                      <td><input type="checkbox" class="check-print" ${perm.hak_print == 1 ? "checked" : ""}></td>
+                      <td><input type="checkbox" class="check-approve" ${perm.hak_approve == 1 ? "checked" : ""}></td>
+                      <td><input type="checkbox" class="check-disapprove" ${perm.hak_disapprove == 1 ? "checked" : ""}></td>
+                      <td><input type="checkbox" class="check-reject" ${perm.hak_reject == 1 ? "checked" : ""}></td>
+                  `;
+                  tbody.appendChild(tr);
+              });
+          }
+
+          renderTable(menus_permissions_solusi);
+
+          const table = document.getElementById(`permissionTable-${id_permissions_solusi}`);
+          table.addEventListener("change", function(e) {e
+              var start_at = moment().format('YYYY-MM-DD HH:mm:ss'); 
+
+              const rowTarget = e.target.closest("tr");
+              if (!rowTarget) return;
+
+              const idx = rowTarget.dataset.id;
+              const updatedData = {
+                  add: rowTarget.querySelector(".check-add").checked ? 1 : 0,
+                  edit: rowTarget.querySelector(".check-edit").checked ? 1 : 0,
+                  del: rowTarget.querySelector(".check-delete").checked ? 1 : 0,
+                  print: rowTarget.querySelector(".check-print").checked ? 1 : 0,
+                  approve: rowTarget.querySelector(".check-approve").checked ? 1 : 0,
+                  disapprove: rowTarget.querySelector(".check-disapprove").checked ? 1 : 0,
+                  reject: rowTarget.querySelector(".check-reject").checked ? 1 : 0
+              };
+
+              const idPermission = menus_permissions_solusi[idx].id;
+
+              Swal.fire({
+                  title: 'Are you sure?',
+                  text: "You want to submit this data?",
+                  icon: 'question',
+                  showCancelButton: true,
+                  confirmButtonText: 'Yes, submit it!',
+                  cancelButtonText: 'Cancel',
+                  reverseButtons: true,
+              }).then((result) => {
+                  if (result.isConfirmed) {
+                      // Kirim ke server
+                      $.ajax({
+                          url: '/api/data/menus_permissions_solusi',
+                          method: 'POST',
+                          contentType: 'application/json',
+                          data: JSON.stringify({ method: 'updatePermission', id: idPermission, data: updatedData, start_at: start_at }),
+                          success: function(res) {
+                              if (res.data.success) {
+                                  Swal.fire('Success!', 'Permission updated successfully.', 'success');
+                                  // Update state awal supaya selanjutnya jadi referensi baru
+                                  rowTarget.dataset.initialAdd = updatedData.add;
+                                  rowTarget.dataset.initialEdit = updatedData.edit;
+                                  rowTarget.dataset.initialDel = updatedData.del;
+                                  rowTarget.dataset.initialPrint = updatedData.print;
+                                  rowTarget.dataset.initialApprove = updatedData.approve;
+                                  rowTarget.dataset.initialDisapprove = updatedData.disapprove;
+                                  rowTarget.dataset.initialReject = updatedData.reject;
+                              } else {
+                                  console.error("Failed to update permission:", res.error);
+                              }
+                          },
+                          error: function(err) {
+                              console.error("AJAX error:", err);
+                          }
+                      });
+                  } else if (result.dismiss === Swal.DismissReason.cancel) {
+                      // Reset checkbox ke state awal
+                      rowTarget.querySelector(".check-add").checked = rowTarget.dataset.initialAdd == 1;
+                      rowTarget.querySelector(".check-edit").checked = rowTarget.dataset.initialEdit == 1;
+                      rowTarget.querySelector(".check-delete").checked = rowTarget.dataset.initialDel == 1;
+                      rowTarget.querySelector(".check-print").checked = rowTarget.dataset.initialPrint == 1;
+                      rowTarget.querySelector(".check-approve").checked = rowTarget.dataset.initialApprove == 1;
+                      rowTarget.querySelector(".check-disapprove").checked = rowTarget.dataset.initialDisapprove == 1;
+                      rowTarget.querySelector(".check-reject").checked = rowTarget.dataset.initialReject == 1;
+                  }
+              });
+          });
+      
+        },
+        error: function(err) {
+            console.error(err);
+        }
+    });
+
+  }
+
+  $(function () {
+    headerDetailExpand(configs)
+  });
+</script>
+</body>
+</html>

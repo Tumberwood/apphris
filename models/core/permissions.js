@@ -19,7 +19,7 @@ exports.getData = async () => {
     FROM permissions a
     LEFT JOIN menus_permissions c ON c.id_permissions = a.id
     LEFT JOIN menus d on d.id = c.id_menus AND d.is_active = 1
-    WHERE a.is_active = 1 
+    WHERE a.is_active = 1 AND a.is_solusi = 0
     GROUP BY a.id
     ORDER BY a.id ASC
   `);
