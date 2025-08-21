@@ -305,6 +305,14 @@ hbs.registerHelper('renderMenu', function(menus, options) {
   return new hbs.handlebars.SafeString(out);
 });
 
+// Middleware untuk appName
+app.use((req, res, next) => {
+  db.query('SELECT nama FROM settings WHERE id = 1 LIMIT 1', (err, results) => {
+    res.locals.appName = err ? 'AdminLTE' : results[0]?.nama || 'AdminLTE';
+    next(); // next dipanggil di sini supaya query selesai dulu
+  });
+});
+
 // Middleware cek login
 function isLoggedIn(req, res, next) {
   if (req.session.loggedin) return next();
