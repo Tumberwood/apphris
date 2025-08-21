@@ -69,6 +69,9 @@ exports.insertData = async (data) => {
 
     await queryAsync('INSERT INTO users_permissions (id_users, id_permissions) VALUES ?', [values]);
   }
+  
+  // Insert ke tabel user_customize
+  await queryAsync('INSERT INTO user_customize (id_users) VALUES (?)', [userId]);
 
   return userId;
 };
