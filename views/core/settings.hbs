@@ -111,7 +111,7 @@
                               type="number"
                               name="max_failed_login"
                               min="0"
-                              id="settings_dokumenMax_failed_login"
+                              id="settingsMax_failed_login"
                               class="form-control"
                               required
                             />
@@ -150,7 +150,7 @@
   const configs = [
     {
       name: "settings", //table settings
-      fields: ['nama', 'kode', 'max_failed_login'], //fieldnya
+      fields: ['nama', 'blokir_login', 'max_failed_login'], //fieldnya
       addUrl: "/settings",
       nonaktifUrlPrefix: "/settings/nonaktif/",
       set_focus: 'nama', //Set Focus Form
@@ -165,7 +165,22 @@
 
   $(function () {
     masterHeader(configs)
-    
+
+    // on change
+    $('input[name="blokir_login"]').change(function() {
+      console.log('Value of blokir_login:', $(this).val());
+
+      var max_failed_login = $('input[name="max_failed_login"]');
+
+      if ($(this).val() === '1') {
+        max_failed_login.parent().show();
+        max_failed_login.attr('min', 1); // set min = 1
+      } else {
+        max_failed_login.parent().hide();
+        max_failed_login.attr('min', 0); // bisa dikembalikan min = 0
+      }
+    });
+
   });
 </script>
 
