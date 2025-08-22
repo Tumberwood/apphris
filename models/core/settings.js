@@ -53,13 +53,15 @@ exports.insertData = async (data) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  const { web_path, start_at, max_failed_login, nama, blokir_login } = data;
+  const { login_foto, web_path, start_at, max_failed_login, nama, blokir_login } = data;
 
   // Ambil data lama untuk cek logo sebelumnya
-  const [setting] = await queryAsync('SELECT web_path FROM settings WHERE id = ?', [id]);
+  const [setting] = await queryAsync('SELECT login_foto, web_path FROM settings WHERE id = ?', [id]);
   const oldLogoPath = setting && setting.web_path ? path.join(__dirname, '../../', setting.web_path) : null;
+  const old_login_foto = setting && setting.login_foto ? path.join(__dirname, '../../', setting.login_foto) : null;
 
   let newWebPath = setting ? setting.web_path : null;
+  let new_login_foto = setting ? setting.login_foto : null;
 
   // Update logo jika ada file baru
   if (web_path) {
@@ -82,10 +84,31 @@ exports.updateData = async (id, data) => {
       newWebPath = `/public/files/logo/${filename}`;
   }
 
+  // Update logo jika ada file baru
+  if (login_foto) {
+      const uploadDir = path.join(__dirname, '../../public/files/logo');
+      if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
+      const ext = path.extname(login_foto.originalname); // ambil ekstensi file
+      const filename = `login_foto_${id}${ext}`;
+      const filepath = path.join(uploadDir, filename);
+
+      // Hapus logo lama jika ada
+      if (old_login_foto && fs.existsSync(old_login_foto)) {
+          fs.unlinkSync(old_login_foto);
+      }
+
+      // Simpan file baru
+      fs.writeFileSync(filepath, login_foto.buffer);
+
+      // Update login_foto untuk database
+      new_login_foto = `/public/files/logo/${filename}`;
+  }
+
   // Update data di database
   await queryAsync(
-      'UPDATE settings SET web_path = ?, start_at = ?, max_failed_login = ?, nama = ?, blokir_login = ? WHERE id = ?',
-      [newWebPath, start_at, max_failed_login, nama, blokir_login, id]
+      'UPDATE settings SET login_foto = ?, web_path = ?, start_at = ?, max_failed_login = ?, nama = ?, blokir_login = ? WHERE id = ?',
+      [new_login_foto, newWebPath, start_at, max_failed_login, nama, blokir_login, id]
   );
 
   return true;

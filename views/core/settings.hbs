@@ -77,12 +77,22 @@
                           
                           <!-- Foto Profil -->
                           <div class="form-group text-center">
-                            <label>Foto</label>
+                            <label>Favicon</label>
                             <div>
                               <img id="previewImg_settings_web_path" 
                                 class="img-thumbnail" style="width:150px; height:150px; object-fit:cover;">
                             </div>
                             <input type="file" id="settingsweb_path" name="web_path" accept="image/*" class="form-control mt-2">
+                          </div>
+                          
+                          <!-- Foto Profil -->
+                          <div class="form-group text-center">
+                            <label>Login Images</label>
+                            <div>
+                              <img id="previewImg_settings_login_foto" 
+                                class="img-thumbnail" style="width:150px; height:150px; object-fit:cover;">
+                            </div>
+                            <input type="file" id="settingslogin_foto" name="login_foto" accept="image/*" class="form-control mt-2">
                           </div>
 
                           <div class="form-group">
@@ -158,7 +168,7 @@
   const configs = [
     {
       name: "settings", //table settings
-      fields: ['nama', 'blokir_login', 'max_failed_login', 'web_path'], //fieldnya
+      fields: ['nama', 'blokir_login', 'max_failed_login', 'web_path', 'login_foto'], //fieldnya
       buttons: ['edit', 'view'], // defaultnya meskipun gaada buttons atau diisi buttons[] sudah setnya create, edit, nonaktif, views
       addUrl: "/settings",
       nonaktifUrlPrefix: "/settings/nonaktif/",
