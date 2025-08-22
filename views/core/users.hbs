@@ -39,7 +39,6 @@
                         <th>Username</th>
                         <th>Email</th>
                         <th>Permissions</th>
-                        <th>Solusi</th>
                         <th>Aktif</th>
                         <th>Blokir</th>
                       </tr>
@@ -259,10 +258,6 @@
         { data: 'username' },
         { data: 'email' },
         { data: 'permissions_nama' },
-        {
-          data: 'is_solusi',
-          render: d => d ? 'Ya' : 'Tidak'
-        },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'

@@ -78,6 +78,7 @@ exports.insertData = async (data) => {
 exports.updatePermission = async ({ id, data,start_at }) => {
   const { add, edit, del, print, approve, disapprove, reject } = data;
 
+  const userId = getUserId() || 0;
   try {
     await queryAsync(
       `UPDATE menus_permissions SET 
@@ -94,7 +95,6 @@ exports.updatePermission = async ({ id, data,start_at }) => {
     );
 
     // --- Insert activity log manual ---
-    const userId = await getUserId();
 
     // Ambil username dari DB
     let username = null;

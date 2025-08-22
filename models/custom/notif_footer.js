@@ -26,9 +26,10 @@ exports.getDataById = async (id) => {
 // Insert data baru
 exports.insertData = async (data) => {
   const { start_at, keterangan, color } = data;
+  const userId = getUserId() || 0;
   const result = await queryAsync(
-    'INSERT INTO notif_footer (start_at, keterangan, color) VALUES (?,?,?)',
-    [start_at, keterangan, color]
+    'INSERT INTO notif_footer (created_by, start_at, keterangan, color) VALUES (?,?,?,?)',
+    [userId, start_at, keterangan, color]
   );
   return result.insertId; // insertId ini akan ada dari mysql
 };

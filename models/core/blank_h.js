@@ -35,11 +35,12 @@ exports.getDataById = async (id) => {
 // Insert data baru
 exports.insertData = async (data) => {
   const { start_at, kode, nama, tanggal, keterangan } = data;
+  const userId = getUserId() || 0;
   const tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
 
   const result = await queryAsync(
-    'INSERT INTO blank_h (start_at, kode, nama, tanggal, keterangan) VALUES (?,?,?,?,?)',
-    [start_at, kode, nama, tanggal_ymd, keterangan]
+    'INSERT INTO blank_h (created_by, start_at, kode, nama, tanggal, keterangan) VALUES (?,?,?,?,?,?)',
+    [userId, start_at, kode, nama, tanggal_ymd, keterangan]
   );
 
   return result.insertId;

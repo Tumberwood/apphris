@@ -35,9 +35,10 @@ exports.getDataById = async (id) => {
 // Insert data baru
 exports.insertData = async (data) => {
   const { id_blank_h, start_at, kode, keterangan, nama } = data;
+  const userId = getUserId() || 0;
   const result = await queryAsync(
-    'INSERT INTO blank_d (id_blank_h, start_at, kode, keterangan, nama) VALUES (?,?,?,?,?)',
-    [id_blank_h, start_at, kode, keterangan, nama]
+    'INSERT INTO blank_d (created_by, id_blank_h, start_at, kode, keterangan, nama) VALUES (?,?,?,?,?,?)',
+    [userId, id_blank_h, start_at, kode, keterangan, nama]
   );
   return result.insertId; // insertId ini akan ada dari mysql
 };
