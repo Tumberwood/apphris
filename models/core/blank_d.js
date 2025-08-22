@@ -40,7 +40,7 @@ exports.insertData = async (data) => {
     'INSERT INTO blank_d (created_by, id_blank_h, start_at, kode, keterangan, nama) VALUES (?,?,?,?,?,?)',
     [userId, id_blank_h, start_at, kode, keterangan, nama]
   );
-  return result.insertId; // insertId ini akan ada dari mysql
+  return { id: result.insertId, table: 'blank_d' };
 };
 
 
@@ -51,6 +51,7 @@ exports.updateData = async (id, data) => {
     'UPDATE blank_d SET id_blank_h = ?, start_at = ?, kode = ?, keterangan = ?, nama = ? WHERE id = ?',
     [id_blank_h, start_at, kode, keterangan, nama, id]
   );
+  return { id, table: 'blank_d' };
 };
 
 // Hapus data permanen
@@ -61,4 +62,5 @@ exports.deleteData = async (id) => {
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE blank_d SET is_active = 0 WHERE id = ?', [id]);
+  return { id, table: 'blank_d' };
 };

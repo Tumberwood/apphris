@@ -43,7 +43,7 @@ exports.insertData = async (data) => {
     [userId, start_at, kode, nama, tanggal_ymd, keterangan]
   );
 
-  return result.insertId;
+  return { id: result.insertId, table: 'blank_h' };
 };
 
 
@@ -56,6 +56,7 @@ exports.updateData = async (id, data) => {
     'UPDATE blank_h SET start_at = ?, kode = ?, nama = ?, tanggal = ?, keterangan = ? WHERE id = ?',
     [start_at, kode, nama, tanggal_ymd, keterangan, id]
   );
+  return { id, table: 'blank_h' };
 };
 
 // Hapus data permanen
@@ -66,4 +67,5 @@ exports.deleteData = async (id) => {
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE blank_h SET is_active = 0 WHERE id = ?', [id]);
+  return { id, table: 'blank_h' };
 };

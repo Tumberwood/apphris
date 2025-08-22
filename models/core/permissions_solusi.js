@@ -75,7 +75,7 @@ exports.insertData = async (data) => {
       await queryAsync('INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?', [values]);
     }
 
-    return permissionsId;
+    return { id: result.insertId, table: 'permissions' };
   } catch (error) {
     // Handle or rethrow the error
     console.error('Error inserting data:', error);
@@ -133,6 +133,8 @@ exports.updateData = async (id, data) => {
         [toInsert]
       );
     }
+    
+    return { id, table: 'permissions' };
 
   } catch (error) {
     // Handle or rethrow the error
@@ -149,4 +151,5 @@ exports.deleteData = async (id) => {
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE permissions SET is_active = 0 WHERE id = ?', [id]);
+  return { id, table: 'permissions' };
 };

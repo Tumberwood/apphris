@@ -44,8 +44,7 @@ exports.insertData = async (data) => {
     console.error('Generate kode gagal:', err);
   }
 
-  // Kembalikan ID insert saja
-  return insertId;
+  return { id: result.insertId, table: 'blank_m' };
 };
 
 // Update data yang sudah ada
@@ -55,6 +54,7 @@ exports.updateData = async (id, data) => {
     'UPDATE blank_m SET start_at = ?, kode = ?, nama = ?, keterangan = ? WHERE id = ?',
     [start_at, kode, nama, keterangan, id]
   );
+  return { id, table: 'blank_m' };
 };
 
 // Hapus data permanen
@@ -65,4 +65,5 @@ exports.deleteData = async (id) => {
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE blank_m SET is_active = 0 WHERE id = ?', [id]);
+  return { id, table: 'blank_m' };
 };

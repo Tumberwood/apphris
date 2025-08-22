@@ -559,24 +559,26 @@ app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
 
     let insertedOrUpdatedId = id;
     let actionType = '';
+    let resultObj = null;
 
     if (id && typeof model.updateData === 'function') {
-      await model.updateData(id, data);
+      resultObj = await model.updateData(id, data);
       insertedOrUpdatedId = id;
       actionType = 'EDIT';
     } else if (typeof model.insertData === 'function') {
-      insertedOrUpdatedId = await model.insertData(data);
+      resultObj = await model.insertData(data);
+      insertedOrUpdatedId = resultObj?.id || insertedOrUpdatedId;
       actionType = 'CREATE';
     } else {
       return res.status(400).send('Fungsi insert/update tidak ditemukan di model');
     }
-    
+
     // Logging aktivitas, skip untuk page "profile"
     if (page !== 'profile') {
-      const logger = new ActivityLogger(page, res.locals);
+      const tableName = resultObj?.table || page; // pakai table dari model jika ada, kalau nggak pakai page
+      const logger = new ActivityLogger(tableName, res.locals);
       await logger.log(actionType, insertedOrUpdatedId, '');
     }
-
 
     res.json({
       success: true,
@@ -621,15 +623,28 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
 
   try {
     if (typeof model.nonaktifData === 'function') {
-      await model.nonaktifData(id);
+      // await model.nonaktifData(id);
+
+      // // Logging aktivitas
+      // const logger = new ActivityLogger(page, res.locals);
+      // await logger.log('NONAKTIF', id, '');
+
+      // res.json({
+      //   success: true,
+      //   id: id,
+      //   action: 'NONAKTIF'
+      // });
+
+      const resultObj = await model.nonaktifData(id); // pastikan model return { id, table } jika memungkinkan
 
       // Logging aktivitas
-      const logger = new ActivityLogger(page, res.locals);
-      await logger.log('NONAKTIF', id, '');
+      const tableName = resultObj?.table || page; // pakai table dari model jika ada
+      const logger = new ActivityLogger(tableName, res.locals);
+      await logger.log('NONAKTIF', resultObj?.id || id, '');
 
       res.json({
         success: true,
-        id: id,
+        id: resultObj?.id || id,
         action: 'NONAKTIF'
       });
 

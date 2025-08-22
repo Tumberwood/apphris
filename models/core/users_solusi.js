@@ -73,7 +73,7 @@ exports.insertData = async (data) => {
   // Insert ke tabel user_customize
   await queryAsync('INSERT INTO user_customize (id_users) VALUES (?)', [userId]);
 
-  return userId;
+  return { id: result.insertId, table: 'users' };
 };
 
 // Update user: hanya username dan permissions (password tidak diubah)
@@ -96,6 +96,8 @@ exports.updateData = async (id, data) => {
 
     await queryAsync('INSERT INTO users_permissions (id_users, id_permissions) VALUES ?', [values]);
   }
+
+  return { id, table: 'users' };
 };
 
 // Hapus user permanen
@@ -106,6 +108,7 @@ exports.deleteData = async (id) => {
 // Nonaktifkan user (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE users SET is_active = 0 WHERE id = ?', [id]);
+  return { id, table: 'users' };
 };
 
 // Ambil permission id terkait user tertentu
