@@ -148,6 +148,13 @@
 
   $(document).ready(function () {
     
+    document.getElementById('reloadCache').addEventListener('click', function(e) {
+      e.preventDefault();
+
+      // Hard reload: cache refresh
+      window.location.href = window.location.pathname + '?_=' + new Date().getTime();
+    });
+
     reloadMenuGrid();
     dataUser({{userId}});
 
