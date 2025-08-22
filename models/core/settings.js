@@ -2,6 +2,10 @@ const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 const CodeGenerator = require('../../utils/generateCode');   // pastikan path benar
 
+//Untuk Upload foto
+const path = require('path');
+const fs = require('fs');
+
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
   return new Promise((resolve, reject) => {
@@ -49,11 +53,42 @@ exports.insertData = async (data) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  const { start_at, max_failed_login, nama, blokir_login } = data;
+  const { web_path, start_at, max_failed_login, nama, blokir_login } = data;
+
+  // Ambil data lama untuk cek logo sebelumnya
+  const [setting] = await queryAsync('SELECT web_path FROM settings WHERE id = ?', [id]);
+  const oldLogoPath = setting && setting.web_path ? path.join(__dirname, '../../', setting.web_path) : null;
+
+  let newWebPath = setting ? setting.web_path : null;
+
+  // Update logo jika ada file baru
+  if (web_path) {
+      const uploadDir = path.join(__dirname, '../../public/files/logo');
+      if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
+      const ext = path.extname(web_path.originalname); // ambil ekstensi file
+      const filename = `logo_${id}${ext}`;
+      const filepath = path.join(uploadDir, filename);
+
+      // Hapus logo lama jika ada
+      if (oldLogoPath && fs.existsSync(oldLogoPath)) {
+          fs.unlinkSync(oldLogoPath);
+      }
+
+      // Simpan file baru
+      fs.writeFileSync(filepath, web_path.buffer);
+
+      // Update web_path untuk database
+      newWebPath = `/public/files/logo/${filename}`;
+  }
+
+  // Update data di database
   await queryAsync(
-    'UPDATE settings SET start_at = ?, max_failed_login = ?, nama = ?, blokir_login = ? WHERE id = ?',
-    [start_at, max_failed_login, nama, blokir_login, id]
+      'UPDATE settings SET web_path = ?, start_at = ?, max_failed_login = ?, nama = ?, blokir_login = ? WHERE id = ?',
+      [newWebPath, start_at, max_failed_login, nama, blokir_login, id]
   );
+
+  return true;
 };
 
 // Hapus data permanen

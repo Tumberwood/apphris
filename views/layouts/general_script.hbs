@@ -350,9 +350,34 @@
                 $radio.prop('disabled', mode === 'view');
 
             } else {
-                // INPUT biasa (text, hidden, etc)
-                $input.val(value);
-                $input.prop('readonly', mode === 'view');
+                // CEK APAKAH INI INPUTAN FOTO
+                if ($input.attr('type') === 'file') {
+                    // Cek ada img preview
+                    const $preview = $(`#previewImg_${config.name}_${field}`);
+                    if ($preview.length && value) {
+                        $preview.attr('src', value); // set src sesuai data[field] (misal URL lama)
+                    } else if ($preview.length) {
+                        $preview.attr('src', ''); // kosongkan kalau tidak ada value
+                    }
+                    $input.prop('readonly', mode === 'view'); // file input tetap bisa diubah kecuali mode view
+
+                    // Preview foto sebelum upload
+                    $input.off('change').on('change', function() {
+                        const file = this.files[0];
+                        if (file && $preview.length) {
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                $preview.attr('src', e.target.result); // set preview dinamis
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                } else {
+                    //INPUT BIASA
+                    $input.val(value);
+                    $input.prop('readonly', mode === 'view');
+                }
+
             }
         });
 
@@ -513,7 +538,7 @@
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
-                const formData = $form.serialize();
+                const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
                     text: "You want to submit this data?",
@@ -528,6 +553,8 @@
                             url: config.addUrl,
                             method: 'POST',
                             data: formData,
+                            processData: false,             // wajib untuk FormData
+                            contentType: false,
                             success: function (res) {
                                 Swal.fire('Success!', 'Data has been saved.', 'success');
                                 $(config.modalId).modal('hide');
@@ -844,7 +871,7 @@
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
-                const formData = $form.serialize();
+                const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
                     text: "You want to submit this data?",
@@ -859,6 +886,8 @@
                             url: config.addUrl,
                             method: 'POST',
                             data: formData,
+                            processData: false,             // wajib untuk FormData
+                            contentType: false,
                             success: function (res) {
                                 Swal.fire('Success!', 'Data has been saved.', 'success');
                                 $(config.modalId).modal('hide');
@@ -1038,7 +1067,7 @@
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
-                const formData = $form.serialize();
+                const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
                     text: "You want to submit this data?",
@@ -1053,6 +1082,8 @@
                             url: config.addUrl,
                             method: 'POST',
                             data: formData,
+                            processData: false,             // wajib untuk FormData
+                            contentType: false,
                             success: function (res) {
                                 Swal.fire('Success!', 'Data has been saved.', 'success');
                                 $(config.modalId).modal('hide');
