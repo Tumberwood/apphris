@@ -307,12 +307,17 @@ hbs.registerHelper('renderMenu', function(menus, options) {
 
 // Middleware untuk appName
 app.use((req, res, next) => {
-  db.query('SELECT nama, web_path FROM settings WHERE id = 1 LIMIT 1', (err, results) => {
+  db.query('SELECT nama, web_path, login_foto FROM settings WHERE id = 1 LIMIT 1', (err, results) => {
     res.locals.appName = err ? 'AdminLTE' : results[0]?.nama || 'AdminLTE';
     res.locals.appFavicon = err 
       ? '../public/dist/img/user2-160x160.jpg' 
       : results[0]?.web_path 
           ? `..${results[0].web_path.replace(/^(\.\.\/)?/, '')}` 
+          : '../public/dist/img/user2-160x160.jpg';
+    res.locals.appLoginFoto = err 
+      ? '../public/dist/img/user2-160x160.jpg' 
+      : results[0]?.login_foto 
+          ? `..${results[0].login_foto.replace(/^(\.\.\/)?/, '')}` 
           : '../public/dist/img/user2-160x160.jpg';
 
     next(); // lanjut ke middleware/route berikutnya
