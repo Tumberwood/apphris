@@ -150,3 +150,43 @@ exports.deleteData = async (id) => {
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE permissions SET is_active = 0 WHERE id = ?', [id]);
 };
+
+exports.select2Permissions = async (params) => {
+  var excludeId = params.excludeId || 0;
+  var keyword = params.q || ''; // ambil search keyword
+  const rows = await queryAsync(`
+    SELECT id, nama
+    FROM permissions
+    WHERE id != ? AND is_active = 1 AND nama LIKE ?
+    ORDER BY id ASC
+  `, [excludeId, `%${keyword}%`]);
+
+  return { select2Permissions: rows };
+};
+
+exports.permissionsCopyFrom = async ({ id_permissions_old, id_permissions_new }) => {
+  if (!id_permissions_old || !id_permissions_new) {
+      throw new Error('id_permissions_old dan id_permissions_new harus diisi');
+  }
+
+  try {
+      await queryAsync(
+        `INSERT INTO menus_permissions
+            (id_permissions, id_menus, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_print, is_active)
+        SELECT ?, id_menus, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_print, 1
+        FROM menus_permissions
+        WHERE id_permissions = ?
+          AND id_menus NOT IN (
+            SELECT id_menus 
+            FROM menus_permissions 
+            WHERE id_permissions = ?
+          )`,
+        [id_permissions_old, id_permissions_new, id_permissions_old]
+      );   
+       
+      return { success: true };
+  } catch (err) {
+      console.error(err);
+      return { success: false, error: err.message };
+  }
+};

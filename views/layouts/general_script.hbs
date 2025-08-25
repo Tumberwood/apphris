@@ -450,6 +450,17 @@
                     `;
                 }
 
+                // === Tambahkan custom button row jika ada ===
+                if(config.custom_button_row) {
+                    let customHtml = '';
+                    if(typeof config.custom_button_row === 'function') {
+                        customHtml = config.custom_button_row(data); // data = row
+                    } else if(typeof config.custom_button_row === 'string') {
+                        customHtml = config.custom_button_row; // string literal
+                    }
+                    html += customHtml;
+                }
+
                 html += `</div></div>`;
                 return html;
             }
