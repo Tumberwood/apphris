@@ -14,7 +14,12 @@ function queryAsync(sql, params = []) {
 
 // Ambil semua data aktif
 exports.getData = async () => {
-  const rows = await queryAsync('SELECT * FROM blank_m WHERE is_active = 1 ORDER BY id ASC');
+  const rows = await queryAsync(`
+    SELECT 
+      a.* 
+    FROM blank_m as a
+    ORDER BY a.id ASC
+  `);
   return { blank_m_tab_table: rows };
 };
 

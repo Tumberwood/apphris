@@ -19,8 +19,7 @@ exports.getData = async () => {
     a.*,
     b.nama company
   FROM cabang_m a
-  LEFT JOIN company_m b on b.id = a.id_company_m
-  WHERE a.is_active = 1 
+  LEFT JOIN company_m b on b.id = a.id_company_m 
   ORDER BY a.id ASC
   `);
   return { cabang_m_table: rows };
