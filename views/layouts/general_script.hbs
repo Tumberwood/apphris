@@ -484,7 +484,7 @@
         }
     }
 
-    function action_submit_restore_nonaktif(){
+    function action_submit_restore_nonaktif(config){
         
         // Konfirmasi sebelum nonaktif data pakai SweetAlert2
         $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
@@ -508,7 +508,7 @@
                             Swal.fire('Success!', 'Data has been deactivated.', 'success');
                             // Reload datatable (ubah selector sesuai kebutuhan)
                             // Contoh: reload semua tables atau spesifik
-                            $('table.dataTable').DataTable().ajax.reload(null, false);
+                            $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
                             reloadFooterMarquee();
                             reloadMenuGrid();
                         },
@@ -543,7 +543,7 @@
                             Swal.fire('Success!', 'Data has been activated.', 'success');
                             // Reload datatable (ubah selector sesuai kebutuhan)
                             // Contoh: reload semua tables atau spesifik
-                            $('table.dataTable').DataTable().ajax.reload(null, false);
+                            $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
                             reloadFooterMarquee();
                             reloadMenuGrid();
                         },
@@ -672,9 +672,9 @@
                 });
             });
 
+            action_submit_restore_nonaktif(config);
         });
 
-        action_submit_restore_nonaktif()
     }
 
     function generateActionDetail(tableName) {
@@ -685,27 +685,39 @@
             orderable: false,
             searchable: false,
             render: function(data, type, row) {
-                return `
-                    <div class="dropdown">
-                        <button class="btn btn-warning btn-sm dropdown-toggle" type="button"
-                            id="dropdownMenuButton-${row.id}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="fas fa-bars"></i>
-                        </button>
-                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-${row.id}">
-                            <button class="dropdown-item btnView btnView${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
-                                <i class="fas fa-eye"></i> View
-                            </button>
-                            <button class="dropdown-item btnEdit btnEdit${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
-                                <i class="fas fa-edit"></i> Edit
-                            </button>
-                            <form action="/${tableName}/nonaktif/${row.id}" method="POST" style="display:inline;">
-                                <button type="submit" class="dropdown-item btnNonaktif btnNonaktif${capitalize(tableName)} text-danger">
-                                    <i class="fas fa-ban"></i> Nonaktif
+                let html = `<div class="dropdown">
+                                <button class="btn btn-warning btn-sm dropdown-toggle" type="button"
+                                    id="dropdownMenuButton-${row.id}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fas fa-bars"></i>
                                 </button>
-                            </form>
-                        </div>
-                    </div>
-                `;
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-${row.id}">`;
+
+                if (row.is_active == 1) {
+                    html += `
+                        <button class="dropdown-item btnEdit btnEdit${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="dropdown-item btnView btnView${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <form action="/${tableName}/nonaktif/${row.id}" method="POST" style="display:inline;">
+                            <button type="submit" class="dropdown-item btnNonaktif btnNonaktif${capitalize(tableName)} text-danger">
+                                <i class="fas fa-ban"></i> Nonaktif
+                            </button>
+                        </form>
+                    `;
+                } else {
+                    html += `
+                        <form action="/${tableName}/aktifkan/${row.id}" method="POST" style="display:inline;">
+                            <button type="submit" class="dropdown-item text-success btnAktif btnAktif${capitalize(tableName)}">
+                                <i class="fas fa-check"></i> Aktifkan
+                            </button>
+                        </form>
+                    `;
+                }
+
+                html += `</div></div>`;
+                return html;
             }
         };
     }
@@ -856,6 +868,11 @@
                         $(`.btnEdit${capitalize(config.name)}`).hide(0 != 0);
                         $(`.btnNonaktif${capitalize(config.name)}`).hide(0 != 0);
                     }
+                },
+                rowCallback: function( row, data, index ) {
+                    if ( data.is_active == 0 ) {
+                        $('td', row).addClass('text-danger');
+                    }
                 }
             });
         
@@ -1001,7 +1018,7 @@
                             success: function (res) {
                                 Swal.fire('Success!', 'Data has been saved.', 'success');
                                 $(config.modalId).modal('hide');
-                                $('table.dataTable').DataTable().ajax.reload(null, false);
+                                $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
                                 reloadFooterMarquee();
                                 reloadMenuGrid();
                             },
@@ -1014,9 +1031,9 @@
                 });
             });
 
+            action_submit_restore_nonaktif(config);
         });
 
-        action_submit_restore_nonaktif()
     }
 
     function headerDetailExpand(configs) {
@@ -1164,7 +1181,7 @@
                             success: function (res) {
                                 Swal.fire('Success!', 'Data has been saved.', 'success');
                                 $(config.modalId).modal('hide');
-                                $('table.dataTable').DataTable().ajax.reload(null, false);
+                                $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
                                 reloadFooterMarquee();
                                 reloadMenuGrid();
                             },
@@ -1177,9 +1194,9 @@
                 });
             });
 
+            action_submit_restore_nonaktif(config);
         });
 
-        action_submit_restore_nonaktif()
     }
 
 </script>

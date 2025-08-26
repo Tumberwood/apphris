@@ -16,7 +16,7 @@ exports.getData = async ({ id_header }) => {
   const sql = `
     SELECT * 
     FROM blank_d 
-    WHERE is_active = 1 AND id_blank_h = ? 
+    WHERE 1 AND id_blank_h = ? 
     ORDER BY id ASC
   `;
 
