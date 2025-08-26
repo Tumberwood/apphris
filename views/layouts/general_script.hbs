@@ -640,11 +640,11 @@
                 e.preventDefault();
                 const $form = $(this);
                 
-                if (!validateForm($form)) {
-                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
-                    return;
-                }
-                if (!validateUnique($form, 0)) return;
+                // if (!validateForm($form)) {
+                //     //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                //     return;
+                // }
+                // if (!validateUnique($form, 0)) return;
 
                 const formData = new FormData(this);
                 Swal.fire({
@@ -1006,11 +1006,11 @@
                 e.preventDefault();
                 const $form = $(this);
                 
-                if (!validateForm($form)) {
-                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
-                    return;
-                }
-                if (!validateUnique($form, 0)) return;
+                // if (!validateForm($form)) {
+                //     //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                //     return;
+                // }
+                // if (!validateUnique($form, 0)) return;
                 
                 const formData = new FormData(this);
                 Swal.fire({
@@ -1176,11 +1176,11 @@
                 e.preventDefault();
                 const $form = $(this);
                 
-                if (!validateForm($form)) {
-                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
-                    return;
-                }
-                if (!validateUnique($form, 0)) return;
+                // if (!validateForm($form)) {
+                //     //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                //     return;
+                // }
+                // if (!validateUnique($form, 0)) return;
     
                 const formData = new FormData(this);
                 Swal.fire({
@@ -1352,20 +1352,20 @@ function validateUnique($form) {
     return isValid;
 }
 
-// Hapus error ketika user mengetik atau mengganti value
-$(document).on('input change', 'form :input', function() {
-    const $input = $(this);
-    if ($input.val().trim()) {
-        $input.removeClass('is-invalid');
-        $input.next('.invalid-feedback').remove();
-    }
-});
-
-// Hapus semua error ketika modal ditutup
-$(document).on('hidden.bs.modal', '.modal', function() {
-    const $form = $(this).find('form');
-    $form.find(':input').removeClass('is-invalid');
-    $form.find('.invalid-feedback').remove();
-});
+//  // Hapus error ketika user mengetik atau mengganti value
+//  $(document).on('input change', 'form :input', function() {
+//      const $input = $(this);
+//      if ($input.val().trim()) {
+//          $input.removeClass('is-invalid');
+//          $input.next('.invalid-feedback').remove();
+//      }
+//  });
+//  
+//  // Hapus semua error ketika modal ditutup
+//  $(document).on('hidden.bs.modal', '.modal', function() {
+//      const $form = $(this).find('form');
+//      $form.find(':input').removeClass('is-invalid');
+//      $form.find('.invalid-feedback').remove();
+//  });
 
 </script>
