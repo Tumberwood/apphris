@@ -640,11 +640,11 @@
                 e.preventDefault();
                 const $form = $(this);
                 
-                // if (!validateForm($form)) {
-                //     //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
-                //     return;
-                // }
-                // if (!validateUnique($form, 0)) return;
+                if (!validateForm($form)) {
+                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                    return;
+                }
+                if (!validateUnique($form, 0)) return;
 
                 const formData = new FormData(this);
                 Swal.fire({
@@ -1006,11 +1006,11 @@
                 e.preventDefault();
                 const $form = $(this);
                 
-                // if (!validateForm($form)) {
-                //     //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
-                //     return;
-                // }
-                // if (!validateUnique($form, 0)) return;
+                if (!validateForm($form)) {
+                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                    return;
+                }
+                if (!validateUnique($form, 0)) return;
                 
                 const formData = new FormData(this);
                 Swal.fire({
@@ -1176,11 +1176,11 @@
                 e.preventDefault();
                 const $form = $(this);
                 
-                // if (!validateForm($form)) {
-                //     //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
-                //     return;
-                // }
-                // if (!validateUnique($form, 0)) return;
+                if (!validateForm($form)) {
+                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                    return;
+                }
+                if (!validateUnique($form, 0)) return;
     
                 const formData = new FormData(this);
                 Swal.fire({
@@ -1227,14 +1227,27 @@ function validateForm($form) {
 
     $form.find(':input[required]').each(function() {
         const $input = $(this);
-        const val = $input.val().trim();
+        let hasValue = false;
+        let val = $input.val();
 
-        // Hapus error lama
+        // Reset error lama
         $input.removeClass('is-invalid');
-        $input.next('.invalid-feedback').remove();
+        $input.siblings('.invalid-feedback').remove();
 
-        // Required
-        if (!val) {
+        // Tentukan value sesuai tipe
+        if ($input.is(':checkbox, :radio')) {
+            hasValue = $(`input[name="${$input.attr('name')}"]:checked`).length > 0;
+        } else if ($input.is('select')) {
+            hasValue = val !== null && val.length > 0;
+        } else if (typeof val === 'string') {
+            val = val.trim();
+            hasValue = val !== '';
+        } else {
+            hasValue = !!val;
+        }
+
+        // ✅ Required check
+        if (!hasValue) {
             isValid = false;
             $input.addClass('is-invalid');
             $input.after('<div class="invalid-feedback">Wajib diisi</div>');
@@ -1242,7 +1255,7 @@ function validateForm($form) {
             return; // skip validasi lain
         }
 
-        // Number
+        // ✅ Number check
         if ($input.attr('type') === 'number' && val) {
             const numVal = Number(val);
             const min = $input.attr('min') ? Number($input.attr('min')) : null;
@@ -1255,7 +1268,6 @@ function validateForm($form) {
                 if (!firstInvalid) firstInvalid = $input;
                 return;
             }
-
             if (min !== null && numVal < min) {
                 isValid = false;
                 $input.addClass('is-invalid');
@@ -1263,7 +1275,6 @@ function validateForm($form) {
                 if (!firstInvalid) firstInvalid = $input;
                 return;
             }
-
             if (max !== null && numVal > max) {
                 isValid = false;
                 $input.addClass('is-invalid');
@@ -1273,7 +1284,7 @@ function validateForm($form) {
             }
         }
 
-        // Pattern
+        // ✅ Pattern check
         const pattern = $input.attr('pattern');
         if (pattern && val) {
             const regex = new RegExp(pattern);
@@ -1287,7 +1298,7 @@ function validateForm($form) {
         }
     });
 
-    // Aktifkan tab jika input invalid ada di tab tersembunyi
+    // Kalau ada input invalid → aktifkan tab + scroll fokus
     if (firstInvalid) {
         const $tabPane = firstInvalid.closest('.tab-pane');
         if ($tabPane.length) {
@@ -1352,20 +1363,37 @@ function validateUnique($form) {
     return isValid;
 }
 
-//  // Hapus error ketika user mengetik atau mengganti value
-//  $(document).on('input change', 'form :input', function() {
-//      const $input = $(this);
-//      if ($input.val().trim()) {
-//          $input.removeClass('is-invalid');
-//          $input.next('.invalid-feedback').remove();
-//      }
-//  });
-//  
-//  // Hapus semua error ketika modal ditutup
-//  $(document).on('hidden.bs.modal', '.modal', function() {
-//      const $form = $(this).find('form');
-//      $form.find(':input').removeClass('is-invalid');
-//      $form.find('.invalid-feedback').remove();
-//  });
+// Hapus error saat user isi inputan (text, select2, radio, checkbox, file, dll)
+$(document).on('input change', '.modal form :input', function() {
+    const $input = $(this);
+    let hasValue = false;
+
+    if ($input.is(':checkbox, :radio')) {
+        // khusus radio/checkbox: cek kalau ada yg checked dengan name yang sama
+        hasValue = $(`input[name="${$input.attr('name')}"]:checked`).length > 0;
+    } else if ($input.is('select')) {
+        // select (termasuk select2)
+        const val = $input.val();
+        hasValue = val !== null && val.length > 0;
+    } else {
+        // text, password, textarea, file, dll
+        const val = $input.val();
+        hasValue = typeof val === 'string' && val.trim() !== '';
+    }
+
+    if (hasValue) {
+        $input.removeClass('is-invalid');
+        $input.siblings('.invalid-feedback').remove();
+    }
+});
+
+// Hapus semua error ketika modal ditutup
+$(document).on('hidden.bs.modal', '.modal', function() {
+    $(this).find('form').each(function() {
+        $(this).find(':input').removeClass('is-invalid');
+        $(this).find('.invalid-feedback').remove();
+    });
+});
+
 
 </script>
