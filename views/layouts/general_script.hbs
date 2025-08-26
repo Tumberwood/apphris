@@ -1353,13 +1353,13 @@ function validateUnique($form) {
 }
 
 // Hapus error ketika user mengetik atau mengganti value
-$(document).on('input change', 'form :input', function() {
-    const $input = $(this);
-    if ($input.val().trim()) {
-        $input.removeClass('is-invalid');
-        $input.next('.invalid-feedback').remove();
-    }
-});
+//$(document).on('input change', 'form :input', function() {
+//    const $input = $(this);
+//    if ($input.val().trim()) {
+//        $input.removeClass('is-invalid');
+//        $input.next('.invalid-feedback').remove();
+//    }
+//});
 
 // Hapus semua error ketika modal ditutup
 $(document).on('hidden.bs.modal', '.modal', function() {
