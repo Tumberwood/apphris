@@ -1161,6 +1161,14 @@
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
+                
+                
+    if (!validateForm($form)) {
+        Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+        return;
+    }
+    if (!validateUnique($form, 0)) return;
+    
                 const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
@@ -1198,5 +1206,153 @@
         });
 
     }
+
+// Fungsi validasi
+function validateForm($form) {
+    let firstInvalid = null;
+    let isValid = true;
+
+    $form.find(':input[required]').each(function() {
+        const $input = $(this);
+        const val = $input.val().trim();
+
+        // Hapus error lama
+        $input.removeClass('is-invalid');
+        $input.next('.invalid-feedback').remove();
+
+        // Required
+        if (!val) {
+            isValid = false;
+            $input.addClass('is-invalid');
+            $input.after('<div class="invalid-feedback">Wajib diisi</div>');
+            if (!firstInvalid) firstInvalid = $input;
+            return; // skip validasi lain
+        }
+
+        // Number
+        if ($input.attr('type') === 'number' && val) {
+            const numVal = Number(val);
+            const min = $input.attr('min') ? Number($input.attr('min')) : null;
+            const max = $input.attr('max') ? Number($input.attr('max')) : null;
+
+            if (isNaN(numVal)) {
+                isValid = false;
+                $input.addClass('is-invalid');
+                $input.after('<div class="invalid-feedback">Inputan harus berupa angka</div>');
+                if (!firstInvalid) firstInvalid = $input;
+                return;
+            }
+
+            if (min !== null && numVal < min) {
+                isValid = false;
+                $input.addClass('is-invalid');
+                $input.after(`<div class="invalid-feedback">Inputan minimal ${min}</div>`);
+                if (!firstInvalid) firstInvalid = $input;
+                return;
+            }
+
+            if (max !== null && numVal > max) {
+                isValid = false;
+                $input.addClass('is-invalid');
+                $input.after(`<div class="invalid-feedback">Inputan maksimal ${max}</div>`);
+                if (!firstInvalid) firstInvalid = $input;
+                return;
+            }
+        }
+
+        // Pattern
+        const pattern = $input.attr('pattern');
+        if (pattern && val) {
+            const regex = new RegExp(pattern);
+            if (!regex.test(val)) {
+                isValid = false;
+                $input.addClass('is-invalid');
+                $input.after('<div class="invalid-feedback">Format input tidak sesuai</div>');
+                if (!firstInvalid) firstInvalid = $input;
+                return;
+            }
+        }
+    });
+
+    // Aktifkan tab jika input invalid ada di tab tersembunyi
+    if (firstInvalid) {
+        const $tabPane = firstInvalid.closest('.tab-pane');
+        if ($tabPane.length) {
+            const tabId = $tabPane.attr('id');
+            $(`#${$tabPane.closest('.tab-content').attr('id').replace('Content','Tab')} a[href="#${tabId}"]`).tab('show');
+        }
+
+        $('html, body').animate({ scrollTop: firstInvalid.offset().top - 100 }, 300);
+        firstInvalid.focus();
+    }
+
+    return isValid;
+}
+
+function validateUnique($form) {
+    let isValid = true;
+
+    var id_transaksi = Number($form.find('input[name="id"]').val() || 0);
+    console.log(id_transaksi);
+    $form.find(':input[unique]').each(function() {
+        const $input = $(this);
+        const params = $input.attr('unique').split(','); 
+        const table = params[0];        // nama tabel
+        const fields = params.slice(1); // field untuk cek unique
+
+        // ambil value semua field terkait
+        let allFilled = true;
+        let data = { id_transaksi };
+        fields.forEach(f => {
+            const $f = $form.find(`[name="${f}"]`);
+            const val = $f.val().trim();
+            if (!val) allFilled = false;
+            data[f] = val;
+        });
+
+        if (!allFilled) return; // tunggu semua field terisi
+
+        // AJAX synchronous supaya bisa validasi sebelum submit
+        $.ajax({
+            url: '/api/data/settings',
+            method: 'POST',
+            contentType: 'application/json',
+            async: false, // biar tunggu hasil
+            data: JSON.stringify({ method: 'getUnique', table, data }),
+            success: function(res) {
+                if (res.data.count_id > 0) {
+                    isValid = false;
+                    $input.addClass('is-invalid');
+                    $input.next('.invalid-feedback').remove();
+                    $input.after('<div class="invalid-feedback">Data sudah pernah terdaftar!</div>');
+                } else {
+                    $input.removeClass('is-invalid');
+                    $input.next('.invalid-feedback').remove();
+                }
+            },
+            error: function(err) {
+                console.error(err);
+            }
+        });
+    });
+
+    return isValid;
+}
+
+// Hapus error ketika user mengetik atau mengganti value
+$(document).on('input change', 'form :input', function() {
+    const $input = $(this);
+    if ($input.val().trim()) {
+        $input.removeClass('is-invalid');
+        $input.next('.invalid-feedback').remove();
+    }
+});
+
+// Hapus semua error ketika modal ditutup
+$(document).on('hidden.bs.modal', '.modal', function() {
+    const $form = $(this).find('form');
+    $form.find(':input').removeClass('is-invalid');
+    $form.find('.invalid-feedback').remove();
+});
 
 </script>

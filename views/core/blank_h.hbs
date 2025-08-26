@@ -85,7 +85,7 @@
                       data-backdrop="static" data-keyboard="false"
                       aria-labelledby="blank_hModalLabel" aria-hidden="true">
                     <div class="modal-dialog modal-md" role="document">
-                      <form method="POST" action="/blank_h" class="modal-content" id="blank_hForm">
+                      <form method="POST" action="/blank_h" class="modal-content" id="blank_hForm" novalidate>
                         
                         <div class="modal-header">
                           <h5 class="modal-title" id="blank_hModalLabel">Blank_h</h5>
@@ -121,9 +121,10 @@
                                 />
                               </div>
                               
+                              {{!-- unique validation contoh = unique="blank_h,kode,nama" ada nama table, dan field kombinasi unique --}}
                               <div class="form-group">
                                 <label>Kode</label>
-                                <input type="text" name="kode" id="blank_hKode" class="form-control" required />
+                                <input type="text" name="kode" id="blank_hKode" class="form-control" required unique="blank_h,kode"/>
                               </div>
 
                               <div class="form-group">
@@ -134,7 +135,7 @@
 
                               <div class="form-group">
                                 <label>Nama</label>
-                                <input type="text" name="nama" id="blank_hNama" class="form-control" required />
+                                <input type="text" name="nama" id="blank_hNama" class="form-control" required unique="blank_h,nama"/>
                               </div>
                             </div>
 
@@ -169,7 +170,7 @@
                     aria-hidden="true"
                   >
                     <div class="modal-dialog" role="document">
-                      <form method="POST" action="/blank_d/" class="modal-content" id="blank_dForm">
+                      <form method="POST" action="/blank_d/" class="modal-content" id="blank_dForm" novalidate>
                         <div class="modal-header">
                           <h5 class="modal-title" id="blank_dModalLabel">Blank_d</h5>
                           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -208,6 +209,7 @@
                                 id="blank_dKode"
                                 class="form-control"
                                 required
+                                unique="blank_d,kode,id_blank_h"
                               />
                             </div>
                             
@@ -219,6 +221,7 @@
                                 id="blank_dNama"
                                 class="form-control"
                                 required
+                                unique="blank_d,nama,id_blank_h"
                               />
                             </div>
 
@@ -274,7 +277,7 @@
       filter: ['SP','SB', 'Filter'],  // SP: Search Panes | SB: Search Builder | Filter: Button Filter
       field_filter: [3,4], //Untuk menentukan Filter apa saja
       order: [[3, 'asc']],
-      set_focus: 'nama', //Set Focus Form
+      set_focus: 'kode', //Set Focus Form
       columns: 
       [
         { data: 'id', visible: false },

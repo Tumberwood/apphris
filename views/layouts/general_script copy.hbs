@@ -103,13 +103,17 @@
                     { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
                 ]
             },
-            {
+        ];
+
+        // Tambahkan tombol Create sesuai aturan config.buttons
+        if (!Array.isArray(config.buttons) || config.buttons.length === 0 || config.buttons.includes('create')) {
+            buttons.push({
                 text: `<i class="fas fa-plus"></i> Add Data`,
                 name: `btnCreate${capitalize(config.name)}`,
                 className: `btn btn-success btn-sm btnCreate btnCreate${capitalize(nama_table)}`,
                 action: () => openModal(config, { mode: 'add' }),
-            },
-        ];
+            });
+        }
 
         // Tambahkan tombol SearchBuilder jika ada di filter
         if (filter.includes('Filter')) {
@@ -222,7 +226,12 @@
             drawCallback: function(settings) {
                 //hak akses CRUD
                 getCRUD({{userId}}, {{id_menus_pages}});
-            }
+            },
+			rowCallback: function( row, data, index ) {
+				if ( data.is_active == 0 ) {
+					$('td', row).addClass('text-danger');
+				}
+			}
         });
 
         return table;
@@ -233,10 +242,10 @@
             url: '/api/data/notif_footer',
             method: 'POST',
             contentType: 'application/json',
-            data: JSON.stringify({ method: 'getData' }),
+            data: JSON.stringify({ method: 'getAktifFooter' }),
             success: function(res) {
-            // Ambil data notif_footer_table dari response
-            const notifFooterData = (res.data && res.data.notif_footer_table) || [];
+            // Ambil data getAktifFooter dari response
+            var notifFooterData = (res.data && res.data.getAktifFooter) || [];
             const marquee = $('#myMarquee');
             
             let html = '';
@@ -346,9 +355,34 @@
                 $radio.prop('disabled', mode === 'view');
 
             } else {
-                // INPUT biasa (text, hidden, etc)
-                $input.val(value);
-                $input.prop('readonly', mode === 'view');
+                // CEK APAKAH INI INPUTAN FOTO
+                if ($input.attr('type') === 'file') {
+                    // Cek ada img preview
+                    const $preview = $(`#previewImg_${config.name}_${field}`);
+                    if ($preview.length && value) {
+                        $preview.attr('src', value); // set src sesuai data[field] (misal URL lama)
+                    } else if ($preview.length) {
+                        $preview.attr('src', ''); // kosongkan kalau tidak ada value
+                    }
+                    $input.prop('readonly', mode === 'view'); // file input tetap bisa diubah kecuali mode view
+
+                    // Preview foto sebelum upload
+                    $input.off('change').on('change', function() {
+                        const file = this.files[0];
+                        if (file && $preview.length) {
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                $preview.attr('src', e.target.result); // set preview dinamis
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                } else {
+                    //INPUT BIASA
+                    $input.val(value);
+                    $input.prop('readonly', mode === 'view');
+                }
+
             }
         });
 
@@ -373,35 +407,154 @@
     }
     
     function getDefaultActionColumn(config) {
+        // tombol default
+        const defaultButtons = ['view','edit','nonaktif'];
+        const buttons = Array.isArray(config.buttons) && config.buttons.length > 0 
+                        ? config.buttons 
+                        : defaultButtons;
+
         return {
             data: null,
             orderable: false,
             searchable: false,
             render: function(data) {
-            return `
-                <div class="dropdown">
-                <button class="btn btn-info btn-sm dropdown-toggle" type="button" data-toggle="dropdown">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="dropdown-menu">
-                    <button class="dropdown-item btnView${capitalize(config.name)}" 
-                        data-id="${data.id}" data-all='${JSON.stringify(data)}'>
-                        <i class="fas fa-eye"></i> View
-                    </button>
-                    <button class="dropdown-item btnEdit btnEdit${capitalize(config.name)}" 
-                        data-id="${data.id}" data-all='${JSON.stringify(data)}'>
-                        <i class="fas fa-edit"></i> Edit
-                    </button>
-                    <form action="${config.nonaktifUrlPrefix || `/${config.name}/nonaktif/`}${data.id}" method="POST" style="display:inline;">
-                        <button type="submit" class="dropdown-item text-danger btnNonaktif">
-                            <i class="fas fa-ban"></i> Nonaktif
+                let html = `
+                    <div class="dropdown">
+                        <button class="btn btn-info btn-sm dropdown-toggle" type="button" data-toggle="dropdown">
+                            <i class="fas fa-bars"></i>
                         </button>
-                    </form>
-                </div>
-                </div>
-            `;
+                        <div class="dropdown-menu">
+                `;
+
+                //Data nonaktif hanya punya button aktifkan data saja
+                if(data.is_active === 0) { 
+                    // Tambahkan tombol Aktif
+                    html += `
+                        <form action="${config.aktifUrlPrefix || `/${config.name}/aktifkan/`}${data.id}" method="POST" style="display:inline;">
+                            <button type="submit" class="dropdown-item text-success btnAktif">
+                                <i class="fas fa-check"></i> Aktifkan
+                            </button>
+                        </form>
+                    `;
+                } else {
+                    if(buttons.includes('edit')) {
+                        html += `
+                            <button class="dropdown-item btnEdit btnEdit${capitalize(config.name)}" 
+                                data-id="${data.id}" data-all='${JSON.stringify(data)}'>
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                        `;
+                    }
+                    
+                    // Tambahkan button sesuai array
+                    if(buttons.includes('view')) {
+                        html += `
+                            <button class="dropdown-item btnView${capitalize(config.name)}" 
+                                data-id="${data.id}" data-all='${JSON.stringify(data)}'>
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        `;
+                    }
+
+                    if(buttons.includes('nonaktif')) {
+                        html += `
+                            <form action="${config.nonaktifUrlPrefix || `/${config.name}/nonaktif/`}${data.id}" method="POST" style="display:inline;">
+                                <button type="submit" class="dropdown-item text-danger btnNonaktif">
+                                    <i class="fas fa-ban"></i> Nonaktif
+                                </button>
+                            </form>
+                        `;
+                    }
+                    
+                    // === Tambahkan custom button row jika ada ===
+                    if(config.custom_button_row) {
+                        let customHtml = '';
+                        if(typeof config.custom_button_row === 'function') {
+                            customHtml = config.custom_button_row(data); // data = row
+                        } else if(typeof config.custom_button_row === 'string') {
+                            customHtml = config.custom_button_row; // string literal
+                        }
+                        html += customHtml;
+                    }
+                }
+
+                html += `</div></div>`;
+                return html;
             }
         }
+    }
+
+    function action_submit_restore_nonaktif(config){
+        
+        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
+        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
+            e.preventDefault();
+            const form = this;
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to deactivate this data?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, deactivate!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: $(form).attr('action'),
+                        method: 'POST',
+                        data: $(form).serialize(),
+                        success: function (res) {
+                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
+                            // Reload datatable (ubah selector sesuai kebutuhan)
+                            // Contoh: reload semua tables atau spesifik
+                            $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
+                            reloadFooterMarquee();
+                            reloadMenuGrid();
+                        },
+                        error: function (err) {
+                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
+                            console.error(err);
+                        }
+                    });
+                }
+            });
+        });
+        
+        // Konfirmasi sebelum aktifkan data pakai SweetAlert2
+        $(document).on('submit', 'form[action*="/aktifkan/"]', function (e) {
+            e.preventDefault();
+            const form = this;
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to activate this data?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, activate!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: $(form).attr('action'),
+                        method: 'POST',
+                        data: $(form).serialize(),
+                        success: function (res) {
+                            Swal.fire('Success!', 'Data has been activated.', 'success');
+                            // Reload datatable (ubah selector sesuai kebutuhan)
+                            // Contoh: reload semua tables atau spesifik
+                            $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
+                            reloadFooterMarquee();
+                            reloadMenuGrid();
+                        },
+                        error: function (err) {
+                            Swal.fire('Error!', 'Failed to activate data.', 'error');
+                            console.error(err);
+                        }
+                    });
+                }
+            });
+        });
     }
 
     function masterHeader(configs) {
@@ -486,7 +639,7 @@
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
-                const formData = $form.serialize();
+                const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
                     text: "You want to submit this data?",
@@ -501,6 +654,8 @@
                             url: config.addUrl,
                             method: 'POST',
                             data: formData,
+                            processData: false,             // wajib untuk FormData
+                            contentType: false,
                             success: function (res) {
                                 Swal.fire('Success!', 'Data has been saved.', 'success');
                                 $(config.modalId).modal('hide');
@@ -517,46 +672,61 @@
                 });
             });
 
+            action_submit_restore_nonaktif(config);
         });
 
-        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
-        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
-            e.preventDefault();
-            const form = this;
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "You want to deactivate this data?",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, deactivate!',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: $(form).attr('action'),
-                        method: 'POST',
-                        data: $(form).serialize(),
-                        success: function (res) {
-                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
-                            // Reload datatable (ubah selector sesuai kebutuhan)
-                            // Contoh: reload semua tables atau spesifik
-                            $('table.dataTable').DataTable().ajax.reload(null, false);
-                            reloadFooterMarquee();
-                            reloadMenuGrid();
-                        },
-                        error: function (err) {
-                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
-                            console.error(err);
-                        }
-                    });
+    }
+
+    function generateActionDetail(tableName) {
+        return {
+            title: 'Aksi',
+            width: '80px',
+            data: null,
+            orderable: false,
+            searchable: false,
+            render: function(data, type, row) {
+                let html = `<div class="dropdown">
+                                <button class="btn btn-warning btn-sm dropdown-toggle" type="button"
+                                    id="dropdownMenuButton-${row.id}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fas fa-bars"></i>
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-${row.id}">`;
+
+                if (row.is_active == 1) {
+                    html += `
+                        <button class="dropdown-item btnEdit btnEdit${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="dropdown-item btnView btnView${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <form action="/${tableName}/nonaktif/${row.id}" method="POST" style="display:inline;">
+                            <button type="submit" class="dropdown-item btnNonaktif btnNonaktif${capitalize(tableName)} text-danger">
+                                <i class="fas fa-ban"></i> Nonaktif
+                            </button>
+                        </form>
+                    `;
+                } else {
+                    html += `
+                        <form action="/${tableName}/aktifkan/${row.id}" method="POST" style="display:inline;">
+                            <button type="submit" class="dropdown-item text-success btnAktif btnAktif${capitalize(tableName)}">
+                                <i class="fas fa-check"></i> Aktifkan
+                            </button>
+                        </form>
+                    `;
                 }
-            });
-        });
+
+                html += `</div></div>`;
+                return html;
+            }
+        };
     }
 
     function createChild(config_detail, row, id_menus) {
         const header_tabel = config_detail[0].name;
+        var data_header = row.data();
+
+        //console.log(row.data());
         //console.log(id_menus);
         // Mulai bikin tabs header dan content dinamis
         let tabsHeader = `<ul class="nav nav-tabs" role="tablist">`;
@@ -626,8 +796,39 @@
         configs.forEach((config, idx) => {
             if (idx === 0) return; // skip index 0
 
-            const tableId = `#${config.name}Table`;
+            let dtButtons = [
+                {
+                    extend: 'collection',
+                    text: '<i class="fas fa-bars"></i>',
+                    className: 'btn btn-secondary btn-sm',
+                    buttons: [
+                        { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
+                        { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
+                        { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
+                        { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
+                        { extend: 'print', className: 'btn btn-outline-info btn-sm' },
+                        { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                    ]
+                }
+            ];
 
+            // Tambahkan btnCreate sesuai kondisi config.buttons
+            if (!Array.isArray(config.buttons) || config.buttons.length === 0 || config.buttons.includes('create')) {
+                dtButtons.push({
+                    text: `<i class="fas fa-plus"></i> Add Data`,
+                    name: `btnCreate${capitalize(config.name)}`,
+                    className: `btn btn-warning btn-sm btnCreate btnCreate${capitalize(config.name)}`,
+                    action: () => openModal(config, { 
+                        mode: 'add', 
+                        data: { 
+                            id_menus: id_menus, 
+                            id_header_field: `id_${header_tabel}` 
+                        } 
+                    }),
+                });
+            }
+
+            const tableId = `#${config.name}Table`;
             // Sesuaikan AJAX dan columns sesuai config.name
             $(tableId).DataTable({
                 ajax: {
@@ -657,36 +858,21 @@
                 "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>",
-                buttons: [
-                    {
-                        extend: 'collection',
-                        text: '<i class="fas fa-bars"></i>',
-                        className: 'btn btn-secondary btn-sm',
-                        buttons: [
-                        { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                        { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                        { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                        { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                        { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                        { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
-                        ]
-                    },
-                    {
-                        text: `<i class="fas fa-plus"></i> Add Data`,
-                        name: `btnCreate${capitalize(config.name)}`,
-                        className: `btn btn-warning btn-sm btnCreate btnCreate${capitalize(config.name)}`,
-                        action: () => openModal(config, { 
-                            mode: 'add', 
-                            data: { 
-                                id_menus: id_menus, 
-                                id_header_field: `id_${header_tabel}` 
-                            } 
-                        }),
-                    }
-                ],
+                buttons: dtButtons,
                 drawCallback: function(settings) {
                     //hak akses CRUD
-                    getCRUD({{userId}}, {{id_menus_pages}});
+                    if(data_header.is_active == 1) {
+                        getCRUD({{userId}}, {{id_menus_pages}});
+                    } else {
+                        $(`.btnCreate${capitalize(config.name)}`).hide(0 != 0);
+                        $(`.btnEdit${capitalize(config.name)}`).hide(0 != 0);
+                        $(`.btnNonaktif${capitalize(config.name)}`).hide(0 != 0);
+                    }
+                },
+                rowCallback: function( row, data, index ) {
+                    if ( data.is_active == 0 ) {
+                        $('td', row).addClass('text-danger');
+                    }
                 }
             });
         
@@ -812,7 +998,7 @@
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
-                const formData = $form.serialize();
+                const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
                     text: "You want to submit this data?",
@@ -827,10 +1013,12 @@
                             url: config.addUrl,
                             method: 'POST',
                             data: formData,
+                            processData: false,             // wajib untuk FormData
+                            contentType: false,
                             success: function (res) {
                                 Swal.fire('Success!', 'Data has been saved.', 'success');
                                 $(config.modalId).modal('hide');
-                                $('table.dataTable').DataTable().ajax.reload(null, false);
+                                $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
                                 reloadFooterMarquee();
                                 reloadMenuGrid();
                             },
@@ -843,42 +1031,9 @@
                 });
             });
 
+            action_submit_restore_nonaktif(config);
         });
 
-        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
-        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
-            e.preventDefault();
-            const form = this;
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "You want to deactivate this data?",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, deactivate!',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: $(form).attr('action'),
-                        method: 'POST',
-                        data: $(form).serialize(),
-                        success: function (res) {
-                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
-                            // Reload datatable (ubah selector sesuai kebutuhan)
-                            // Contoh: reload semua tables atau spesifik
-                            $('table.dataTable').DataTable().ajax.reload(null, false);
-                            reloadFooterMarquee();
-                            reloadMenuGrid();
-                        },
-                        error: function (err) {
-                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
-                            console.error(err);
-                        }
-                    });
-                }
-            });
-        });
     }
 
     function headerDetailExpand(configs) {
@@ -1006,7 +1161,7 @@
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
-                const formData = $form.serialize();
+                const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
                     text: "You want to submit this data?",
@@ -1021,10 +1176,12 @@
                             url: config.addUrl,
                             method: 'POST',
                             data: formData,
+                            processData: false,             // wajib untuk FormData
+                            contentType: false,
                             success: function (res) {
                                 Swal.fire('Success!', 'Data has been saved.', 'success');
                                 $(config.modalId).modal('hide');
-                                $('table.dataTable').DataTable().ajax.reload(null, false);
+                                $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
                                 reloadFooterMarquee();
                                 reloadMenuGrid();
                             },
@@ -1037,42 +1194,9 @@
                 });
             });
 
+            action_submit_restore_nonaktif(config);
         });
 
-        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
-        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
-            e.preventDefault();
-            const form = this;
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "You want to deactivate this data?",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, deactivate!',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: $(form).attr('action'),
-                        method: 'POST',
-                        data: $(form).serialize(),
-                        success: function (res) {
-                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
-                            // Reload datatable (ubah selector sesuai kebutuhan)
-                            // Contoh: reload semua tables atau spesifik
-                            $('table.dataTable').DataTable().ajax.reload(null, false);
-                            reloadFooterMarquee();
-                            reloadMenuGrid();
-                        },
-                        error: function (err) {
-                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
-                            console.error(err);
-                        }
-                    });
-                }
-            });
-        });
     }
 
 </script>

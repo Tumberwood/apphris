@@ -123,3 +123,37 @@ exports.deleteData = async (id) => {
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE settings SET is_active = 0 WHERE id = ?', [id]);
 };
+
+// Fungsi untuk cek unique kombinasi field dengan debug info
+exports.getUnique = async ({ table, data, id_transaksi}) => {
+  const fields = Object.keys(data).filter(k => k !== 'id_transaksi');
+  var id_transaksi = data.id_transaksi || 0;
+  const values = fields.map(f => data[f]);
+
+  let sql = `SELECT COUNT(*) AS c_id FROM ?? WHERE `;
+  const where = fields.map(f => `${f} = ?`).join(' AND ');
+  sql += where;
+
+  // selalu pakai id_transaksi untuk edit, 0 berarti create
+  sql += ' AND id <> ?';
+  const params = [table, ...values, id_transaksi];
+
+  try {
+      var rows = await queryAsync(sql, params);
+      var count_id = rows[0].c_id;
+
+      return {
+          count_id,
+          sql,      
+          params    
+      };
+  } catch (err) {
+      console.error('Error getUnique:', err);
+      return {
+          count_id: false,
+          sql,
+          params,
+          error: err.message
+      };
+  }
+};
