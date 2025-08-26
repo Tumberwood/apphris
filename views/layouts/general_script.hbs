@@ -226,7 +226,12 @@
             drawCallback: function(settings) {
                 //hak akses CRUD
                 getCRUD({{userId}}, {{id_menus_pages}});
-            }
+            },
+			rowCallback: function( row, data, index ) {
+				if ( data.is_active == 0 ) {
+					$('td', row).addClass('text-danger');
+				}
+			}
         });
 
         return table;
@@ -237,10 +242,10 @@
             url: '/api/data/notif_footer',
             method: 'POST',
             contentType: 'application/json',
-            data: JSON.stringify({ method: 'getData' }),
+            data: JSON.stringify({ method: 'getAktifFooter' }),
             success: function(res) {
-            // Ambil data notif_footer_table dari response
-            const notifFooterData = (res.data && res.data.notif_footer_table) || [];
+            // Ambil data getAktifFooter dari response
+            var notifFooterData = (res.data && res.data.getAktifFooter) || [];
             const marquee = $('#myMarquee');
             
             let html = '';
@@ -440,14 +445,25 @@
                     `;
                 }
 
-                if(buttons.includes('nonaktif')) {
+                if(data.is_active === 0) { 
+                    // Tambahkan tombol Aktif
                     html += `
-                        <form action="${config.nonaktifUrlPrefix || `/${config.name}/nonaktif/`}${data.id}" method="POST" style="display:inline;">
-                            <button type="submit" class="dropdown-item text-danger btnNonaktif">
-                                <i class="fas fa-ban"></i> Nonaktif
+                        <form action="${config.aktifUrlPrefix || `/${config.name}/aktifkan/`}${data.id}" method="POST" style="display:inline;">
+                            <button type="submit" class="dropdown-item text-success btnAktif">
+                                <i class="fas fa-check"></i> Aktifkan
                             </button>
                         </form>
                     `;
+                } else {
+                    if(buttons.includes('nonaktif')) {
+                        html += `
+                            <form action="${config.nonaktifUrlPrefix || `/${config.name}/nonaktif/`}${data.id}" method="POST" style="display:inline;">
+                                <button type="submit" class="dropdown-item text-danger btnNonaktif">
+                                    <i class="fas fa-ban"></i> Nonaktif
+                                </button>
+                            </form>
+                        `;
+                    }
                 }
 
                 // === Tambahkan custom button row jika ada ===
@@ -465,6 +481,79 @@
                 return html;
             }
         }
+    }
+
+    function action_submit_restore_nonaktif(){
+        
+        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
+        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
+            e.preventDefault();
+            const form = this;
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to deactivate this data?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, deactivate!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: $(form).attr('action'),
+                        method: 'POST',
+                        data: $(form).serialize(),
+                        success: function (res) {
+                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
+                            // Reload datatable (ubah selector sesuai kebutuhan)
+                            // Contoh: reload semua tables atau spesifik
+                            $('table.dataTable').DataTable().ajax.reload(null, false);
+                            reloadFooterMarquee();
+                            reloadMenuGrid();
+                        },
+                        error: function (err) {
+                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
+                            console.error(err);
+                        }
+                    });
+                }
+            });
+        });
+        
+        // Konfirmasi sebelum aktifkan data pakai SweetAlert2
+        $(document).on('submit', 'form[action*="/aktifkan/"]', function (e) {
+            e.preventDefault();
+            const form = this;
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to activate this data?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, activate!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: $(form).attr('action'),
+                        method: 'POST',
+                        data: $(form).serialize(),
+                        success: function (res) {
+                            Swal.fire('Success!', 'Data has been activated.', 'success');
+                            // Reload datatable (ubah selector sesuai kebutuhan)
+                            // Contoh: reload semua tables atau spesifik
+                            $('table.dataTable').DataTable().ajax.reload(null, false);
+                            reloadFooterMarquee();
+                            reloadMenuGrid();
+                        },
+                        error: function (err) {
+                            Swal.fire('Error!', 'Failed to activate data.', 'error');
+                            console.error(err);
+                        }
+                    });
+                }
+            });
+        });
     }
 
     function masterHeader(configs) {
@@ -584,40 +673,7 @@
 
         });
 
-        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
-        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
-            e.preventDefault();
-            const form = this;
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "You want to deactivate this data?",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, deactivate!',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: $(form).attr('action'),
-                        method: 'POST',
-                        data: $(form).serialize(),
-                        success: function (res) {
-                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
-                            // Reload datatable (ubah selector sesuai kebutuhan)
-                            // Contoh: reload semua tables atau spesifik
-                            $('table.dataTable').DataTable().ajax.reload(null, false);
-                            reloadFooterMarquee();
-                            reloadMenuGrid();
-                        },
-                        error: function (err) {
-                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
-                            console.error(err);
-                        }
-                    });
-                }
-            });
-        });
+        action_submit_restore_nonaktif()
     }
 
     function createChild(config_detail, row, id_menus) {
@@ -917,40 +973,7 @@
 
         });
 
-        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
-        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
-            e.preventDefault();
-            const form = this;
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "You want to deactivate this data?",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, deactivate!',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: $(form).attr('action'),
-                        method: 'POST',
-                        data: $(form).serialize(),
-                        success: function (res) {
-                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
-                            // Reload datatable (ubah selector sesuai kebutuhan)
-                            // Contoh: reload semua tables atau spesifik
-                            $('table.dataTable').DataTable().ajax.reload(null, false);
-                            reloadFooterMarquee();
-                            reloadMenuGrid();
-                        },
-                        error: function (err) {
-                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
-                            console.error(err);
-                        }
-                    });
-                }
-            });
-        });
+        action_submit_restore_nonaktif()
     }
 
     function headerDetailExpand(configs) {
@@ -1113,40 +1136,7 @@
 
         });
 
-        // Konfirmasi sebelum nonaktif data pakai SweetAlert2
-        $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
-            e.preventDefault();
-            const form = this;
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "You want to deactivate this data?",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, deactivate!',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: $(form).attr('action'),
-                        method: 'POST',
-                        data: $(form).serialize(),
-                        success: function (res) {
-                            Swal.fire('Success!', 'Data has been deactivated.', 'success');
-                            // Reload datatable (ubah selector sesuai kebutuhan)
-                            // Contoh: reload semua tables atau spesifik
-                            $('table.dataTable').DataTable().ajax.reload(null, false);
-                            reloadFooterMarquee();
-                            reloadMenuGrid();
-                        },
-                        error: function (err) {
-                            Swal.fire('Error!', 'Failed to deactivate data.', 'error');
-                            console.error(err);
-                        }
-                    });
-                }
-            });
-        });
+        action_submit_restore_nonaktif()
     }
 
 </script>

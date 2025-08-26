@@ -156,6 +156,7 @@ exports.insertData = async (data) => {
           1, // hak_approve
           1, // hak_disapprove
           1, // hak_reject
+          1, // hak_unreject
           1  // hak_print
         ];
       } else {
@@ -169,6 +170,7 @@ exports.insertData = async (data) => {
           0, // hak_approve
           0, // hak_disapprove
           0, // hak_reject
+          0, // hak_unreject
           0  // hak_print
         ];
       }
@@ -177,7 +179,7 @@ exports.insertData = async (data) => {
     // Query insert dengan kolom lengkap
     await queryAsync(
       `INSERT INTO menus_permissions 
-       (id_menus, id_permissions, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_print) 
+       (id_menus, id_permissions, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_unreject, hak_print) 
        VALUES ?`,
       [values]
     );

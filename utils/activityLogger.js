@@ -17,7 +17,7 @@ class ActivityLogger {
       let startOn;
       
       // Ambil start_on dari field start_at
-      if (kode == "NONAKTIF") {
+      if (kode == "NONAKTIF" || kode == "ACTIVATE") {
         // start_on = now() juga kalau Nonaktif
         startOn = moment();
       } else {

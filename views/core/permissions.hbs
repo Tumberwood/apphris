@@ -232,8 +232,9 @@
                                 <th>Delete</th>
                                 <th>Print</th>
                                 <th>Approve</th>
-                                <th>Disapprove</th>
+                                <th>Unapprove</th>
                                 <th>Reject</th>
+                                <th>Unreject</th>
                             </tr>
                         </thead>
                         <tbody id="permissionBody-${id_permissions}"></tbody>
@@ -260,6 +261,7 @@
                 tr.dataset.initialApprove = perm.hak_approve;
                 tr.dataset.initialDisapprove = perm.hak_disapprove;
                 tr.dataset.initialReject = perm.hak_reject;
+                tr.dataset.initialUnreject = perm.hak_unreject;
 
                 tr.innerHTML = `
                     <td>${idx + 1}</td>
@@ -271,6 +273,7 @@
                     <td><input type="checkbox" class="check-approve" ${perm.hak_approve == 1 ? "checked" : ""}></td>
                     <td><input type="checkbox" class="check-disapprove" ${perm.hak_disapprove == 1 ? "checked" : ""}></td>
                     <td><input type="checkbox" class="check-reject" ${perm.hak_reject == 1 ? "checked" : ""}></td>
+                    <td><input type="checkbox" class="check-unreject" ${perm.hak_unreject == 1 ? "checked" : ""}></td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -303,7 +306,8 @@
                 print: rowTarget.querySelector(".check-print").checked ? 1 : 0,
                 approve: rowTarget.querySelector(".check-approve").checked ? 1 : 0,
                 disapprove: rowTarget.querySelector(".check-disapprove").checked ? 1 : 0,
-                reject: rowTarget.querySelector(".check-reject").checked ? 1 : 0
+                reject: rowTarget.querySelector(".check-reject").checked ? 1 : 0,
+                unreject: rowTarget.querySelector(".check-unreject").checked ? 1 : 0,
             };
 
             const idPermission = menus_permissions[idx].id;
@@ -335,6 +339,7 @@
                                 rowTarget.dataset.initialApprove = updatedData.approve;
                                 rowTarget.dataset.initialDisapprove = updatedData.disapprove;
                                 rowTarget.dataset.initialReject = updatedData.reject;
+                                rowTarget.dataset.initialUnreject = updatedData.unreject;
                             } else {
                                 console.error("Failed to update permission:", res.error);
                             }
@@ -352,6 +357,7 @@
                     rowTarget.querySelector(".check-approve").checked = rowTarget.dataset.initialApprove == 1;
                     rowTarget.querySelector(".check-disapprove").checked = rowTarget.dataset.initialDisapprove == 1;
                     rowTarget.querySelector(".check-reject").checked = rowTarget.dataset.initialReject == 1;
+                    rowTarget.querySelector(".check-unreject").checked = rowTarget.dataset.initialUnreject == 1;
                 }
             });
         });

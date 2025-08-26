@@ -607,8 +607,21 @@ app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
 
   try {
     if (typeof model.deleteData === 'function') {
-      await model.deleteData(id);
-      res.redirect(`/${page}`);
+
+      const resultObj = await model.deleteData(id); 
+      // resultObj diusahakan { id, table } biar seragam kayak nonaktifData
+
+      // Logging aktivitas
+      const tableName = resultObj?.table || page;
+      const logger = new ActivityLogger(tableName, res.locals);
+      await logger.log('DELETE', resultObj?.id || id, '');
+
+      res.json({
+        success: true,
+        id: resultObj?.id || id,
+        action: 'DELETE'
+      });
+
     } else {
       res.status(400).send('deleteData function not found in model');
     }
@@ -628,17 +641,6 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
 
   try {
     if (typeof model.nonaktifData === 'function') {
-      // await model.nonaktifData(id);
-
-      // // Logging aktivitas
-      // const logger = new ActivityLogger(page, res.locals);
-      // await logger.log('NONAKTIF', id, '');
-
-      // res.json({
-      //   success: true,
-      //   id: id,
-      //   action: 'NONAKTIF'
-      // });
 
       const resultObj = await model.nonaktifData(id); // pastikan model return { id, table } jika memungkinkan
 
@@ -659,6 +661,39 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
   } catch (err) {
     console.error(`NONAKTIF error on /${page}/nonaktif/${id}:`, err);
     res.status(500).send('Gagal menonaktifkan data.');
+  }
+});
+
+// Universal POST untuk aktifkan
+app.post('/:page/aktifkan/:id', isLoggedIn, async (req, res) => {
+  const page = req.params.page;
+  const id = req.params.id;
+
+  const model = loadDynamicModel(page);
+  if (!model) return res.status(404).send('Model not found');
+
+  try {
+    if (typeof model.aktifkanData === 'function') {
+
+      const resultObj = await model.aktifkanData(id); // pastikan model return { id, table } jika memungkinkan
+
+      // Logging aktivitas
+      const tableName = resultObj?.table || page; // pakai table dari model jika ada
+      const logger = new ActivityLogger(tableName, res.locals);
+      await logger.log('ACTIVATE', resultObj?.id || id, '');
+
+      res.json({
+        success: true,
+        id: resultObj?.id || id,
+        action: 'ACTIVATE'
+      });
+
+    } else {
+      res.status(400).send('aktifkanData function not found in model');
+    }
+  } catch (err) {
+    console.error(`aktifkan error on /${page}/aktifkan/${id}:`, err);
+    res.status(500).send('Gagal meaktifkan data.');
   }
 });
 

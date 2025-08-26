@@ -24,6 +24,7 @@ exports.getData = async ({ id_header }) => {
       a.hak_approve,
       a.hak_disapprove,
       a.hak_reject,
+      a.hak_unreject,
       a.hak_print
     FROM menus_permissions a
     INNER JOIN menus b ON b.id = a.id_menus
@@ -49,6 +50,7 @@ exports.getCRUD = async ({ id_users, id_menus_pages }) => {
     IF(SUM(hak_approve) > 0, 1, 0) hak_approve,
     IF(SUM(hak_disapprove) > 0, 1, 0) hak_disapprove,
     IF(SUM(hak_reject) > 0, 1, 0) hak_reject,
+    IF(SUM(hak_unreject) > 0, 1, 0) hak_unreject,
     IF(SUM(hak_print) > 0, 1, 0) hak_print
     FROM users e
     LEFT JOIN users_permissions a ON a.id_users = e.id
@@ -76,7 +78,7 @@ exports.insertData = async (data) => {
 
 // Update hak akses permission & log activity
 exports.updatePermission = async ({ id, data,start_at }) => {
-  const { add, edit, del, print, approve, disapprove, reject } = data;
+  const { add, edit, del, print, approve, disapprove, reject, unreject } = data;
 
   const userId = getUserId() || 0;
   try {
@@ -89,9 +91,10 @@ exports.updatePermission = async ({ id, data,start_at }) => {
           hak_print = ?, 
           hak_approve = ?, 
           hak_disapprove = ?, 
-          hak_reject = ?
+          hak_reject = ?, 
+          hak_unreject = ?
       WHERE id = ?`,
-      [start_at, add, edit, del, print, approve, disapprove, reject, id]
+      [start_at, add, edit, del, print, approve, disapprove, reject, unreject, id]
     );
 
     // --- Insert activity log manual ---

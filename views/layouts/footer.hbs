@@ -5,7 +5,7 @@
     scrollamount="3"
     id="myMarquee"
   >
-    {{#each notif_footer_table}}
+    {{#each getAktifFooter}}
       <b style="color: {{color}}">{{keterangan}}</b>{{#unless @last}}&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;{{/unless}}
     {{/each}}
   </marquee>

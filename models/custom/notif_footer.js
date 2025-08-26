@@ -13,8 +13,14 @@ function queryAsync(sql, params = []) {
 
 // Ambil semua data aktif
 exports.getData = async () => {
-  const rows = await queryAsync('SELECT * FROM notif_footer WHERE is_active = 1 ORDER BY id ASC');
+  const rows = await queryAsync('SELECT * FROM notif_footer ORDER BY id ASC');
   return { notif_footer_table: rows };
+};
+
+// Ambil semua data aktif
+exports.getAktifFooter = async () => {
+  const rows = await queryAsync('SELECT * FROM notif_footer WHERE is_active = 1 ORDER BY id ASC');
+  return { getAktifFooter: rows };
 };
 
 // Ambil satu data untuk edit
@@ -52,4 +58,9 @@ exports.deleteData = async (id) => {
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE notif_footer SET is_active = 0 WHERE id = ?', [id]);
+};
+
+// Nonaktifkan data (ubah is_active jadi 0)
+exports.aktifkanData = async (id) => {
+  await queryAsync('UPDATE notif_footer SET is_active = 1 WHERE id = ?', [id]);
 };
