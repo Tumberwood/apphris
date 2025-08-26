@@ -297,61 +297,12 @@
       nonaktifUrlPrefix: "/blank_d/nonaktif/",
       set_focus: 'kode', //Set Focus Form
       columns_detail: [
-        {
-            title: 'Aksi', // Kolom aksi
-            width: '1%',
-            data: null,
-            orderable: false,
-            searchable: false,
-            render: function (data, type, row) {
-                return `
-                    <div class="dropdown">
-                        <button
-                            class="btn btn-warning btn-sm dropdown-toggle"
-                            type="button"
-                            id="dropdownMenuButton-${row.id}"
-                            data-toggle="dropdown"
-                            aria-haspopup="true"
-                            aria-expanded="false"
-                        >
-                            <i class="fas fa-bars"></i>
-                        </button>
-                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-${row.id}">
-                            <button
-                                class="dropdown-item btnViewBlank_d"
-                                type="button"
-                                data-id="${row.id}"
-                                data-all='${JSON.stringify(row)}'
-                            >
-                                <i class="fas fa-eye"></i> View
-                            </button>
-                            <button
-                                class="dropdown-item btnEdit btnEditBlank_d"
-                                type="button"
-                                data-id="${row.id}"
-                                data-all='${JSON.stringify(row)}'
-                            >
-                                <i class="fas fa-edit"></i> Edit
-                            </button>
-                            <form
-                                action="/blank_d/nonaktif/${row.id}"
-                                method="POST"
-                                style="display: inline;"
-                            >
-                                <button type="submit" class="dropdown-item btnNonaktif text-danger">
-                                    <i class="fas fa-ban"></i> Nonaktif
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                `;
-            }
-        },
+        generateActionDetail('blank_d'), // Kolom Aksi
         { title: 'ID', data: 'id' },
         { title: 'Kode', data: 'kode' },
         { title: 'Nama', data: 'nama' },
         { title: 'Keterangan', data: 'keterangan' },
-      ]
+      ],
     },
   ];
 
