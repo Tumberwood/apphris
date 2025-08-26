@@ -639,6 +639,13 @@
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
+                
+                if (!validateForm($form)) {
+                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                    return;
+                }
+                if (!validateUnique($form, 0)) return;
+
                 const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
@@ -998,6 +1005,13 @@
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
+                
+                if (!validateForm($form)) {
+                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                    return;
+                }
+                if (!validateUnique($form, 0)) return;
+                
                 const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
@@ -1162,12 +1176,11 @@
                 e.preventDefault();
                 const $form = $(this);
                 
-                
-    if (!validateForm($form)) {
-        Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
-        return;
-    }
-    if (!validateUnique($form, 0)) return;
+                if (!validateForm($form)) {
+                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                    return;
+                }
+                if (!validateUnique($form, 0)) return;
     
                 const formData = new FormData(this);
                 Swal.fire({

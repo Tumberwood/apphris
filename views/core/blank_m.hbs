@@ -56,7 +56,7 @@
                     aria-hidden="true"
                   >
                     <div class="modal-dialog" role="document">
-                      <form method="POST" action="/blank_m" class="modal-content" id="blank_mForm">
+                      <form method="POST" action="/blank_m" class="modal-content" id="blank_mForm" novalidate>
                         <div class="modal-header">
                           <h5 class="modal-title" id="blank_mModalLabel">Blank_m</h5>
                           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -95,6 +95,7 @@
                               id="blank_mNama"
                               class="form-control"
                               required
+                              unique="blank_m,nama"
                             />
                           </div>
 
