@@ -34,7 +34,7 @@ exports.getDataById = async (id) => {
 
 // Insert data baru
 exports.insertData = async (data) => {
-  const { id_blank_h, start_at, kode, keterangan, nama } = data;
+  var { id_blank_h, start_at, kode, keterangan, nama } = data;
   const userId = getUserId() || 0;
   const result = await queryAsync(
     'INSERT INTO blank_d (created_by, id_blank_h, start_at, kode, keterangan, nama) VALUES (?,?,?,?,?,?)',
@@ -46,7 +46,7 @@ exports.insertData = async (data) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  const { id_blank_h, start_at, kode, keterangan, nama } = data;
+  var { id_blank_h, start_at, kode, keterangan, nama } = data;
   await queryAsync(
     'UPDATE blank_d SET id_blank_h = ?, start_at = ?, kode = ?, keterangan = ?, nama = ? WHERE id = ?',
     [id_blank_h, start_at, kode, keterangan, nama, id]
@@ -63,4 +63,9 @@ exports.deleteData = async (id) => {
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE blank_d SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'blank_d' };
+};
+
+// Nonaktifkan data (ubah is_active jadi 0)
+exports.aktifkanData = async (id) => {
+  await queryAsync('UPDATE blank_d SET is_active = 1 WHERE id = ?', [id]);
 };

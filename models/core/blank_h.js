@@ -34,7 +34,7 @@ exports.getDataById = async (id) => {
 
 // Insert data baru
 exports.insertData = async (data) => {
-  const { start_at, kode, nama, tanggal, keterangan } = data;
+  var { start_at, kode, nama, tanggal, keterangan } = data;
   const userId = getUserId() || 0;
   const tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
 
@@ -49,7 +49,7 @@ exports.insertData = async (data) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  const { start_at, kode, nama, tanggal, keterangan } = data;
+  var { start_at, kode, nama, tanggal, keterangan } = data;
   const tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
 
   await queryAsync(
@@ -68,4 +68,9 @@ exports.deleteData = async (id) => {
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE blank_h SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'blank_h' };
+};
+
+// Nonaktifkan data (ubah is_active jadi 0)
+exports.aktifkanData = async (id) => {
+  await queryAsync('UPDATE blank_h SET is_active = 1 WHERE id = ?', [id]);
 };

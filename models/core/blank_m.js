@@ -26,7 +26,7 @@ exports.getDataById = async (id) => {
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data) => {
-  const { start_at, kode, nama, keterangan } = data;
+  var { start_at, kode, nama, keterangan } = data;
   const userId = getUserId() || 0;
 
   // 1. Insert data dulu
@@ -39,7 +39,7 @@ exports.insertData = async (data) => {
   // 2. Generate kode otomatis setelah insert
   try {
     const generator = new CodeGenerator('blank_m'); // cukup nama tabel
-    await generator.generate(insertId, { state: 1 });
+    await generator.generate(insertId, { state: 1 }); // state 1 itu untuk generate kode | state 0 tidak generate kode atau bisa hapus saja coding generate codenya
   } catch (err) {
     console.error('Generate kode gagal:', err);
   }
@@ -49,7 +49,7 @@ exports.insertData = async (data) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  const { start_at, kode, nama, keterangan } = data;
+  var { start_at, kode, nama, keterangan } = data;
   await queryAsync(
     'UPDATE blank_m SET start_at = ?, kode = ?, nama = ?, keterangan = ? WHERE id = ?',
     [start_at, kode, nama, keterangan, id]
@@ -66,4 +66,9 @@ exports.deleteData = async (id) => {
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE blank_m SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'blank_m' };
+};
+
+// Nonaktifkan data (ubah is_active jadi 0)
+exports.aktifkanData = async (id) => {
+  await queryAsync('UPDATE blank_m SET is_active = 1 WHERE id = ?', [id]);
 };

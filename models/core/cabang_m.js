@@ -1,0 +1,98 @@
+const db = require('../../utils/db');
+const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
+const CodeGenerator = require('../../utils/generateCode');   // pastikan path benar
+
+// Helper Promise wrapper
+function queryAsync(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.query(sql, params, (err, results) => {
+      if (err) return reject(err);
+      resolve(results);
+    });
+  });
+}
+
+// Ambil semua data aktif
+exports.getData = async () => {
+  const rows = await queryAsync(`
+  SELECT 
+    a.*,
+    b.nama company
+  FROM cabang_m a
+  LEFT JOIN company_m b on b.id = a.id_company_m
+  WHERE a.is_active = 1 
+  ORDER BY a.id ASC
+  `);
+  return { cabang_m_table: rows };
+};
+
+// Ambil satu data untuk edit
+exports.getDataById = async (id) => {
+  const rows = await queryAsync('SELECT * FROM cabang_m WHERE id = ?', [id]);
+  return rows[0];
+};
+
+// Insert data baru dan generate kode otomatis
+exports.insertData = async (data) => {
+  var { start_at, kode, nama, keterangan, id_company_m } = data;
+  const userId = getUserId() || 0;
+  id_company_m = id_company_m ?? 0;
+
+  // 1. Insert data dulu
+  const result = await queryAsync(
+    'INSERT INTO cabang_m (created_by, start_at, kode, nama, keterangan, id_company_m) VALUES (?,?,?,?,?,?)',
+    [userId, start_at, kode || '', nama, keterangan, id_company_m]
+  );
+  const insertId = result.insertId;
+  
+  // 2. Generate kode otomatis setelah insert
+  try {
+    const generator = new CodeGenerator('cabang_m'); // cukup nama tabel
+    await generator.generate(insertId, { state: 1 }); // state 1 itu untuk generate kode | state 0 tidak generate kode atau bisa hapus saja coding generate codenya
+  } catch (err) {
+    console.error('Generate kode gagal:', err);
+  }
+
+  return { id: result.insertId, table: 'cabang_m' };
+};
+
+// Update data yang sudah ada
+exports.updateData = async (id, data) => {
+  var { start_at, kode, nama, keterangan, id_company_m } = data;
+  id_company_m = id_company_m ?? 0;
+  await queryAsync(
+    'UPDATE cabang_m SET start_at = ?, kode = ?, nama = ?, keterangan = ?, id_company_m = ? WHERE id = ?',
+    [start_at, kode, nama, keterangan,id_company_m, id]
+  );
+  return { id, table: 'cabang_m' };
+};
+
+// Hapus data permanen
+exports.deleteData = async (id) => {
+  await queryAsync('DELETE FROM cabang_m WHERE id = ?', [id]);
+};
+
+// Nonaktifkan data (ubah is_active jadi 0)
+exports.nonaktifData = async (id) => {
+  await queryAsync('UPDATE cabang_m SET is_active = 0 WHERE id = ?', [id]);
+  return { id, table: 'cabang_m' };
+};
+
+// Nonaktifkan data (ubah is_active jadi 0)
+exports.aktifkanData = async (id) => {
+  await queryAsync('UPDATE cabang_m SET is_active = 1 WHERE id = ?', [id]);
+};
+
+//SELECT2
+
+// select2_company_m
+exports.select2_company_m = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.*
+    FROM company_m a
+    WHERE a.is_active = 1
+    ORDER BY a.id ASC
+  `);
+  return { select2_company_m: rows };
+};
