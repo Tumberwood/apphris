@@ -692,14 +692,14 @@
                             <i class="fas fa-bars"></i>
                         </button>
                         <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-${row.id}">
-                            <button class="dropdown-item btnView${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
+                            <button class="dropdown-item btnView btnView${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
                                 <i class="fas fa-eye"></i> View
                             </button>
-                            <button class="dropdown-item btnEdit${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
+                            <button class="dropdown-item btnEdit btnEdit${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
                                 <i class="fas fa-edit"></i> Edit
                             </button>
                             <form action="/${tableName}/nonaktif/${row.id}" method="POST" style="display:inline;">
-                                <button type="submit" class="dropdown-item btnNonaktif text-danger">
+                                <button type="submit" class="dropdown-item btnNonaktif btnNonaktif${capitalize(tableName)} text-danger">
                                     <i class="fas fa-ban"></i> Nonaktif
                                 </button>
                             </form>
@@ -712,6 +712,9 @@
 
     function createChild(config_detail, row, id_menus) {
         const header_tabel = config_detail[0].name;
+        var data_header = row.data();
+
+        //console.log(row.data());
         //console.log(id_menus);
         // Mulai bikin tabs header dan content dinamis
         let tabsHeader = `<ul class="nav nav-tabs" role="tablist">`;
@@ -846,7 +849,13 @@
                 buttons: dtButtons,
                 drawCallback: function(settings) {
                     //hak akses CRUD
-                    getCRUD({{userId}}, {{id_menus_pages}});
+                    if(data_header.is_active == 1) {
+                        getCRUD({{userId}}, {{id_menus_pages}});
+                    } else {
+                        $(`.btnCreate${capitalize(config.name)}`).hide(0 != 0);
+                        $(`.btnEdit${capitalize(config.name)}`).hide(0 != 0);
+                        $(`.btnNonaktif${capitalize(config.name)}`).hide(0 != 0);
+                    }
                 }
             });
         
