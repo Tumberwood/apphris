@@ -103,7 +103,7 @@ exports.menu_navbar = async ({ userId }) => {
 
       SELECT 1
     )
-    ORDER BY a.id ASC
+    ORDER BY a.title ASC
   `, [userId]);
 
   return { menu_navbar: rows };
