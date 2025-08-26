@@ -57,7 +57,7 @@
                     aria-hidden="true"
                   >
                     <div class="modal-dialog" role="document">
-                      <form method="POST" action="/cabang_m" class="modal-content" id="cabang_mForm">
+                      <form method="POST" action="/cabang_m" class="modal-content" id="cabang_mForm" novalidate>
                         <div class="modal-header">
                           <h5 class="modal-title" id="cabang_mModalLabel">Cabang_m</h5>
                           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -86,6 +86,7 @@
                               id="cabang_mKode"
                               class="form-control"
                               required
+                              unique="cabang_m,kode"
                             />
                           </div>
                           
@@ -97,12 +98,13 @@
                               id="cabang_mNama"
                               class="form-control"
                               required
+                              unique="cabang_m,nama"
                             />
                           </div>
                           
                           {{!-- select2 Single --}}
                           <div class="form-group">
-                            <label>Parent Menu</label>
+                            <label>Company</label>
                             <select name="id_company_m" id="cabang_mid_company_m" class="form-control select2bs4" style="width: 100%;" required>
                               <option value=""></option>
                               {{#each select2_company_m}}
