@@ -1,5 +1,19 @@
 <script> 
-    
+    function formatNumber(digit = 2) {
+        return function (value) {
+            let num = parseFloat(value);
+            if (isNaN(num)) return (0).toLocaleString('id-ID', {
+            minimumFractionDigits: digit,
+            maximumFractionDigits: digit
+            });
+            return num.toLocaleString('id-ID', {
+            minimumFractionDigits: digit,
+            maximumFractionDigits: digit
+            });
+        }
+    }
+
+
     function getCRUD(userId, id_menus_pages) {
         $.ajax({
             url: '/api/data/menus_permissions',

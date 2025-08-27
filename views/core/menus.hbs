@@ -42,6 +42,9 @@
                         <th>Dropdown</th>
                         <th>Parent</th>
                         <th>Permissions</th>
+                        <th>Rupiah</th>
+                        <th>Ditagihkan</th>
+                        <th>Catatan</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -61,7 +64,7 @@
                   aria-hidden="true"
                 >
                   <div class="modal-dialog" role="document">
-                    <form method="POST" action="/menus" class="modal-content" id="menusForm">
+                    <form method="POST" action="/menus" class="modal-content" id="menusForm" novalidate>
                       <div class="modal-header">
                         <h5 class="modal-title" id="menusModalLabel">Menus</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -138,6 +141,45 @@
                             class="form-control"
                             rows="3"
                             required
+                          ></textarea>
+                        </div>
+
+                        {{!-- radio --}}
+                        <div class="form-group">
+                          <label>Ditagihkan</label>
+                          <div class="form-check">
+                            <input class="form-check-input" type="radio" name="is_ditagihkan" id="is_ditagihkanNo" value="0">
+                            <label class="form-check-label" for="is_ditagihkanNo">
+                              Tidak
+                            </label>
+                          </div>
+                          <div class="form-check">
+                            <input class="form-check-input" type="radio" name="is_ditagihkan" id="is_ditagihkanYes" value="1">
+                            <label class="form-check-label" for="is_ditagihkanYes">
+                              Ya
+                            </label>
+                          </div>
+                        </div>
+                        
+                        <div class="form-group">
+                          <label>Rupiah</label>
+                          <input
+                            type="number"
+                            name="rupiah"
+                            min="1"
+                            id="menus_dokumenRupiah"
+                            class="form-control"
+                          />
+                        </div>
+                        
+                        {{!-- <Textarea> --}}
+                        <div class="form-group">
+                          <label>Catatan</label>
+                          <textarea
+                            name="catatan"
+                            id="menusCatatan"
+                            class="form-control"
+                            rows="3"
                           ></textarea>
                         </div>
 
@@ -347,7 +389,7 @@
   const configs = [
     {
       name: "menus", //table menus
-      fields: ['title', 'keterangan', 'link', 'icon', 'urutan', 'parent', 'dropdown', 'permissions[]'],
+      fields: ['title', 'keterangan', 'link', 'icon', 'urutan', 'parent', 'dropdown', 'permissions[]', 'rupiah', 'is_ditagihkan', 'catatan'],
       addUrl: "/menus",
       nonaktifUrlPrefix: "/menus/nonaktif/",
       filter: ['SP'],
@@ -366,6 +408,17 @@
         },
         { data: 'parent_name' },
         { data: 'permissions_nama' },
+        //Format Angka
+        {
+          data: 'rupiah',
+          className: 'text-right',
+          render: formatNumber(0) // parameter adalah digit koma
+        },
+        {
+            data: 'is_ditagihkan',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+        { data: 'catatan' },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'

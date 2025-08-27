@@ -128,7 +128,7 @@ exports.getDataById = async (id) => {
 };
 
 exports.insertData = async (data) => {
-  let { start_at, title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+  let { start_at, title, keterangan, link, icon, urutan, parent, dropdown, is_ditagihkan, rupiah, catatan , permissions = [] } = data;
 
   // select2
   if (parent === null || parent === '' || typeof parent === 'undefined') {
@@ -136,8 +136,8 @@ exports.insertData = async (data) => {
   }
 
   const result = await queryAsync(
-    'INSERT INTO menus (start_at, title, keterangan, link, icon, urutan, parent, dropdown) VALUES (?,?,?,?,?,?,?,?)',
-    [start_at, title, keterangan, link, icon, urutan, parent, dropdown]
+    'INSERT INTO menus (start_at, title, keterangan, link, icon, urutan, parent, dropdown, is_ditagihkan, rupiah, catatan ) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+    [start_at, title, keterangan, link, icon, urutan, parent, dropdown, is_ditagihkan, rupiah, catatan ]
   );
 
   const menuId = result.insertId;
@@ -190,7 +190,7 @@ exports.insertData = async (data) => {
 
 // Update menu dan permission-nya
 exports.updateData = async (id, data) => {
-  let { start_at, title, keterangan, link, icon, urutan, parent, dropdown, permissions = [] } = data;
+  let { start_at, title, keterangan, link, icon, urutan, parent, dropdown, is_ditagihkan, rupiah, catatan, permissions = [] } = data;
 
   try {
     if (parent === null || parent === '' || typeof parent === 'undefined') {
@@ -199,8 +199,8 @@ exports.updateData = async (id, data) => {
     
     // Update data menu
     await queryAsync(
-      'UPDATE menus SET start_at = ?, title = ?, keterangan = ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ? WHERE id = ?',
-      [start_at, title, keterangan, link, icon, urutan, parent, dropdown, id]
+      'UPDATE menus SET start_at = ?, title = ?, keterangan = ?, link = ?, icon = ?, urutan = ?, parent = ?, dropdown = ?, is_ditagihkan = ?, rupiah = ?, catatan = ? WHERE id = ?',
+      [start_at, title, keterangan, link, icon, urutan, parent, dropdown, is_ditagihkan, rupiah, catatan, id]
     );
 
     // Ambil data existing permission untuk menu ini
