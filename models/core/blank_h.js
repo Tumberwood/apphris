@@ -14,7 +14,7 @@ function queryAsync(sql, params = []) {
 
 exports.getData = async (data = {}) => {
   const hakakses = await hakakses_user() || [];  // <-- pakai nama lain
-  console.log(hakakses);
+  // console.log(hakakses);
 
   const start_date = data.start_date ? moment(data.start_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;
   const end_date   = data.end_date   ? moment(data.end_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;

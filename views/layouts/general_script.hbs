@@ -95,7 +95,12 @@
 
     // Fungsi init DataTable sesuai filter
     function initDataTable(config) {
-        const nama_table = config.name;
+        var nama_table = config.addUrl || '';          // misal "/users_solusi"
+        if (nama_table.startsWith('/')) {
+            nama_table = nama_table.slice(1);                  // hapus karakter pertama "/"
+        }
+
+        // const nama_table = config.name; 
         const filter = config.filter || [];
         const custom_button_top = config.custom_button_top || [];
         let filter_is_active = '1';
@@ -1422,7 +1427,7 @@ function validateUnique($form) {
             if (!val) allFilled = false;
             data[f] = val;
         });
-
+        
         if (!allFilled) return; // tunggu semua field terisi
 
         // AJAX synchronous supaya bisa validasi sebelum submit
