@@ -13,8 +13,19 @@ function queryAsync(sql, params = []) {
 }
 
 // Ambil semua data aktif
-exports.getData = async () => {
-  const rows = await queryAsync('SELECT * FROM company_m WHERE is_active = 1 ORDER BY id ASC');
+exports.getData = async (data = {}) => {
+  let where = '';
+  if (data.is_active) {
+    where = `WHERE a.is_active IN (${data.is_active})`;
+  }
+
+  const rows = await queryAsync(`
+    SELECT 
+      a.* 
+    FROM company_m as a
+    ${where}
+    ORDER BY a.id ASC
+  `);
   return { company_m_table: rows };
 };
 

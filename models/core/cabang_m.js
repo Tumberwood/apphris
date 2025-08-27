@@ -13,13 +13,19 @@ function queryAsync(sql, params = []) {
 }
 
 // Ambil semua data aktif
-exports.getData = async () => {
+exports.getData = async (data = {}) => {
+  let where = '';
+  if (data.is_active) {
+    where = `WHERE a.is_active IN (${data.is_active})`;
+  }
+
   const rows = await queryAsync(`
   SELECT 
     a.*,
     b.nama company
   FROM cabang_m a
   LEFT JOIN company_m b on b.id = a.id_company_m 
+  ${where}
   ORDER BY a.id ASC
   `);
   return { cabang_m_table: rows };
