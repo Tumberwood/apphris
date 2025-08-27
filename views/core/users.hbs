@@ -178,7 +178,7 @@
                     </div>
                   </div>
                   
-                  <!-- Modal Detail FORM -->
+                  <!-- Modal Detail FORM Company -->
                   <div
                     class="modal fade"
                     id="users_company_mModal"
@@ -252,6 +252,164 @@
                           <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelUsers_company_m">Cancel</button>
                           <button type="submit" class="btn btn-primary" id="btnSubmitUsers_company_m">Update Users_company_m</button>
                           <button type="button" class="btn btn-secondary" id="btnCloseUsers_company_m" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                  <!-- Modal Detail FORM Cabang -->
+                  <div
+                    class="modal fade"
+                    id="users_cabang_mModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="users_cabang_mModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/users_cabang_m/" class="modal-content" id="users_cabang_mForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="users_cabang_mModalLabel">Users_cabang_m</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="users_cabang_mId" />
+
+                            <div class="form-group" hidden>
+                              <label>start_at</label>
+                              <input
+                                type="text"
+                                name="start_at"
+                                id="users_cabang_mstart_at"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="form-group" hidden>
+                              <label>id_users</label>
+                              <input
+                                type="text"
+                                name="id_users"
+                                id="users_cabang_mid_users"
+                                class="form-control"
+                              />
+                            </div>
+                            
+                            {{!-- select2 Single --}}
+                            <div class="form-group">
+                              <label>Cabang</label>
+                              <select name="id_cabang_m" id="usersId_cabang_m" class="form-control select2bs4" style="width: 100%;" 
+                                required unique="users_cabang_m, id_cabang_m, id_users"
+                              >
+
+                                <option value=""></option>
+                                {{#each select2_cabang_m}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            
+
+                            {{!-- <Textarea> --}}
+                            <div class="form-group">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="users_cabang_mKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelUsers_cabang_m">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitUsers_cabang_m">Update Users_cabang_m</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseUsers_cabang_m" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                  <!-- Modal Detail FORM Divisi -->
+                  <div
+                    class="modal fade"
+                    id="users_divisi_mModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="users_divisi_mModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/users_divisi_m/" class="modal-content" id="users_divisi_mForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="users_divisi_mModalLabel">Users_divisi_m</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="users_divisi_mId" />
+
+                            <div class="form-group" hidden>
+                              <label>start_at</label>
+                              <input
+                                type="text"
+                                name="start_at"
+                                id="users_divisi_mstart_at"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="form-group" hidden>
+                              <label>id_users</label>
+                              <input
+                                type="text"
+                                name="id_users"
+                                id="users_divisi_mid_users"
+                                class="form-control"
+                              />
+                            </div>
+                            
+                            {{!-- select2 Single --}}
+                            <div class="form-group">
+                              <label>Divisi</label>
+                              <select name="id_divisi_m" id="usersId_divisi_m" class="form-control select2bs4" style="width: 100%;" 
+                                required unique="users_divisi_m, id_divisi_m, id_users"
+                              >
+
+                                <option value=""></option>
+                                {{#each select2_divisi_m}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            
+
+                            {{!-- <Textarea> --}}
+                            <div class="form-group">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="users_divisi_mKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelUsers_divisi_m">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitUsers_divisi_m">Update Users_divisi_m</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseUsers_divisi_m" data-dismiss="modal">Close</button>
                         </div>
                       </form>
                     </div>
@@ -348,8 +506,7 @@
       ],
     },
 
-    // detail
-    
+    // detail company
     {
       name: "users_company_m",
       title: "Company",
@@ -369,6 +526,49 @@
         },
       ],
     },
+
+    // detail cabang
+    {
+      name: "users_cabang_m",
+      title: "Cabang",
+      fields: ['id_users','id_cabang_m', 'keterangan'],
+      addUrl: "/users_cabang_m",
+      nonaktifUrlPrefix: "/users_cabang_m/nonaktif/",
+      set_focus: 'kode', //Set Focus Form
+      columns_detail: [
+        generateActionDetail('users_cabang_m'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Cabang', data: 'cabang' },
+        { title: 'Keterangan', data: 'keterangan' },
+        { 
+          title: 'Active', 
+          data: 'is_active',
+          render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    },
+
+    // detail divisi
+    {
+      name: "users_divisi_m",
+      title: "Divisi",
+      fields: ['id_users','id_divisi_m', 'keterangan'],
+      addUrl: "/users_divisi_m",
+      nonaktifUrlPrefix: "/users_divisi_m/nonaktif/",
+      set_focus: 'kode', //Set Focus Form
+      columns_detail: [
+        generateActionDetail('users_divisi_m'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Divisi', data: 'divisi' },
+        { title: 'Keterangan', data: 'keterangan' },
+        { 
+          title: 'Active', 
+          data: 'is_active',
+          render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    },
+
   ];
 
   $(function () {

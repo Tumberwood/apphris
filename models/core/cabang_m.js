@@ -102,3 +102,29 @@ exports.select2_company_m = async () => {
   `);
   return { select2_company_m: rows };
 };
+
+// select2_cabang_m
+exports.select2_cabang_m = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.kode, " - ", a.nama) nama
+    FROM cabang_m a
+    WHERE a.is_active = 1
+    ORDER BY a.id ASC
+  `);
+  return { select2_cabang_m: rows };
+};
+
+// select2_divisi_m
+exports.select2_divisi_m = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.kode, " - ", a.nama) nama
+    FROM divisi_m a
+    WHERE a.is_active = 1
+    ORDER BY a.id ASC
+  `);
+  return { select2_divisi_m: rows };
+};
