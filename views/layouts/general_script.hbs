@@ -857,6 +857,7 @@
         // Inisialisasi DataTable untuk setiap tab sesuai config
         configs.forEach((config, idx) => {
             if (idx === 0) return; // skip index 0
+            let filter_is_active_d = '1';
 
             let dtButtons = [
                 {
@@ -869,7 +870,38 @@
                         { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
                         { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
                         { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                        { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                        { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' },
+                        {
+                            extend: 'collection',
+                            text: 'Column Visibility Show Data',
+                            className: 'btn btn-outline-dark btn-sm',
+                            buttons: [
+                                {
+                                    text: 'Show All',
+                                    className: 'dropdown-item',
+                                    action: function (e, dt, node, configBtn) {
+                                        filter_is_active_d = '0,1';
+                                        dt.ajax.reload();
+                                    }
+                                },
+                                {
+                                    text: 'Show Active',
+                                    className: 'dropdown-item',
+                                    action: function (e, dt, node, configBtn) {
+                                        filter_is_active_d = '1';
+                                        dt.ajax.reload();
+                                    }
+                                },
+                                {
+                                    text: 'Show Nonaktif',
+                                    className: 'dropdown-item',
+                                    action: function (e, dt, node, configBtn) {
+                                        filter_is_active_d = '0';
+                                        dt.ajax.reload();
+                                    }
+                                }
+                            ]
+                        }
                     ]
                 }
             ];
@@ -900,6 +932,7 @@
                 data: function(d) {
                     return JSON.stringify({
                         method: `getData`,
+                        is_active: filter_is_active_d,
                         id_header: id_menus
                     });
                 },

@@ -11,12 +11,14 @@ function queryAsync(sql, params = []) {
   });
 }
 
-exports.getData = async ({ id_header }) => {
-
+exports.getData = async ({ id_header, is_active }) => {
+  if (is_active) {
+    where = `WHERE is_active IN (${is_active})`;
+  }
   const sql = `
     SELECT * 
     FROM blank_d 
-    WHERE 1 AND id_blank_h = ? 
+    ${where} AND id_blank_h = ? 
     ORDER BY id ASC
   `;
 
