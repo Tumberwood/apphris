@@ -16,8 +16,16 @@ exports.getData = async (data = {}) => {
   const start_date = data.start_date ? moment(data.start_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;
   const end_date   = data.end_date   ? moment(data.end_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;
 
+  let where = '';
+  if (data.is_active) {
+    where = ` AND is_active IN (${data.is_active})`;
+  }
+
   const rows = await queryAsync(
-    `SELECT * FROM blank_h WHERE 1` +
+    `SELECT 
+      * 
+    FROM blank_h 
+    WHERE 1 ${where}` +
     (start_date && end_date ? ` AND tanggal BETWEEN ? AND ?` : '') +
     ` ORDER BY id ASC`,
     start_date && end_date ? [start_date, end_date] : []

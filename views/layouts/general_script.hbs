@@ -523,6 +523,10 @@
         $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
             e.preventDefault();
             const form = this;
+            
+            // cari table terkait
+            var tableId = $(form).closest('table').attr('id');
+            
             Swal.fire({
                 title: 'Are you sure?',
                 text: "You want to deactivate this data?",
@@ -541,7 +545,7 @@
                             Swal.fire('Success!', 'Data has been deactivated.', 'success');
                             // Reload datatable (ubah selector sesuai kebutuhan)
                             // Contoh: reload semua tables atau spesifik
-                            $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
+                            $(`#${tableId}`).DataTable().ajax.reload(null, false);
                             reloadFooterMarquee();
                             reloadMenuGrid();
                         },
@@ -558,6 +562,10 @@
         $(document).on('submit', 'form[action*="/aktifkan/"]', function (e) {
             e.preventDefault();
             const form = this;
+            
+            // cari table terkait
+            var tableId = $(form).closest('table').attr('id');
+
             Swal.fire({
                 title: 'Are you sure?',
                 text: "You want to activate this data?",
@@ -576,7 +584,7 @@
                             Swal.fire('Success!', 'Data has been activated.', 'success');
                             // Reload datatable (ubah selector sesuai kebutuhan)
                             // Contoh: reload semua tables atau spesifik
-                            $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
+                            $(`#${tableId}`).DataTable().ajax.reload(null, false);
                             reloadFooterMarquee();
                             reloadMenuGrid();
                         },
