@@ -84,6 +84,7 @@
         const nama_table = config.name;
         const filter = config.filter || [];
         const custom_button_top = config.custom_button_top || [];
+        let filter_is_active = '0,1';
 
         // Generate modals dulu
         generateSearchModals(nama_table, filter);
@@ -100,7 +101,38 @@
                     { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
                     { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
                     { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                    { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                    { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' },
+                    {
+                        extend: 'collection',
+                        text: 'Column Visibility Show Data',
+                        className: 'btn btn-outline-dark btn-sm',
+                        buttons: [
+                            {
+                                text: 'Show All',
+                                className: 'dropdown-item',
+                                action: function (e, dt, node, configBtn) {
+                                    filter_is_active = '0,1';
+                                    dt.ajax.reload();
+                                }
+                            },
+                            {
+                                text: 'Show Active',
+                                className: 'dropdown-item',
+                                action: function (e, dt, node, configBtn) {
+                                    filter_is_active = '1';
+                                    dt.ajax.reload();
+                                }
+                            },
+                            {
+                                text: 'Show Nonaktif',
+                                className: 'dropdown-item',
+                                action: function (e, dt, node, configBtn) {
+                                    filter_is_active = '0';
+                                    dt.ajax.reload();
+                                }
+                            }
+                        ]
+                    }
                 ]
             },
         ];
@@ -187,6 +219,7 @@
 
                     return JSON.stringify({
                         method: 'getData',
+                        is_active: filter_is_active,
                         start_date: start_date,
                         end_date: end_date
                     });
