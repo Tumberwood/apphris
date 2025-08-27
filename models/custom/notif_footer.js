@@ -12,8 +12,19 @@ function queryAsync(sql, params = []) {
 }
 
 // Ambil semua data aktif
-exports.getData = async () => {
-  const rows = await queryAsync('SELECT * FROM notif_footer ORDER BY id ASC');
+exports.getData = async (data = {}) => {
+  let where = '';
+  if (data.is_active) {
+    where = `WHERE is_active IN (${data.is_active})`;
+  }
+
+  const rows = await queryAsync(`
+    SELECT 
+    * 
+    FROM notif_footer 
+    ${where} 
+    ORDER BY id ASC
+  `);
   return { notif_footer_table: rows };
 };
 
