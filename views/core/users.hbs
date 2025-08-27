@@ -178,6 +178,85 @@
                     </div>
                   </div>
                   
+                  <!-- Modal Detail FORM -->
+                  <div
+                    class="modal fade"
+                    id="users_company_mModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="users_company_mModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/users_company_m/" class="modal-content" id="users_company_mForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="users_company_mModalLabel">Users_company_m</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="users_company_mId" />
+
+                            <div class="form-group" hidden>
+                              <label>start_at</label>
+                              <input
+                                type="text"
+                                name="start_at"
+                                id="users_company_mstart_at"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="form-group" hidden>
+                              <label>id_users</label>
+                              <input
+                                type="text"
+                                name="id_users"
+                                id="users_company_mid_users"
+                                class="form-control"
+                              />
+                            </div>
+                            
+                            {{!-- select2 Single --}}
+                            <div class="form-group">
+                              <label>Company</label>
+                              <select name="id_company_m" id="usersId_company_m" class="form-control select2bs4" style="width: 100%;" 
+                                required unique="users_company_m, id_company_m, id_users"
+                              >
+
+                                <option value=""></option>
+                                {{#each select2_company_m}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            
+
+                            {{!-- <Textarea> --}}
+                            <div class="form-group">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="users_company_mKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelUsers_company_m">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitUsers_company_m">Update Users_company_m</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseUsers_company_m" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+
                 </div>
               </div>
             </div>
@@ -267,11 +346,33 @@
             render: d => d ? 'Ya' : 'Tidak'
         },
       ],
-    }
+    },
+
+    // detail
+    
+    {
+      name: "users_company_m",
+      title: "Company",
+      fields: ['id_users','id_company_m', 'keterangan'],
+      addUrl: "/users_company_m",
+      nonaktifUrlPrefix: "/users_company_m/nonaktif/",
+      set_focus: 'kode', //Set Focus Form
+      columns_detail: [
+        generateActionDetail('users_company_m'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Company', data: 'company' },
+        { title: 'Keterangan', data: 'keterangan' },
+        { 
+          title: 'Active', 
+          data: 'is_active',
+          render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    },
   ];
 
   $(function () {
-    masterHeader(configs);
+    headerDetailExpand(configs);
 
     const usersTable = $('#usersTable').DataTable();
     usersTable.column(1).visible(false);

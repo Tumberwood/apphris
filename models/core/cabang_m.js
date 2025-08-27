@@ -94,7 +94,8 @@ exports.aktifkanData = async (id) => {
 exports.select2_company_m = async () => {
   const rows = await queryAsync(`
     SELECT 
-      a.*
+      a.id,
+      a.nama
     FROM company_m a
     WHERE a.is_active = 1
     ORDER BY a.id ASC

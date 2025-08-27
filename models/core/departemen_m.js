@@ -84,17 +84,3 @@ exports.nonaktifData = async (id) => {
 exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE departemen_m SET is_active = 1 WHERE id = ?', [id]);
 };
-
-//SELECT2
-
-// select2_company_m
-exports.select2_company_m = async () => {
-  const rows = await queryAsync(`
-    SELECT 
-      a.*
-    FROM company_m a
-    WHERE a.is_active = 1
-    ORDER BY a.id ASC
-  `);
-  return { select2_company_m: rows };
-};

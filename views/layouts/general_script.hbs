@@ -1416,8 +1416,9 @@ function validateUnique($form) {
         let allFilled = true;
         let data = { id_transaksi };
         fields.forEach(f => {
+            f = f.trim();
             const $f = $form.find(`[name="${f}"]`);
-            const val = $f.val().trim();
+            const val = $f.val();
             if (!val) allFilled = false;
             data[f] = val;
         });
