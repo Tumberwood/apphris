@@ -414,6 +414,244 @@
                       </form>
                     </div>
                   </div>
+                  
+                  <!-- Modal Detail FORM Departemen -->
+                  <div
+                    class="modal fade"
+                    id="users_departemen_mModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="users_departemen_mModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/users_departemen_m/" class="modal-content" id="users_departemen_mForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="users_departemen_mModalLabel">Users_departemen_m</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="users_departemen_mId" />
+
+                            <div class="form-group" hidden>
+                              <label>start_at</label>
+                              <input
+                                type="text"
+                                name="start_at"
+                                id="users_departemen_mstart_at"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="form-group" hidden>
+                              <label>id_users</label>
+                              <input
+                                type="text"
+                                name="id_users"
+                                id="users_departemen_mid_users"
+                                class="form-control"
+                              />
+                            </div>
+                            
+                            {{!-- select2 Single --}}
+                            <div class="form-group">
+                              <label>Departemen</label>
+                              <select name="id_departemen_m" id="usersId_departemen_m" class="form-control select2bs4" style="width: 100%;" 
+                                required unique="users_departemen_m, id_departemen_m, id_users"
+                              >
+
+                                <option value=""></option>
+                                {{#each select2_departemen_m}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            
+
+                            {{!-- <Textarea> --}}
+                            <div class="form-group">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="users_departemen_mKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelUsers_departemen_m">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitUsers_departemen_m">Update Users_departemen_m</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseUsers_departemen_m" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                  <!-- Modal Detail FORM Jabatan -->
+                  <div
+                    class="modal fade"
+                    id="users_jabatan_mModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="users_jabatan_mModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/users_jabatan_m/" class="modal-content" id="users_jabatan_mForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="users_jabatan_mModalLabel">Users_jabatan_m</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="users_jabatan_mId" />
+
+                            <div class="form-group" hidden>
+                              <label>start_at</label>
+                              <input
+                                type="text"
+                                name="start_at"
+                                id="users_jabatan_mstart_at"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="form-group" hidden>
+                              <label>id_users</label>
+                              <input
+                                type="text"
+                                name="id_users"
+                                id="users_jabatan_mid_users"
+                                class="form-control"
+                              />
+                            </div>
+                            
+                            {{!-- select2 Single --}}
+                            <div class="form-group">
+                              <label>Jabatan</label>
+                              <select name="id_jabatan_m" id="usersId_jabatan_m" class="form-control select2bs4" style="width: 100%;" 
+                                required unique="users_jabatan_m, id_jabatan_m, id_users"
+                              >
+
+                                <option value=""></option>
+                                {{#each select2_jabatan_m}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            
+
+                            {{!-- <Textarea> --}}
+                            <div class="form-group">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="users_jabatan_mKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelUsers_jabatan_m">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitUsers_jabatan_m">Update Users_jabatan_m</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseUsers_jabatan_m" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+
+                  
+                  <!-- Modal Detail FORM Level -->
+                  <div
+                    class="modal fade"
+                    id="users_level_mModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="users_level_mModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/users_level_m/" class="modal-content" id="users_level_mForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="users_level_mModalLabel">Users_level_m</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="users_level_mId" />
+
+                            <div class="form-group" hidden>
+                              <label>start_at</label>
+                              <input
+                                type="text"
+                                name="start_at"
+                                id="users_level_mstart_at"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="form-group" hidden>
+                              <label>id_users</label>
+                              <input
+                                type="text"
+                                name="id_users"
+                                id="users_level_mid_users"
+                                class="form-control"
+                              />
+                            </div>
+                            
+                            {{!-- select2 Single --}}
+                            <div class="form-group">
+                              <label>Level</label>
+                              <select name="id_level_m" id="usersId_level_m" class="form-control select2bs4" style="width: 100%;" 
+                                required unique="users_level_m, id_level_m, id_users"
+                              >
+
+                                <option value=""></option>
+                                {{#each select2_level_m}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            
+
+                            {{!-- <Textarea> --}}
+                            <div class="form-group">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="users_level_mKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelUsers_level_m">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitUsers_level_m">Update Users_level_m</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseUsers_level_m" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
 
                 </div>
               </div>
@@ -569,6 +807,68 @@
       ],
     },
 
+    // detail departemen
+    {
+      name: "users_departemen_m",
+      title: "Departemen",
+      fields: ['id_users','id_departemen_m', 'keterangan'],
+      addUrl: "/users_departemen_m",
+      nonaktifUrlPrefix: "/users_departemen_m/nonaktif/",
+      set_focus: 'kode', //Set Focus Form
+      columns_detail: [
+        generateActionDetail('users_departemen_m'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Departemen', data: 'departemen' },
+        { title: 'Keterangan', data: 'keterangan' },
+        { 
+          title: 'Active', 
+          data: 'is_active',
+          render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    },
+
+    // detail jabatan
+    {
+      name: "users_jabatan_m",
+      title: "Jabatan",
+      fields: ['id_users','id_jabatan_m', 'keterangan'],
+      addUrl: "/users_jabatan_m",
+      nonaktifUrlPrefix: "/users_jabatan_m/nonaktif/",
+      set_focus: 'kode', //Set Focus Form
+      columns_detail: [
+        generateActionDetail('users_jabatan_m'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Jabatan', data: 'jabatan' },
+        { title: 'Keterangan', data: 'keterangan' },
+        { 
+          title: 'Active', 
+          data: 'is_active',
+          render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    },
+    
+    // detail level
+    {
+      name: "users_level_m",
+      title: "Level",
+      fields: ['id_users','id_level_m', 'keterangan'],
+      addUrl: "/users_level_m",
+      nonaktifUrlPrefix: "/users_level_m/nonaktif/",
+      set_focus: 'kode', //Set Focus Form
+      columns_detail: [
+        generateActionDetail('users_level_m'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Level', data: 'level' },
+        { title: 'Keterangan', data: 'keterangan' },
+        { 
+          title: 'Active', 
+          data: 'is_active',
+          render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    },
   ];
 
   $(function () {

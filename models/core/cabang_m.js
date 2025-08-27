@@ -128,3 +128,42 @@ exports.select2_divisi_m = async () => {
   `);
   return { select2_divisi_m: rows };
 };
+
+// select2_departemen_m
+exports.select2_departemen_m = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.kode, " - ", a.nama) nama
+    FROM departemen_m a
+    WHERE a.is_active = 1
+    ORDER BY a.id ASC
+  `);
+  return { select2_departemen_m: rows };
+};
+
+// select2_jabatan_m
+exports.select2_jabatan_m = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.kode, " - ", a.nama) nama
+    FROM jabatan_m a
+    WHERE a.is_active = 1
+    ORDER BY a.id ASC
+  `);
+  return { select2_jabatan_m: rows };
+};
+
+// select2_level_m
+exports.select2_level_m = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.kode, " - ", a.nama) nama
+    FROM level_m a
+    WHERE a.is_active = 1
+    ORDER BY a.id ASC
+  `);
+  return { select2_level_m: rows };
+};
