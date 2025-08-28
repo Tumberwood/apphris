@@ -347,7 +347,7 @@
     $('#pegawai_mModal').on('shown.bs.modal', function () {
       let dataAll = $(this).data('dataAll');
       let mode = $(this).data('mode');
-      console.log("Data-all dari openModal:", dataAll, "Mode:", mode);
+      //console.log("Data-all dari openModal:", dataAll, "Mode:", mode);
 
       // Misal untuk select2 atasan
       var select2_pegawai_m = {{{json select2_pegawai_m}}};
@@ -362,11 +362,13 @@
           options += `<option value="${p.id}">${p.nama}</option>`;
         }
       });
+
       select_al.html(options);
       select_al.val(current_al).trigger('change');
 
       var select_atl = $('#pegawai_mid_pegawai_m_atasan_tl');
-      var current_atl = dataAll.pegawai_mid_pegawai_m_atasan_tl;
+      var current_atl = dataAll.id_pegawai_m_atasan_tl;
+      //console.log(current_atl);
 
       options = '<option value="0"></option>';
       select2_pegawai_m.forEach(p => {
