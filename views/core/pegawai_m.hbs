@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <table id="pegawai_mTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
+                        <th>ID</th>
+                        <th>NRP</th>
+                        <th>Nama</th>
+                        <th>No KTP</th>
+                        <th>Atasan Langsung</th>
+                        <th>Atasan Tidak Langsung</th>
+                        <th>Company</th>
+                        <th>Cabang</th>
+                        <th>Divisi</th>
+                        <th>Departemen</th>
+                        <th>Jabatan</th>
+                        <th>Level</th>
+                        <th>Aktif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+
+                  <!-- Modal Tunggal untuk View & Edit Pegawai_m -->
+                  <div class="modal fade" id="pegawai_mModal" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false" aria-labelledby="pegawai_mModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-xl" role="document">
+                      <form method="POST" action="/pegawai_m" class="modal-content" id="pegawai_mForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="pegawai_mModalLabel">Pegawai_m</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="pegawai_mId" />
+
+                          <!-- Nav Tabs -->
+                          <ul class="nav nav-tabs" id="tabFormNav" role="tablist">
+                            <li class="nav-item">
+                              <a class="nav-link active" id="tab-data-tab" data-toggle="tab" href="#tab-data" role="tab" aria-controls="tab-data" aria-selected="true">
+                                Profile
+                              </a>
+                            </li>
+                            <li class="nav-item">
+                              <a class="nav-link" id="tab-dokumen-tab" data-toggle="tab" href="#tab-dokumen" role="tab" aria-controls="tab-dokumen" aria-selected="false">
+                                Dokumen
+                              </a>
+                            </li>
+                            <li class="nav-item">
+                              <a class="nav-link" id="tab-lainnya-tab" data-toggle="tab" href="#tab-lainnya" role="tab" aria-controls="tab-lainnya" aria-selected="false">
+                                Lainnya
+                              </a>
+                            </li>
+                          </ul>
+
+                          <!-- Tab Content -->
+                          <div class="tab-content pt-3" id="tabFormContent">
+                            <!-- TAB 1 -->
+                            <div class="tab-pane fade show active" id="tab-data" role="tabpanel" aria-labelledby="tab-data-tab">
+                              
+                              <div class="form-group" hidden>
+                                <label>start_at</label>
+                                <input
+                                  type="text"
+                                  name="start_at"
+                                  id="pegawai_mstart_at"
+                                  class="form-control"
+                                />
+                              </div>
+
+                              <div class="form-group">
+                                <label>NRP</label>
+                                <input
+                                  type="text"
+                                  name="kode"
+                                  id="pegawai_mKode"
+                                  class="form-control"
+                                  required
+                                  unique="pegawai_m,kode"
+                                />
+                              </div>
+
+                              <div class="form-group">
+                                <label>Nama</label>
+                                <input
+                                  type="text"
+                                  name="nama"
+                                  id="pegawai_mNama"
+                                  class="form-control"
+                                  required
+                                  unique="pegawai_m,nama"
+                                />
+                              </div>
+
+                            </div>
+
+                            <!-- TAB 2 -->
+                            <div class="tab-pane fade" id="tab-dokumen" role="tabpanel" aria-labelledby="tab-dokumen-tab">
+                              
+                              <div class="form-group">
+                                <label>No KTP</label>
+                                <input
+                                  type="text"
+                                  name="no_ktp"
+                                  id="pegawai_mNo_ktp"
+                                  class="form-control"
+                                  required
+                                />
+                              </div>
+
+                              {{!-- INPUTAN KANAN KIRI --}}
+                              <div class="form-row">
+                                <!-- Company -->
+                                <div class="form-group col-md-6">
+                                  <label>Company</label>
+                                  <select name="id_company_m" id="pegawai_mId_company_m" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_company_m}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <!-- Cabang -->
+                                <div class="form-group col-md-6">
+                                  <label>Cabang</label>
+                                  <select name="id_cabang_m" id="pegawai_mId_cabang_m" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_cabang_m}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+
+                              {{!-- INPUTAN KANAN KIRI --}}
+                              <div class="form-row">
+                                <!-- Jabatan -->
+                                <div class="form-group col-md-6">
+                                  <label>Jabatan</label>
+                                  <select name="id_jabatan_m" id="pegawai_mId_jabatan_m" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_jabatan_m}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <!-- Departemen -->
+                                <div class="form-group col-md-6">
+                                  <label>Departemen</label>
+                                  <select name="id_departemen_m" id="pegawai_mId_departemen_m" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_departemen_m}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+
+                              {{!-- INPUTAN KANAN KIRI --}}
+                              <div class="form-row">
+                                <!-- Divisi -->
+                                <div class="form-group col-md-6">
+                                  <label>Divisi</label>
+                                  <select name="id_divisi_m" id="pegawai_mId_divisi_m" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_divisi_m}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <!-- Level -->
+                                <div class="form-group col-md-6">
+                                  <label>Level</label>
+                                  <select name="id_level_m" id="pegawai_mId_level_m" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_level_m}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+
+                              {{!-- INPUTAN KANAN KIRI --}}
+                              <div class="form-row">
+                                <!-- Atasan Langsung -->
+                                <div class="form-group col-md-6">
+                                  <label>Atasan Langsung</label>
+                                  <select name="id_pegawai_m_atasan_l" id="pegawai_mid_pegawai_m_atasan_l" class="form-control select2bs4" style="width: 100%;">
+                                    <option value="0"></option>
+                                    {{#each select2_pegawai_m}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <!-- Atasan Tidak Langsung -->
+                                <div class="form-group col-md-6">
+                                  <label>Atasan Tidak Langsung</label>
+                                  <select name="id_pegawai_m_atasan_tl" id="pegawai_mid_pegawai_m_atasan_tl" class="form-control select2bs4" style="width: 100%;">
+                                    <option value="0"></option>
+                                    {{#each select2_pegawai_m}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+
+                            </div>
+
+                            <!-- TAB 3 -->
+                            <div class="tab-pane fade" id="tab-lainnya" role="tabpanel" aria-labelledby="tab-lainnya-tab">
+                              <div class="form-group">
+                                <label>Keterangan</label>
+                                <textarea
+                                  name="keterangan"
+                                  id="pegawai_mKeterangan"
+                                  class="form-control"
+                                  rows="3"
+                                  required
+                                ></textarea>
+                              </div>
+                            </div>
+
+                          </div>
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelPegawai_m">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitPegawai_m">Update Pegawai_m</button>
+                          <button type="button" class="btn btn-secondary" id="btnClosePegawai_m" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  //Definisikan nama tabel dan field inputan
+  const configs = [
+    {
+      name: "pegawai_m", //table pegawai_m
+      fields: ['nama', 'kode', 'keterangan', 'id_company_m', 'id_cabang_m', 'id_jabatan_m', 'id_departemen_m', 'id_divisi_m', 'id_level_m', 'id_pegawai_m_atasan_l', 'id_pegawai_m_atasan_tl', 'no_ktp'], //fieldnya
+      addUrl: "/pegawai_m",
+      nonaktifUrlPrefix: "/pegawai_m/nonaktif/",
+      set_focus: 'kode', //Set Focus Form
+      columns: 
+      [
+        { data: 'id', visible: false },
+        { data: 'kode' },
+        { data: 'nama' },
+        { data: 'no_ktp' },
+        { data: 'atasan_l' },
+        { data: 'atasan_tl' },
+        { data: 'company' },
+        { data: 'cabang' },
+        { data: 'divisi' },
+        { data: 'departemen' },
+        { data: 'jabatan' },
+        { data: 'level' },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        }
+      ],
+    }
+  ];
+
+  $(function () {
+    masterHeader(configs)
+    
+  });
+</script>
+
+</body>
+</html>
