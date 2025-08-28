@@ -217,27 +217,23 @@
                                 </div>
                               </div>
 
-                              {{!-- INPUTAN KANAN KIRI --}}
+                              {{!-- SELECT 2 SPESIAL --}}
                               <div class="form-row">
                                 <!-- Atasan Langsung -->
                                 <div class="form-group col-md-6">
                                   <label>Atasan Langsung</label>
                                   <select name="id_pegawai_m_atasan_l" id="pegawai_mid_pegawai_m_atasan_l" class="form-control select2bs4" style="width: 100%;">
                                     <option value="0"></option>
-                                    {{#each select2_pegawai_m}}
-                                      <option value="{{this.id}}">{{this.nama}}</option>
-                                    {{/each}}
+                                   
                                   </select>
+
                                 </div>
 
                                 <!-- Atasan Tidak Langsung -->
                                 <div class="form-group col-md-6">
                                   <label>Atasan Tidak Langsung</label>
                                   <select name="id_pegawai_m_atasan_tl" id="pegawai_mid_pegawai_m_atasan_tl" class="form-control select2bs4" style="width: 100%;">
-                                    <option value="0"></option>
-                                    {{#each select2_pegawai_m}}
-                                      <option value="{{this.id}}">{{this.nama}}</option>
-                                    {{/each}}
+                                    <option value="0"></option>}
                                   </select>
                                 </div>
                               </div>
@@ -319,9 +315,69 @@
     }
   ];
 
+      var select2_pegawai_m = {{{json select2_pegawai_m}}};
+      var kode = $(this).find('input[name="kode"]').val();
+
+      var select_al = document.getElementById('pegawai_mid_pegawai_m_atasan_l');
+      // buat string HTML dulu
+      var options = '<option value="0"></option>'; // default
+      select2_pegawai_m.forEach(p => {
+          if (p.kode !== kode) {
+              options += `<option value="${p.id}">${p.nama}</option>`;
+          }
+      });
+      // masukkan sekaligus
+      select_al.innerHTML = options;
+
+      var select_atl = document.getElementById('pegawai_mid_pegawai_m_atasan_tl');
+      // buat string HTML dulu
+      var options = '<option value="0"></option>'; // default
+      select2_pegawai_m.forEach(p => {
+          if (p.kode !== kode) {
+              options += `<option value="${p.id}">${p.nama}</option>`;
+          }
+      });
+      // masukkan sekaligus
+      select_atl.innerHTML = options;
+
   $(function () {
+
     masterHeader(configs)
     
+    $('#pegawai_mModal').on('shown.bs.modal', function () {
+      let dataAll = $(this).data('dataAll');
+      let mode = $(this).data('mode');
+      console.log("Data-all dari openModal:", dataAll, "Mode:", mode);
+
+      // Misal untuk select2 atasan
+      var select2_pegawai_m = {{{json select2_pegawai_m}}};
+      var kode = dataAll.kode;
+
+      var select_al = $('#pegawai_mid_pegawai_m_atasan_l');
+      var current_al = dataAll.id_pegawai_m_atasan_l;
+
+      var options = '<option value="0"></option>';
+      select2_pegawai_m.forEach(p => {
+        if (p.kode !== kode) {
+          options += `<option value="${p.id}">${p.nama}</option>`;
+        }
+      });
+      select_al.html(options);
+      select_al.val(current_al).trigger('change');
+
+      var select_atl = $('#pegawai_mid_pegawai_m_atasan_tl');
+      var current_atl = dataAll.pegawai_mid_pegawai_m_atasan_tl;
+
+      options = '<option value="0"></option>';
+      select2_pegawai_m.forEach(p => {
+        if (p.kode !== kode) {
+          options += `<option value="${p.id}">${p.nama}</option>`;
+        }
+      });
+      select_atl.html(options);
+      select_atl.val(current_atl).trigger('change');
+    });
+
   });
 </script>
 

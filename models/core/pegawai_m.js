@@ -143,7 +143,8 @@ exports.select2_pegawai_m = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.id,
-      a.nama
+      a.nama,
+      a.kode
     FROM pegawai_m a
     WHERE a.is_active = 1
     ORDER BY a.id ASC
