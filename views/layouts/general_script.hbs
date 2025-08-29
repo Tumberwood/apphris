@@ -226,6 +226,7 @@
             }
             : false;
 
+        var param_data = config.param_data || {};
         // Init DataTable
         const table = $(config.tableSelector).DataTable({
             ajax: {
@@ -240,7 +241,8 @@
                         method: 'getData',
                         is_active: filter_is_active,
                         start_date: start_date,
-                        end_date: end_date
+                        end_date: end_date,
+                        ...param_data
                     });
                 },
                 dataSrc: `data.${nama_table}_table`
