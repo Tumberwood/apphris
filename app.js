@@ -148,13 +148,8 @@ app.use((req, res, next) => {
 
 // Pasang AsyncLocalStorage middleware, supaya setiap request punya context terpisah
 app.use((req, res, next) => {
-  // asyncLocalStorage.run(new Map(), () => {
-  //   asyncLocalStorage.getStore().set('userId', req.session.userId || null);
-  //   next();
-  // });
   asyncLocalStorage.run(new Map(), () => {
-    const store = asyncLocalStorage.getStore();
-    if (store) store.set('userId', req.session.userId || null);
+    asyncLocalStorage.getStore().set('userId', req.session.userId || null);
     next();
   });
   
