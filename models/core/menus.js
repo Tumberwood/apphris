@@ -127,7 +127,7 @@ exports.getDataById = async (id) => {
   return rows[0];
 };
 
-exports.insertData = async (data) => {
+exports.insertData = async (data, userId) => {
   let { start_at, title, keterangan, link, icon, urutan, parent, dropdown, is_ditagihkan, rupiah, catatan , permissions = [] } = data;
 
   // select2

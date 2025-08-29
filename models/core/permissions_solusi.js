@@ -55,7 +55,7 @@ exports.getDataById = async (id) => {
   return rows[0];
 };
 // Insert new data
-exports.insertData = async (data) => {
+exports.insertData = async (data, userId) => {
   const { is_solusi, start_at,nama, menus = [] } = data;
 
   try {

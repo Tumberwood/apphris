@@ -34,7 +34,7 @@ exports.getDataById = async (id) => {
 };
 
 // Insert data baru
-exports.insertData = async (data) => {
+exports.insertData = async (data, userId) => {
   const { start_at, id_menus, mode, keterangan, digit, separator, reset_by, prefix } = data;
   const result = await queryAsync(
     'INSERT INTO menus_dokumen (start_at, id_menus, mode, keterangan, digit, `separator`, reset_by, prefix) VALUES (?,?,?,?,?,?,?,?)',

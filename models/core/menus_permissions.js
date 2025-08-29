@@ -66,7 +66,7 @@ exports.getCRUD = async ({ id_users, id_menus_pages }) => {
 };
 
 // Insert data baru
-exports.insertData = async (data) => {
+exports.insertData = async (data, userId) => {
   const { id_blank_h, kode, keterangan, nama } = data;
   const result = await queryAsync(
     'INSERT INTO blank_d (id_blank_h, kode, keterangan, nama) VALUES (?,?,?,?)',

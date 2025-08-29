@@ -44,9 +44,8 @@ exports.getDataById = async (id) => {
 };
 
 // Insert data baru
-exports.insertData = async (data) => {
+exports.insertData = async (data, userId) => {
   var { start_at, kode, nama, tanggal, keterangan } = data;
-  const userId = getUserId() || 0;
   const tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
 
   const result = await queryAsync(

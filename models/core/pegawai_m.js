@@ -52,7 +52,7 @@ exports.getDataById = async (id) => {
 };
 
 // Insert data baru dan generate kode otomatis
-exports.insertData = async (data) => {
+exports.insertData = async (data, userId) => {
   var { start_at, id_company_m, id_cabang_m, id_jabatan_m, id_departemen_m, id_divisi_m, id_level_m, id_pegawai_m_atasan_l, id_pegawai_m_atasan_tl, no_ktp, kode, nama, keterangan } = data;
   var userId = getUserId() || 0;
   console.log(userId);

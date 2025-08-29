@@ -29,7 +29,7 @@ exports.getDataById = async (id) => {
 };
 
 // Insert data baru dan generate max_failed_login otomatis
-exports.insertData = async (data) => {
+exports.insertData = async (data, userId) => {
   const { start_at, max_failed_login, nama, blokir_login } = data;
 
   // 1. Insert data dulu

@@ -38,9 +38,8 @@ exports.getDataById = async (id) => {
 };
 
 // Insert data baru
-exports.insertData = async (data) => {
+exports.insertData = async (data, userId) => {
   var { id_users, start_at, id_cabang_m, keterangan} = data;
-  const userId = getUserId() || 0;
   const result = await queryAsync(
     'INSERT INTO users_cabang_m (created_by, id_users, start_at, id_cabang_m, keterangan) VALUES (?,?,?,?,?)',
     [userId, id_users, start_at, id_cabang_m, keterangan]

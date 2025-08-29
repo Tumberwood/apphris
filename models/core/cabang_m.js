@@ -38,9 +38,8 @@ exports.getDataById = async (id) => {
 };
 
 // Insert data baru dan generate kode otomatis
-exports.insertData = async (data) => {
+exports.insertData = async (data, userId) => {
   var { start_at, kode, nama, keterangan, id_company_m } = data;
-  const userId = getUserId() || 0;
   id_company_m = id_company_m ?? 0;
 
   // 1. Insert data dulu

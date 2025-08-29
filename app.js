@@ -562,11 +562,11 @@ app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
     let resultObj = null;
 
     if (id && typeof model.updateData === 'function') {
-      resultObj = await model.updateData(id, data);
+      resultObj = await model.updateData(id, data, res.locals.userId);
       insertedOrUpdatedId = id;
       actionType = 'EDIT';
     } else if (typeof model.insertData === 'function') {
-      resultObj = await model.insertData(data);
+      resultObj = await model.insertData(data, res.locals.userId);
       insertedOrUpdatedId = resultObj?.id || insertedOrUpdatedId;
       actionType = 'CREATE';
     } else {
