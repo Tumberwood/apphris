@@ -40,7 +40,7 @@ exports.getData = async (data = {}) => {
     FROM task_list_d a
     INNER JOIN task_list_h b ON b.id = a.id_task_list_h
     INNER JOIN users c ON c.id = a.created_by
-    WHERE a.is_active = 1 ${where}` +
+    WHERE a.is_active = 1 AND b.is_active = 1 ${where}` +
     (start_date && end_date ? ` AND a.tanggal BETWEEN ? AND ?` : '') +
     ` ORDER BY a.id ASC`,
     start_date && end_date ? [start_date, end_date] : []
