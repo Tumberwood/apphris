@@ -25,7 +25,7 @@ exports.getData = async () => {
   `);
 
   // Ambil semua menus aktif
-  const menus = await queryAsync(`SELECT * FROM menus WHERE is_active = 1 ORDER BY id ASC
+  const menus = await queryAsync(`SELECT * FROM menus WHERE is_active = 1 ORDER BY title ASC
   `);
 
   // Ambil relasi menus_permissions

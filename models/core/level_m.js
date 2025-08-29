@@ -37,13 +37,13 @@ exports.getDataById = async (id) => {
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data) => {
-  var { start_at, kode, nama, keterangan } = data;
+  var { start_at, urutan, kode, nama, keterangan } = data;
   const userId = getUserId() || 0;
 
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO level_m (created_by, start_at, kode, nama, keterangan) VALUES (?,?,?,?,?)',
-    [userId, start_at, kode || '', nama, keterangan]
+    'INSERT INTO level_m (created_by, start_at, urutan, kode, nama, keterangan) VALUES (?,?,?,?,?,?)',
+    [userId, start_at, urutan, kode || '', nama, keterangan]
   );
   const insertId = result.insertId;
   
@@ -60,11 +60,11 @@ exports.insertData = async (data) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  var { start_at, kode, nama, keterangan } = data;
+  var { start_at, urutan, kode, nama, keterangan } = data;
   
   await queryAsync(
-    'UPDATE level_m SET start_at = ?, kode = ?, nama = ?, keterangan = ? WHERE id = ?',
-    [start_at, kode, nama, keterangan, id]
+    'UPDATE level_m SET start_at = ?, urutan = ?, kode = ?, nama = ?, keterangan = ? WHERE id = ?',
+    [start_at, urutan, kode, nama, keterangan, id]
   );
   return { id, table: 'level_m' };
 };
