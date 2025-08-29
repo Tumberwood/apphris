@@ -19,16 +19,19 @@ class ActivityLogger {
       // Ambil start_on dari field start_at
       if (kode == "NONAKTIF" || kode == "ACTIVATE") {
         // start_on = now() juga kalau Nonaktif
-        startOn = moment();
+        startOn = moment().utcOffset(7);
       } else {
         // Ambil start_on dari field start_at
-        startOn = dataRows && dataRows.start_at ? moment(dataRows.start_at) : null;
+        // startOn = dataRows && dataRows.start_at ? moment(dataRows.start_at) : null;
+
+        startOn = dataRows && dataRows.start_at ? moment(dataRows.start_at).utcOffset(7) : null;
       }
 
-      const finishOn = moment(); // sekarang
+      const finishOn = moment().utcOffset(7); // sekarang
 
       // Hitung durasi_detik
-      const durasiDetik = startOn ? finishOn.diff(startOn, 'seconds') : null;
+      var durasiDetik = startOn ? finishOn.diff(startOn, 'seconds') : null;
+      durasiDetik = Math.max(durasiDetik, 0);
 
       // Gabungkan keterangan manual dan data json
       const fullKeterangan = keterangan

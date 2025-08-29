@@ -671,7 +671,7 @@
                 // Set start_at ke tanggal sekarang
                 const $startAt = $form.find('input[name="start_at"]');
                 if ($startAt.length && !$startAt.val()) { // kalau belum ada value
-                    start_at = moment().format('YYYY-MM-DD HH:mm:ss'); 
+                    start_at = moment().utcOffset(7).format('YYYY-MM-DD HH:mm:ss'); 
                     $startAt.val(start_at);
                 }
 
