@@ -746,8 +746,8 @@ app.use((err, req, res, next) => {
 });
 
 // Jalankan server
-app.listen(5000, () => {
-  console.log('Server berjalan di http://localhost:5000');
+app.listen(5001, () => {
+  console.log('Server berjalan di http://localhost:5001');
 });
 
 // const PORT = process.env.PORT || 500; // Passenger akan set PORT

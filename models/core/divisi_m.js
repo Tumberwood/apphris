@@ -61,7 +61,7 @@ exports.insertData = async (data) => {
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
   var { start_at, kode, nama, keterangan } = data;
-  id_company_m = id_company_m ?? 0;
+  
   await queryAsync(
     'UPDATE divisi_m SET start_at = ?, kode = ?, nama = ?, keterangan = ? WHERE id = ?',
     [start_at, kode, nama, keterangan, id]
