@@ -248,6 +248,7 @@
                 dataSrc: `data.${nama_table}_table`
             },
             columns: config.columns,
+            scrollX: true,
             pageLength: 10,
             lengthMenu: [5, 10, 25, 50, 100],
             order: config.order ? config.order : [[1, 'asc']],
@@ -849,7 +850,7 @@
                 <div class="panel-body">
                     <div id="${tableId}Container">
                         <div class="table-responsive">
-                            <table class="table table-striped table-hover table-bordered display" style="width:100%" id="${tableId}"></table>
+                            <table class="table table-striped table-hover table-bordered display" style="width:auto; table-layout:auto;" id="${tableId}"></table>
                         </div>
                     </div>
                 </div>
@@ -967,7 +968,7 @@
                 ],
                 pageLength: 10,
                 lengthMenu: [5, 10, 25, 50, 100],
-                order: [[1, 'asc']],
+                order: config.order ? config.order : [[1, 'asc']],
                 dom:
                 "<'row mb-2'<'col-sm-6'l>>" +
                 "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
