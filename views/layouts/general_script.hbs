@@ -1350,7 +1350,12 @@ function validateForm($form) {
         if ($input.is(':checkbox, :radio')) {
             hasValue = $(`input[name="${$input.attr('name')}"]:checked`).length > 0;
         } else if ($input.is('select')) {
-            hasValue = val !== null && val.length > 0;
+            //hasValue = val !== null && val.length > 0;
+             if ($input.hasClass('select2-hidden-accessible')) {
+                hasValue = val !== null && val.length > 0 && val !== '0';
+            } else {
+                hasValue = val !== null && val.length > 0;
+            }
         } else if (typeof val === 'string') {
             val = val.trim();
             hasValue = val !== '';
