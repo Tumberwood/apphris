@@ -341,8 +341,17 @@
         );
 
         config.fields.forEach(field => {
-            let value = data[field] != null ? data[field].toString() : '';
+            // let value = data[field] != null ? data[field].toString() : '';
+            // const $input = $form.find(`[name="${field}"]`);
             const $input = $form.find(`[name="${field}"]`);
+            let value;
+
+            if ($input.attr('type') == 'number') {
+                // kalau input number dan data[field] kosong/null → set 0
+                value = data[field] != null ? data[field] : 0;
+            } else {
+                value = data[field] != null ? data[field].toString() : '';
+            }
 
             //Required auto dikasih bintang
             $form.find(":input").each(function() {
