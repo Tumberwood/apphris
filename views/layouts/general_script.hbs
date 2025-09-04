@@ -115,11 +115,36 @@
                 text: '<i class="fas fa-bars"></i>',
                 className: 'btn btn-secondary btn-sm',
                 buttons: [
-                    { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                    { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                    { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                    { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                    { extend: 'print', className: 'btn btn-outline-info btn-sm' },
+                    { 
+                        extend: 'copy', 
+                        className: 'btn btn-outline-primary btn-sm',
+                        exportOptions: {
+                            columns: function(idx, data, node) {
+                                return idx >= 2; // hanya kolom index 2 ke atas
+                            }
+                        }
+                    },
+                    { 
+                        extend: 'csv', 
+                        className: 'btn btn-outline-success btn-sm',
+                        exportOptions: {
+                            columns: function(idx) { return idx >= 2; }
+                        }
+                    },
+                    { 
+                        extend: 'excel', 
+                        className: 'btn btn-outline-success btn-sm',
+                        exportOptions: {
+                            columns: function(idx) { return idx >= 2; }
+                        }
+                    },
+                    { 
+                        extend: 'pdf', 
+                        className: 'btn btn-outline-danger btn-sm',
+                        exportOptions: {
+                            columns: function(idx) { return idx >= 2; }
+                        }
+                    },
                     { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' },
                     {
                         extend: 'collection',
@@ -248,7 +273,6 @@
                 dataSrc: `data.${nama_table}_table`
             },
             columns: config.columns,
-            scrollX: true,
             pageLength: 10,
             lengthMenu: [5, 10, 25, 50, 100],
             order: config.order ? config.order : [[1, 'asc']],
@@ -886,11 +910,36 @@
                     text: '<i class="fas fa-bars"></i>',
                     className: 'btn btn-secondary btn-sm',
                     buttons: [
-                        { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                        { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                        { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                        { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                        { extend: 'print', className: 'btn btn-outline-info btn-sm' },
+                        { 
+                            extend: 'copy', 
+                            className: 'btn btn-outline-primary btn-sm',
+                            exportOptions: {
+                                columns: function(idx, data, node) {
+                                    return idx >= 1; // hanya kolom index 2 ke atas
+                                }
+                            }
+                        },
+                        { 
+                            extend: 'csv', 
+                            className: 'btn btn-outline-success btn-sm',
+                            exportOptions: {
+                                columns: function(idx) { return idx >= 1; }
+                            }
+                        },
+                        { 
+                            extend: 'excel', 
+                            className: 'btn btn-outline-success btn-sm',
+                            exportOptions: {
+                                columns: function(idx) { return idx >= 1; }
+                            }
+                        },
+                        { 
+                            extend: 'pdf', 
+                            className: 'btn btn-outline-danger btn-sm',
+                            exportOptions: {
+                                columns: function(idx) { return idx >= 1; }
+                            }
+                        },
                         { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' },
                         {
                             extend: 'collection',
