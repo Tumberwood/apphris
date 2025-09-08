@@ -288,6 +288,16 @@
             render: d => d ? 'Ya' : 'Tidak'
         }
       ],
+      custom_button_row: function(row) {
+          return `
+           <!-- Tombol Print by ID -->
+            <button type="button" 
+                class="dropdown-item text-warning" 
+                onclick="window.open('/pdf/blank_h?id=${row.id}', '_blank')">
+                <i class="fa fa-print"></i> Print ${row.nama}
+            </button>
+          `;
+      },
     },
 
     // detail

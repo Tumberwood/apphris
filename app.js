@@ -740,6 +740,39 @@ app.use((err, req, res, next) => {
   });
 });
 
+
+app.get('/pdf/:modelName', async (req, res) => {
+  const { modelName } = req.params;
+
+  // Ambil semua query string sebagai object
+  const filter = req.query || {}; // contoh: { id: '123', start_date: '01 Jan 2025' }
+
+  // Cari model di folder custom dulu, kalau tidak ada ke core
+  let modelPath = path.resolve(__dirname, 'models/custom', modelName + '.js');
+  if (!fs.existsSync(modelPath)) {
+    modelPath = path.resolve(__dirname, 'models/core', modelName + '.js');
+    if (!fs.existsSync(modelPath)) {
+      return res.status(404).send('Model tidak ditemukan');
+    }
+  }
+
+  try {
+    const Model = require(modelPath);
+
+    // Pastikan model punya function generatePDF
+    if (typeof Model.generatePDF !== 'function') {
+      return res.status(400).send(`Model ${modelName} tidak support generatePDF`);
+    }
+
+    // Panggil generatePDF, kirim res dan filter/query params ke model
+    await Model.generatePDF(res, filter);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Terjadi kesalahan saat generate PDF');
+  }
+});
+
 // Jalankan server
 app.listen(5001, () => {
   console.log('Server berjalan di http://localhost:5001');
