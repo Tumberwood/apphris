@@ -1,6 +1,6 @@
 const db = require('../../utils/db');
 const moment = require('moment');
-const pdf = require("html-pdf");
+const PDFDocument = require('pdfkit');
 const { getUserId, hakakses_user } = require('../../utils/asyncContext');  // ambil id_users
 
 // Helper Promise wrapper
@@ -87,17 +87,14 @@ exports.aktifkanData = async (id) => {
 };
 
 
-// Generate PDF dengan filter query bebas
 exports.generatePDF = async (res, filter = {}) => {
   let where = 'WHERE 1';
   const params = [];
 
-  // Contoh filter id / start_date / end_date, bisa ditambah sesuai kebutuhan
   if (filter.id) {
     where += ' AND id = ?';
     params.push(filter.id);
   }
-  
   if (filter.start_date && filter.end_date) {
     where += ' AND tanggal BETWEEN ? AND ?';
     params.push(
@@ -106,65 +103,67 @@ exports.generatePDF = async (res, filter = {}) => {
     );
   }
 
-  // Query data
   const data = await queryAsync(
     `SELECT id, kode, nama, tanggal, keterangan FROM blank_h ${where} ORDER BY id ASC`,
     params
   );
 
-  // Buat HTML PDF
-  let html = `
-    <html>
-    <head>
-      <style>
-        body { font-family: Arial, sans-serif; font-size: 12px; }
-        h2 { text-align: center; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { border: 1px solid #000; padding: 5px; text-align: left; }
-        th { background-color: #f2f2f2; }
-      </style>
-    </head>
-    <body>
-      <h2>Data Blank H</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Kode</th>
-            <th>Nama</th>
-            <th>Tanggal</th>
-            <th>Keterangan</th>
-          </tr>
-        </thead>
-        <tbody>
-  `;
+  // Buat PDFKit document
+  const doc = new PDFDocument({ margin: 30, size: 'A4' });
 
+  // Set headers response
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', 'inline; filename=data_blank_h.pdf');
+
+  // Pipe langsung ke response
+  doc.pipe(res);
+
+  // Judul
+  doc.fontSize(16).text('Data Blank H', { align: 'center' });
+  doc.moveDown(1);
+
+  // Tabel header
+  const tableTop = 80;
+  const itemHeight = 20;
+  let y = tableTop;
+
+  const columnPositions = {
+    id: 30,
+    kode: 70,
+    nama: 150,
+    tanggal: 300,
+    keterangan: 400,
+  };
+
+  doc.fontSize(12).text('ID', columnPositions.id, y);
+  doc.text('Kode', columnPositions.kode, y);
+  doc.text('Nama', columnPositions.nama, y);
+  doc.text('Tanggal', columnPositions.tanggal, y);
+  doc.text('Keterangan', columnPositions.keterangan, y);
+
+  y += itemHeight;
+
+  doc.moveTo(30, y - 5)
+     .lineTo(550, y - 5)
+     .stroke();
+
+  // Isi tabel
   data.forEach(d => {
-    html += `
-      <tr>
-        <td>${d.id ?? ''}</td>
-        <td>${d.kode ?? ''}</td>
-        <td>${d.nama ?? ''}</td>
-        <td>${d.tanggal ? moment(d.tanggal).format('DD MMM YYYY') : ''}</td>
-        <td>${d.keterangan ?? ''}</td>
-      </tr>
-    `;
+    doc.text(d.id ?? '', columnPositions.id, y);
+    doc.text(d.kode ?? '', columnPositions.kode, y);
+    doc.text(d.nama ?? '', columnPositions.nama, y);
+    doc.text(d.tanggal ? moment(d.tanggal).format('DD MMM YYYY') : '', columnPositions.tanggal, y);
+    doc.text(d.keterangan ?? '', columnPositions.keterangan, y);
+
+    y += itemHeight;
+
+    // Tambah halaman baru jika lebih dari batas
+    if (y > 750) {
+      doc.addPage();
+      y = 50; // reset posisi y
+    }
   });
 
-  html += `
-        </tbody>
-      </table>
-    </body>
-    </html>
-  `;
-
-  const options = { format: 'A4', border: '10mm', orientation: 'portrait' };
-
-  // Stream PDF ke browser
-  pdf.create(html, options).toStream((err, stream) => {
-    if (err) return res.status(500).send('Terjadi kesalahan generate PDF');
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'inline; filename=data_blank_h.pdf');
-    stream.pipe(res);
-  });
+  // Akhiri PDF
+  doc.end();
 };
