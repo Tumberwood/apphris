@@ -86,7 +86,6 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE blank_h SET is_active = 1 WHERE id = ?', [id]);
 };
 
-
 exports.generatePDF = async (res, filter = {}) => {
   let where = 'WHERE 1';
   const params = [];
@@ -108,62 +107,73 @@ exports.generatePDF = async (res, filter = {}) => {
     params
   );
 
-  // Buat PDFKit document
-  const doc = new PDFDocument({ margin: 30, size: 'A4' });
+  const doc = new PDFDocument({ 
+    margin: 30, 
+    size: 'A4',
+    layout: 'portrait' // default 'portrait', bisa juga 'portrait'
+  });  
 
-  // Set headers response
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', 'inline; filename=data_blank_h.pdf');
 
-  // Pipe langsung ke response
   doc.pipe(res);
 
   // Judul
-  doc.fontSize(16).text('Data Blank H', { align: 'center' });
+  doc.fontSize(12).text(`Print ${data[0].nama}`, { align: 'center' });
   doc.moveDown(1);
 
-  // Tabel header
+  // Tabel
   const tableTop = 80;
-  const itemHeight = 20;
   let y = tableTop;
+  const rowHeight = 25;
 
-  const columnPositions = {
-    id: 30,
-    kode: 70,
-    nama: 150,
-    tanggal: 300,
-    keterangan: 400,
-  };
+  const columns = [
+    { header: 'ID', width: 50 },
+    { header: 'Kode', width: 100 },
+    { header: 'Nama', width: 150 },
+    { header: 'Tanggal', width: 100 },
+    { header: 'Keterangan', width: 150 },
+  ];
 
-  doc.fontSize(12).text('ID', columnPositions.id, y);
-  doc.text('Kode', columnPositions.kode, y);
-  doc.text('Nama', columnPositions.nama, y);
-  doc.text('Tanggal', columnPositions.tanggal, y);
-  doc.text('Keterangan', columnPositions.keterangan, y);
+  const tableLeft = doc.page.margins.left;
 
-  y += itemHeight;
+  // Fungsi gambar border sel
+  function drawRow(yPos, row) {
+    let x = tableLeft;
 
-  doc.moveTo(30, y - 5)
-     .lineTo(550, y - 5)
-     .stroke();
+    columns.forEach((col, i) => {
+      doc.rect(x, yPos, col.width, rowHeight).stroke();
+      let text = row[i] ?? '';
+      doc.text(text, x + 5, yPos + 7, { width: col.width - 10, ellipsis: true });
+      x += col.width;
+    });
+  }
 
-  // Isi tabel
+  // Header
+  drawRow(y, columns.map(c => c.header));
+  y += rowHeight;
+
+  // Isi data
   data.forEach(d => {
-    doc.text(d.id ?? '', columnPositions.id, y);
-    doc.text(d.kode ?? '', columnPositions.kode, y);
-    doc.text(d.nama ?? '', columnPositions.nama, y);
-    doc.text(d.tanggal ? moment(d.tanggal).format('DD MMM YYYY') : '', columnPositions.tanggal, y);
-    doc.text(d.keterangan ?? '', columnPositions.keterangan, y);
+    const row = [
+      d.id?.toString() ?? '',
+      d.kode ?? '',
+      d.nama ?? '',
+      d.tanggal ? moment(d.tanggal).format('DD MMM YYYY') : '',
+      d.keterangan ?? ''
+    ];
 
-    y += itemHeight;
-
-    // Tambah halaman baru jika lebih dari batas
-    if (y > 750) {
+    // Tambah halaman jika melebihi batas
+    if (y + rowHeight > doc.page.height - doc.page.margins.bottom) {
       doc.addPage();
-      y = 50; // reset posisi y
+      y = tableTop;
+      drawRow(y, columns.map(c => c.header)); // header baru di halaman baru
+      y += rowHeight;
     }
+
+    drawRow(y, row);
+    y += rowHeight;
   });
 
-  // Akhiri PDF
   doc.end();
 };
