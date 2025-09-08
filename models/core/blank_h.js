@@ -102,77 +102,113 @@ exports.generatePDF = async (res, filter = {}) => {
     );
   }
 
-  const data = await queryAsync(
+  // Ambil data header
+  const headers = await queryAsync(
     `SELECT id, kode, nama, tanggal, keterangan FROM blank_h ${where} ORDER BY id ASC`,
     params
+  );
+
+  if (!headers.length) {
+    res.status(404).send('Data tidak ditemukan');
+    return;
+  }
+
+  // Ambil data detail
+  const details = await queryAsync(
+    `SELECT id_blank_h, kode, nama, keterangan FROM blank_d WHERE id_blank_h IN (${headers.map(h => h.id).join(',')}) ORDER BY id_blank_h ASC`
   );
 
   const doc = new PDFDocument({ 
     margin: 30, 
     size: 'A4',
-    layout: 'portrait' // default 'portrait', bisa juga 'portrait'
-  });  
+    layout: 'portrait'
+  });
 
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', 'inline; filename=data_blank_h.pdf');
 
   doc.pipe(res);
 
-  // Judul
-  doc.fontSize(12).text(`Print ${data[0].nama}`, { align: 'center' });
-  doc.moveDown(1);
-
-  // Tabel
   const tableTop = 80;
-  let y = tableTop;
   const rowHeight = 25;
-
-  const columns = [
-    { header: 'ID', width: 50 },
-    { header: 'Kode', width: 100 },
-    { header: 'Nama', width: 150 },
-    { header: 'Tanggal', width: 100 },
-    { header: 'Keterangan', width: 150 },
-  ];
-
   const tableLeft = doc.page.margins.left;
 
-  // Fungsi gambar border sel
-  function drawRow(yPos, row) {
+  function drawRow(yPos, columns, row) {
     let x = tableLeft;
-
     columns.forEach((col, i) => {
       doc.rect(x, yPos, col.width, rowHeight).stroke();
-      let text = row[i] ?? '';
+      const text = row[i] ?? '';
       doc.text(text, x + 5, yPos + 7, { width: col.width - 10, ellipsis: true });
       x += col.width;
     });
   }
 
-  // Header
-  drawRow(y, columns.map(c => c.header));
-  y += rowHeight;
+  headers.forEach(header => {
+    doc.font('Helvetica-Bold').fontSize(12).text(`Print ${header.nama}`, { align: 'center' });
+    
+    // Jika ingin kembali ke font normal
+    doc.font('Helvetica').fontSize(10);    
+    doc.moveDown(1);
 
-  // Isi data
-  data.forEach(d => {
-    const row = [
-      d.id?.toString() ?? '',
-      d.kode ?? '',
-      d.nama ?? '',
-      d.tanggal ? moment(d.tanggal).format('DD MMM YYYY') : '',
-      d.keterangan ?? ''
+    let y = tableTop;
+
+    // Tabel Header
+    const headerColumns = [
+      { header: 'ID', width: 50 },
+      { header: 'Kode', width: 100 },
+      { header: 'Nama', width: 150 },
+      { header: 'Tanggal', width: 100 },
+      { header: 'Keterangan', width: 150 },
     ];
-
-    // Tambah halaman jika melebihi batas
-    if (y + rowHeight > doc.page.height - doc.page.margins.bottom) {
-      doc.addPage();
-      y = tableTop;
-      drawRow(y, columns.map(c => c.header)); // header baru di halaman baru
-      y += rowHeight;
-    }
-
-    drawRow(y, row);
+    drawRow(y, headerColumns, headerColumns.map(c => c.header));
     y += rowHeight;
+
+    drawRow(y, headerColumns, [
+      header.id?.toString(),
+      header.kode,
+      header.nama,
+      header.tanggal ? moment(header.tanggal).format('DD MMM YYYY') : '',
+      header.keterangan
+    ]);
+    y += rowHeight * 2;
+
+    // === Tambahkan teks bebas sebelum tabel detail ===
+    const customText = `Detail ${header.nama}`;
+
+    doc.font('Helvetica-Bold').fontSize(12).text(customText, tableLeft, y);
+    
+    // Jika ingin kembali ke font normal
+    doc.font('Helvetica').fontSize(10);
+    
+    y += 20; // beri jarak sebelum tabel detail
+
+    // Tabel Detail (nama, kode, keterangan)
+    const detailColumns = [
+      { header: 'Kode', width: 100 },
+      { header: 'Nama', width: 200 },
+      { header: 'Keterangan', width: 200 },
+    ];
+    
+    drawRow(y, detailColumns, detailColumns.map(c => c.header));
+    y += rowHeight;
+
+    details
+      .filter(d => d.id_blank_h === header.id)
+      .forEach(d => {
+        drawRow(y, detailColumns, [
+          d.kode,
+          d.nama,
+          d.keterangan
+        ]);
+        y += rowHeight;
+
+        if (y + rowHeight > doc.page.height - doc.page.margins.bottom) {
+          doc.addPage();
+          y = tableTop;
+          drawRow(y, detailColumns, detailColumns.map(c => c.header));
+          y += rowHeight;
+        }
+      });
   });
 
   doc.end();
