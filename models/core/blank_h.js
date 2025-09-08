@@ -1,6 +1,6 @@
 const db = require('../../utils/db');
 const moment = require('moment');
-const pdf = require("html-pdf");
+const pdf = require("html-pdf-node");
 const { getUserId, hakakses_user } = require('../../utils/asyncContext');  // ambil id_users
 
 // Helper Promise wrapper
@@ -86,13 +86,12 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE blank_h SET is_active = 1 WHERE id = ?', [id]);
 };
 
-
-// Generate PDF dengan filter query bebas
+// Generate PDF dengan filter query bebas (pakai html-pdf-node)
 exports.generatePDF = async (res, filter = {}) => {
   let where = 'WHERE 1';
   const params = [];
 
-  // Contoh filter id / start_date / end_date, bisa ditambah sesuai kebutuhan
+  // Filter id / start_date / end_date
   if (filter.id) {
     where += ' AND id = ?';
     params.push(filter.id);
@@ -113,58 +112,55 @@ exports.generatePDF = async (res, filter = {}) => {
   );
 
   // Buat HTML PDF
-  let html = `
+  const html = `
     <html>
-    <head>
-      <style>
-        body { font-family: Arial, sans-serif; font-size: 12px; }
-        h2 { text-align: center; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { border: 1px solid #000; padding: 5px; text-align: left; }
-        th { background-color: #f2f2f2; }
-      </style>
-    </head>
-    <body>
-      <h2>Data Blank H</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Kode</th>
-            <th>Nama</th>
-            <th>Tanggal</th>
-            <th>Keterangan</th>
-          </tr>
-        </thead>
-        <tbody>
-  `;
-
-  data.forEach(d => {
-    html += `
-      <tr>
-        <td>${d.id ?? ''}</td>
-        <td>${d.kode ?? ''}</td>
-        <td>${d.nama ?? ''}</td>
-        <td>${d.tanggal ? moment(d.tanggal).format('DD MMM YYYY') : ''}</td>
-        <td>${d.keterangan ?? ''}</td>
-      </tr>
-    `;
-  });
-
-  html += `
-        </tbody>
-      </table>
-    </body>
+      <head>
+        <style>
+          body { font-family: Arial, sans-serif; font-size: 12px; }
+          h2 { text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+          th, td { border: 1px solid #000; padding: 5px; text-align: left; }
+          th { background-color: #f2f2f2; }
+        </style>
+      </head>
+      <body>
+        <h2>Data Blank H</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Kode</th>
+              <th>Nama</th>
+              <th>Tanggal</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.map(d => `
+              <tr>
+                <td>${d.id ?? ''}</td>
+                <td>${d.kode ?? ''}</td>
+                <td>${d.nama ?? ''}</td>
+                <td>${d.tanggal ? moment(d.tanggal).format('DD MMM YYYY') : ''}</td>
+                <td>${d.keterangan ?? ''}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </body>
     </html>
   `;
 
-  const options = { format: 'A4', border: '10mm', orientation: 'portrait' };
+  const file = { content: html };
+  const options = { format: 'A4', margin: { top: '10mm', right: '10mm', bottom: '10mm', left: '10mm' } };
 
-  // Stream PDF ke browser
-  pdf.create(html, options).toStream((err, stream) => {
-    if (err) return res.status(500).send('Terjadi kesalahan generate PDF');
+  try {
+    const pdfBuffer = await pdf.generatePdf(file, options);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'inline; filename=data_blank_h.pdf');
-    stream.pipe(res);
-  });
+    res.send(pdfBuffer);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Terjadi kesalahan generate PDF');
+  }
 };
