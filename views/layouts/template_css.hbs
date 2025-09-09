@@ -109,4 +109,22 @@
     body.dark-mode .dtsb-searchBuilder select {
       color: #000 !important;
     }
+    
+    /* Input / textarea */
+    .readonly {
+      background-color: #e9ecef; /* mirip disabled */
+      cursor: not-allowed;
+    }
+
+    /* Select biasa */
+    .readonly:not(.select2bs4) {
+      pointer-events: none;      /* cegah klik */
+    }
+
+    /* Select2 */
+    .readonly.select2bs4 + .select2-container .select2-selection {
+      background-color: #e9ecef;
+      pointer-events: none;      /* cegah klik */
+      cursor: not-allowed;
+    }
   </style>
