@@ -300,6 +300,18 @@ hbs.registerHelper('renderMenu', function(menus, options) {
   return new hbs.handlebars.SafeString(out);
 });
 
+/**
+ * Contoh Filter HBS
+ * {{#each select2_jabatan_m}} 
+    {{#if (eq this.id 1)}}
+      <option value="{{this.id}}">{{this.nama}}</option>
+    {{/if}}
+  {{/each}}
+*/
+hbs.registerHelper('eq', function (a, b) {
+  return a == b;
+});
+
 // Middleware untuk appName
 app.use((req, res, next) => {
   db.query('SELECT nama, web_path, login_foto FROM settings WHERE id = 1 LIMIT 1', (err, results) => {
