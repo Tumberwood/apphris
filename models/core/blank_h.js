@@ -2,6 +2,8 @@ const db = require('../../utils/db');
 const moment = require('moment');
 const PDFDocument = require('pdfkit');
 const { getUserId, hakakses_user } = require('../../utils/asyncContext');  // ambil id_users
+const { sendEmail } = require('../../utils/mailer');
+const { sendWhatsapp } = require("../../utils/fonnte");
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
@@ -46,27 +48,80 @@ exports.getDataById = async (id) => {
 
 // Insert data baru
 exports.insertData = async (data, userId) => {
-  var { start_at, kode, nama, tanggal, keterangan } = data;
-  const tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
+  var { start_at} = data;
 
-  const result = await queryAsync(
-    'INSERT INTO blank_h (created_by, start_at, kode, nama, tanggal, keterangan) VALUES (?,?,?,?,?,?)',
-    [userId, start_at, kode, nama, tanggal_ymd, keterangan]
-  );
+  // 1. Insert data dulu
+  const insert_data = {
+    created_by: userId,
+    start_at: start_at,
+    kode: data.kode,
+    nama: data.nama,
+    keterangan: data.keterangan,
+    email: data.email,
+    no_whatsapp: data.no_whatsapp,
+    tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
+  };
 
+  const result = await queryAsync(`INSERT INTO blank_h SET ?`, [insert_data]);
+  const insertId = result.insertId;
+
+  //kirim email
+  // const newId = result.insertId;
+  // var email = "ferryibnu86@gmail.com";
+
+  // // Ambil data terakhir yang baru dimasukkan
+  // const [newData] = await queryAsync('SELECT kode, nama, tanggal, keterangan FROM blank_h WHERE id = ?', [newId]);
+
+  // if (newData && email) {
+  //   // Buat tabel HTML
+  //   const htmlContent = `
+  //     <p>Halo ${nama}, data baru sudah dibuat:</p>
+  //     <table border="1" cellpadding="5" cellspacing="0">
+  //       <thead>
+  //         <tr>
+  //           <th>Kode</th>
+  //           <th>Nama</th>
+  //           <th>Tanggal</th>
+  //           <th>Keterangan</th>
+  //         </tr>
+  //       </thead>
+  //       <tbody>
+  //         <tr>
+  //           <td>${newData.kode}</td>
+  //           <td>${newData.nama}</td>
+  //           <td>${moment(newData.tanggal).format('DD MMM YYYY')}</td>
+  //           <td>${newData.keterangan}</td>
+  //         </tr>
+  //       </tbody>
+  //     </table>
+  //   `;
+
+  //   // Kirim email
+  //   await sendEmail(email, 'Data Baru Dibuat', htmlContent, true);
+  // }
   return { id: result.insertId, table: 'blank_h' };
 };
 
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  var { start_at, kode, nama, tanggal, keterangan } = data;
-  const tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
+  var { start_at} = data;
 
-  await queryAsync(
-    'UPDATE blank_h SET start_at = ?, kode = ?, nama = ?, tanggal = ?, keterangan = ? WHERE id = ?',
-    [start_at, kode, nama, tanggal_ymd, keterangan, id]
-  );
+  // 1. update data dulu
+  const update_data = {
+    start_at: start_at,
+    kode: data.kode,
+    nama: data.nama,
+    keterangan: data.keterangan,
+    email: data.email,
+    no_whatsapp: data.no_whatsapp,
+    tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
+  };
+
+  // Jalankan query update dengan prepared statement SET ?
+  const sql = `UPDATE blank_h SET ? WHERE id = ?`;
+  await queryAsync(sql, [update_data, id]);
+  
   return { id, table: 'blank_h' };
 };
 
@@ -212,4 +267,106 @@ exports.generatePDF = async (res, filter = {}) => {
   });
 
   doc.end();
+};
+
+exports.sendDataEmail = async (data = {}) => {
+  const { id, rows, email, subject = 'Data Baru Dibuat' } = data;
+
+  if (!email) {
+    return { success: false, message: 'Email tujuan belum diset' };
+  }
+
+  let tableRows = [];
+
+  if (rows && Array.isArray(rows) && rows.length > 0) {
+    tableRows = rows;
+  } else if (id) {
+    const [row] = await queryAsync(
+      'SELECT kode, nama, tanggal, keterangan FROM blank_h WHERE id = ?',
+      [id]
+    );
+    if (row) tableRows = [row];
+  }
+
+  if (!tableRows.length) {
+    return { success: false, message: 'Data tidak ditemukan' };
+  }
+
+  // Buat tabel HTML
+  let htmlTableRows = '';
+  tableRows.forEach(d => {
+    htmlTableRows += `
+      <tr>
+        <td>${d.kode}</td>
+        <td>${d.nama}</td>
+        <td>${moment(d.tanggal).format('DD MMM YYYY')}</td>
+        <td>${d.keterangan}</td>
+      </tr>
+    `;
+  });
+
+  const htmlContent = `
+    <p>Halo, berikut data terbaru:</p>
+    <table border="1" cellpadding="5" cellspacing="0">
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Nama</th>
+          <th>Tanggal</th>
+          <th>Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${htmlTableRows}
+      </tbody>
+    </table>
+  `;
+
+  try {
+    const info = await sendEmail(email, subject, htmlContent, true);
+    return { success: true, info };
+  } catch (err) {
+    return { success: false, message: err.message || err };
+  }
+};
+
+/**
+ * 
+ * SEND WHATSAPP
+ * 
+ */
+exports.sendWhatsappFonnte = async (data = {}) => {
+  const { id, target, message } = data;
+
+  if (!id) {
+    return { success: false, message: "ID data belum diset" };
+  }
+  if (!target) {
+    return { success: false, message: "Nomor WA tujuan belum diset" };
+  }
+
+  // Ambil data dari blank_h berdasarkan id
+  const [row] = await queryAsync(
+    "SELECT kode, nama, tanggal, keterangan FROM blank_h WHERE id = ?",
+    [id]
+  );
+
+  if (!row) {
+    return { success: false, message: "Data tidak ditemukan" };
+  }
+
+  // Buat pesan default kalau message tidak dikirim
+  const waMessage = message || 
+    `Halo, data baru dibuat:\nKode: ${row.kode}\nNama: ${row.nama}\nTanggal: ${moment(row.tanggal).format("DD MMM YYYY")}\nKeterangan: ${row.keterangan}`;
+
+  try {
+    const result = await sendWhatsapp({
+      target,
+      message: waMessage
+    });
+
+    return { success: true, result };
+  } catch (err) {
+    return { success: false, message: err.message || err };
+  }
 };

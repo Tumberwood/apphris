@@ -84,7 +84,7 @@
                   <div class="modal fade" id="blank_hModal" tabindex="-1" role="dialog" 
                       data-backdrop="static" data-keyboard="false"
                       aria-labelledby="blank_hModalLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-md" role="document">
+                    <div class="modal-dialog modal-lg" role="document">
                       <form method="POST" action="/blank_h" class="modal-content" id="blank_hForm" novalidate>
                         
                         <div class="modal-header">
@@ -121,30 +121,51 @@
                                 />
                               </div>
                               
-                              {{!-- unique validation contoh = unique="blank_h,kode,nama" ada nama table, dan field kombinasi unique --}}
-                              <div class="form-group">
-                                <label>Kode</label>
-                                <input type="text" name="kode" id="blank_hKode" class="form-control" required unique="blank_h,kode"/>
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label>Tanggal</label>
+                                  <input type="text" name="tanggal" id="blank_hTanggal" 
+                                        class="form-control datePicker" required autocomplete="off" />
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                {{!-- unique validation contoh = unique="blank_h,kode,nama" ada nama table, dan field kombinasi unique --}}
+                                <div class="form-group col-md-6">
+                                  <label>Kode</label>
+                                  <input type="text" name="kode" id="blank_hKode" class="form-control" required unique="blank_h,kode"/>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                  <label>Nama</label>
+                                  <input type="text" name="nama" id="blank_hNama" class="form-control" required unique="blank_h,nama"/>
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                {{!-- unique validation contoh = unique="blank_h,email,nama" ada nama table, dan field kombinasi unique --}}
+                                <div class="form-group col-md-6">
+                                  <label>Email</label>
+                                  <input type="email" name="email" id="blank_hEmail" class="form-control" required/>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                  <label>No Whatsapp</label>
+                                  <input type="text" name="no_whatsapp" id="blank_hNo_whatsapp" class="form-control" required/>
+                                </div>
                               </div>
 
-                              <div class="form-group">
-                                <label>Tanggal</label>
-                                <input type="text" name="tanggal" id="blank_hTanggal" 
-                                      class="form-control datePicker" required autocomplete="off" />
-                              </div>
-
-                              <div class="form-group">
-                                <label>Nama</label>
-                                <input type="text" name="nama" id="blank_hNama" class="form-control" required unique="blank_h,nama"/>
-                              </div>
                             </div>
 
                             <!-- Tab 2 -->
                             <div class="tab-pane fade" id="content-keterangan" role="tabpanel">
-                              <div class="form-group">
-                                <label>Keterangan</label>
-                                <textarea name="keterangan" id="blank_hKeterangan" class="form-control" rows="5" required></textarea>
+                              <div class="row">
+                                <div class="form-group col-md-12">
+                                  <label>Keterangan</label>
+                                  <textarea name="keterangan" id="blank_hKeterangan" class="form-control" rows="5" required></textarea>
+                                </div>
                               </div>
+
                             </div>
                           </div>
                         </div>
@@ -266,11 +287,84 @@
   {{> general_script}}
 
 <script>
+  //Kirim Email
+  function sendEmailBlankH(id, email) {
+    if (
+      email === null || 
+      email === undefined || 
+      email.toString().trim() === '' || 
+      email.toString().toLowerCase() === 'null'
+    ) {
+      Swal.fire('Error!', 'Email wajib diisi!', 'error');
+      return;
+    }
+
+    // Tampilkan loading dulu
+    Swal.fire({
+      title: 'Mohon tunggu',
+      text: 'Sedang memproses pengiriman email...',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      }
+    });
+
+    $.ajax({
+      url: '/api/data/blank_h',
+      method: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({ method: 'sendDataEmail', id: id, email: email }),
+      success: function(res) {
+        Swal.close(); // tutup loading
+        if (res.data.success) {
+          Swal.fire('Success!', 'Email berhasil dikirim!', 'success');
+        } else {
+          Swal.fire('Error!', 'Gagal kirim email: ' + res.data.message, 'error');
+        }
+      },
+      error: function(err) {
+        Swal.close(); // tutup loading
+        console.error(err);
+        Swal.fire('Error!', 'Terjadi kesalahan server', 'error');
+      }
+    });
+  }
+  
+  function sendWhatsappFonnte(id, no_whatsapp) {
+    if (
+      no_whatsapp === null || 
+      no_whatsapp === undefined || 
+      no_whatsapp.toString().trim() === '' || 
+      no_whatsapp.toString().toLowerCase() === 'null'
+    ) {
+      Swal.fire('Error!', 'No Whatsapp wajib diisi!', 'error');
+      return;
+    }
+
+    $.ajax({
+      url: '/api/data/blank_h',
+      method: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({ method: 'sendWhatsappFonnte', id: id, target: no_whatsapp }),
+      success: function(res) {
+        if (res.data.success) {
+          Swal.fire('Success!', 'Whatsapp berhasil dikirim!', 'success');
+        } else {
+          Swal.fire('Error!', 'Gagal kirim Whatsapp: ' + res.data.message, 'error');
+        }
+      },
+      error: function(err) {
+        console.error(err);
+        alert('Terjadi kesalahan server');
+      }
+    });
+  }
+  
   //Definisikan nama tabel dan field inputan
   const configs = [
     {
       name: "blank_h", //table blank_h
-      fields: ['nama', 'kode', 'keterangan', 'tanggal'], //fieldnya
+      fields: ['nama', 'kode', 'keterangan', 'tanggal', 'email', 'no_whatsapp'], //fieldnya
       addUrl: "/blank_h",
       nonaktifUrlPrefix: "/blank_h/nonaktif/",
       //filter: ['SP'],
@@ -296,6 +390,21 @@
                 onclick="window.open('/pdf/blank_h?id=${row.id}', '_blank')">
                 <i class="fa fa-print"></i> Print ${row.nama}
             </button>
+
+            <!-- Tombol Kirim Email -->
+            <button type="button"
+                class="dropdown-item text-primary"
+                onclick="sendEmailBlankH(${row.id}, '${row.email}')">
+                <i class="fa fa-envelope"></i> Kirim Email
+            </button>
+            
+            <!-- Tombol Kirim WhatsApp -->
+            <button type="button"
+                class="dropdown-item text-success"
+                onclick="sendWhatsappFonnte(${row.id}, '${row.no_whatsapp}')">
+                <i class="fab fa-whatsapp"></i> Kirim WhatsApp
+            </button>
+
           `;
       },
     },
@@ -357,7 +466,6 @@
       blank_hFilterSubmit.start_date.value = '';
       blank_hFilterSubmit.end_date.value = '';
     });
-
   });
 </script>
 
