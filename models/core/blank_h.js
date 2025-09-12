@@ -4,6 +4,7 @@ const PDFDocument = require('pdfkit');
 const { getUserId, hakakses_user } = require('../../utils/asyncContext');  // ambil id_users
 const { sendEmail } = require('../../utils/mailer');
 const { sendWhatsapp } = require("../../utils/fonnte");
+const QRCode = require('qrcode');
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
@@ -141,6 +142,7 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE blank_h SET is_active = 1 WHERE id = ?', [id]);
 };
 
+// fungsi generatePDF
 exports.generatePDF = async (res, filter = {}) => {
   let where = 'WHERE 1';
   const params = [];
@@ -201,7 +203,6 @@ exports.generatePDF = async (res, filter = {}) => {
   headers.forEach(header => {
     doc.font('Helvetica-Bold').fontSize(12).text(`Print ${header.nama}`, { align: 'center' });
     
-    // Jika ingin kembali ke font normal
     doc.font('Helvetica').fontSize(10);    
     doc.moveDown(1);
 
@@ -229,15 +230,12 @@ exports.generatePDF = async (res, filter = {}) => {
 
     // === Tambahkan teks bebas sebelum tabel detail ===
     const customText = `Detail ${header.nama}`;
-
     doc.font('Helvetica-Bold').fontSize(12).text(customText, tableLeft, y);
     
-    // Jika ingin kembali ke font normal
     doc.font('Helvetica').fontSize(10);
-    
     y += 20; // beri jarak sebelum tabel detail
 
-    // Tabel Detail (nama, kode, keterangan)
+    // Tabel Detail
     const detailColumns = [
       { header: 'Kode', width: 100 },
       { header: 'Nama', width: 200 },
@@ -250,11 +248,7 @@ exports.generatePDF = async (res, filter = {}) => {
     details
       .filter(d => d.id_blank_h === header.id)
       .forEach(d => {
-        drawRow(y, detailColumns, [
-          d.kode,
-          d.nama,
-          d.keterangan
-        ]);
+        drawRow(y, detailColumns, [ d.kode, d.nama, d.keterangan ]);
         y += rowHeight;
 
         if (y + rowHeight > doc.page.height - doc.page.margins.bottom) {
@@ -264,6 +258,20 @@ exports.generatePDF = async (res, filter = {}) => {
           y += rowHeight;
         }
       });
+  });
+
+  // === Tambahkan QR Code di paling bawah halaman ===
+  const qrData = headers[0].kode;
+
+  // generate QR lebih aman pakai Buffer langsung
+  const qrBuffer = await QRCode.toBuffer(qrData);  
+
+  // posisi di bawah
+  const bottomY = doc.page.height - 140;
+  doc.image(qrBuffer, doc.page.width / 2 - 50, bottomY, { width: 100, height: 100 });
+  doc.fontSize(8).text(qrData, 0, bottomY + 100, {
+    align: 'center',
+    width: doc.page.width
   });
 
   doc.end();
