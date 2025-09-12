@@ -440,7 +440,10 @@
 
     //Set Value harus saat modal show
     $('#blank_hModal').on('shown.bs.modal', function () {
-      $('#blank_hTanggal').val(today_dmy);
+      let val = $('#blank_hTanggal').val();
+      if (!val || val.trim() === "") {
+        $('#blank_hTanggal').val(today_dmy);
+      }
     });
     
     start_date = $('#start_date').val();

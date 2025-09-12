@@ -1,4 +1,45 @@
 <script> 
+    function initFlatpickr($form) {
+        $form.find('.datePicker').each(function() {
+            if (this._flatpickr) {
+                this._flatpickr.destroy();
+            }
+            $(this).flatpickr({
+                dateFormat: "d M Y",
+                locale: "id",
+                defaultDate: new Date(),
+                allowInput: true
+            });
+        });
+
+        $form.find('.dateTimePicker').each(function() {
+            if (this._flatpickr) {
+                this._flatpickr.destroy();
+            }
+            $(this).flatpickr({
+                enableTime: true,
+                dateFormat: "d M Y H:i",
+                time_24hr: true,
+                locale: "id",
+                defaultDate: new Date(),
+                allowInput: true
+            });
+        });
+
+        $form.find('.timePicker').each(function() {
+            if (this._flatpickr) {
+                this._flatpickr.destroy();
+            }
+            $(this).flatpickr({
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: "H:i",
+                time_24hr: true,
+                defaultDate: new Date(),
+                allowInput: true
+            });
+        });
+    }
     function formatNumber(digit = 2) {
         return function (value) {
             let num = parseFloat(value);
@@ -12,7 +53,6 @@
             });
         }
     }
-
 
     function getCRUD(userId, id_menus_pages) {
         $.ajax({
@@ -469,6 +509,18 @@
                     //INPUT BIASA
                     $input.val(value);
                     $input.prop('readonly', mode === 'view');
+
+                    if ($input.hasClass('datePicker') || $input.hasClass('dateTimePicker') || $input.hasClass('timePicker')) {
+                        if (mode === 'view') {
+                            // Disable flatpickr
+                            if ($input[0]._flatpickr) {
+                                $input[0]._flatpickr.destroy(); // matikan instance biar gak bisa dipencet
+                            }
+                            $input.addClass('disabled').prop('disabled', true);
+                        } else {
+                            $input.removeClass('disabled').prop('disabled', false);
+                        }
+                    }
                 }
 
             }
@@ -733,6 +785,8 @@
                 $(config.btnSubmitId).show();
                 $(config.btnCancelId).show();
                 $(config.btnCloseId).hide();
+                
+                initFlatpickr($form);
             });
 
             // Submit form add/edit pakai AJAX dengan konfirmasi
@@ -1160,6 +1214,8 @@
                 $(config.btnSubmitId).show();
                 $(config.btnCancelId).show();
                 $(config.btnCloseId).hide();
+                
+                initFlatpickr($form);
             });
 
             // Submit form add/edit pakai AJAX dengan konfirmasi
@@ -1332,6 +1388,8 @@
                 $(config.btnSubmitId).show();
                 $(config.btnCancelId).show();
                 $(config.btnCloseId).hide();
+                
+                initFlatpickr($form);
             });
 
             // Submit form add/edit pakai AJAX dengan konfirmasi
