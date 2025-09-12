@@ -506,11 +506,22 @@
                         }
                     });
                 } else {
-                    //INPUT BIASA
-                    $input.val(value);
-                    $input.prop('readonly', mode === 'view');
+                    //INPUT & Datepicker
+                   $input.prop('readonly', mode === 'view');
 
                     if ($input.hasClass('datePicker') || $input.hasClass('dateTimePicker') || $input.hasClass('timePicker')) {
+                        // Kalau flatpickr aktif, set via API biar tampilan ikut berubah
+                        if ($input[0]._flatpickr) {
+                            if (value) {
+                                $input[0]._flatpickr.setDate(value, true);
+                            } else {
+                                $input[0]._flatpickr.clear();
+                            }
+                        } else {
+                            // fallback kalau belum ada flatpickr instance
+                            $input.val(value);
+                        }
+
                         if (mode === 'view') {
                             // Disable flatpickr
                             if ($input[0]._flatpickr) {
@@ -520,6 +531,9 @@
                         } else {
                             $input.removeClass('disabled').prop('disabled', false);
                         }
+                    } else {
+                        // input biasa
+                        $input.val(value);
                     }
                 }
 
