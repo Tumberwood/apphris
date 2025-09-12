@@ -433,11 +433,16 @@
     },
   ];
 
-  //Set Default Value Filter
-  document.getElementById('start_date').value = firstDayOfMonth;
-  document.getElementById('end_date').value = today_dmy
 
   $(function () {
+    $('#start_date').val(firstDayOfMonth);
+    $('#end_date').val(today_dmy);
+
+    //Set Value harus saat modal show
+    $('#blank_hModal').on('shown.bs.modal', function () {
+      $('#blank_hTanggal').val(today_dmy);
+    });
+    
     start_date = $('#start_date').val();
     end_date = $('#end_date').val();
 

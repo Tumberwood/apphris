@@ -62,6 +62,10 @@
 <!-- SweetAlert2 -->
 <script src="../public/plugins/sweetalert2/sweetalert2.min.js"></script>
 
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+
 <script>
   function reloadMenuGrid() {
     $.ajax({
@@ -157,19 +161,49 @@
 
     reloadMenuGrid();
     dataUser({{userId}});
+    
+    /** 
+      $('.datePicker').daterangepicker({
+        singleDatePicker: true,
+        showDropdowns: true,
+        autoApply: true,
+        autoUpdateInput: true,
+        locale: {
+          format: 'DD MMM YYYY', // Contoh: 28 Apr 2024
+          daysOfWeek: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
+          monthNames: ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                        "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+          firstDay: 1
+        }
+      });
+    **/
+    
+    // tanggal saja
+    $('.datePicker').flatpickr({
+      dateFormat: "d M Y",
+      locale: "id",
+      defaultDate: new Date(),
+      allowInput: true
+    });
 
-    $('.datePicker').daterangepicker({
-      singleDatePicker: true,
-      showDropdowns: true,
-      autoApply: true,
-      autoUpdateInput: true,
-      locale: {
-        format: 'DD MMM YYYY', // Contoh: 28 Apr 2024
-        daysOfWeek: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
-        monthNames: ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
-                      "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
-        firstDay: 1
-      }
+    // tanggal + jam
+    $('.dateTimePicker').flatpickr({
+      enableTime: true,
+      dateFormat: "d M Y H:i",
+      time_24hr: true,
+      locale: "id",
+      defaultDate: new Date(),
+      allowInput: true
+    });
+
+    // hanya jam
+    $('.timePicker').flatpickr({
+      enableTime: true,
+      noCalendar: true,
+      dateFormat: "H:i",
+      time_24hr: true,
+      defaultDate: new Date(),
+      allowInput: true
     });
     
     $('[data-toggle="tooltip"]').tooltip();
@@ -186,6 +220,18 @@
     // $('.select2bs4').select2({ theme: 'bootstrap4' }); // ini wajib untuk tema adminLTE 3
 
     // Semua Select2 default dan Select2 Bootstrap4
+    // $('.select2, .select2bs4').select2({
+    //     allowClear: true,
+    //     theme: 'bootstrap4',          // khusus AdminLTE/Bootstrap 4
+    //     placeholder: "Pilih salah satu"
+    // }).on('select2:clear', function () {
+    //     // Jika option 0 belum ada, tambahkan
+    //     if (!$(this).find('option[value="0"]').length) {
+    //         $(this).append('<option value="0"> </option>');
+    //     }
+    //     $(this).val('0').trigger('change'); // set value menjadi 0
+    // });
+
     $('.select2, .select2bs4').select2({
         allowClear: true,
         theme: 'bootstrap4', // khusus AdminLTE/Bootstrap 4
