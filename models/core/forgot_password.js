@@ -1,16 +1,8 @@
 const db = require('../../utils/db');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs'); // Ganti dari 'bcrypt' ke 'bcryptjs'
-const nodemailer = require('nodemailer');
 const util = require('util');
-
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER, // email pengirim
-    pass: process.env.EMAIL_PASS, // password aplikasi atau token
-  },
-});
+const { sendEmail } = require('../../utils/mailer');
 
 // promisify query supaya bisa pakai async/await
 const query = util.promisify(db.query).bind(db);
@@ -25,10 +17,9 @@ module.exports = {
 
       const user = users[0];
       const token = crypto.randomBytes(32).toString('hex');
-      const expireAt = new Date(Date.now() + 60 * 60 * 1000); // 1 jam kedepan
+      const expireAt = new Date(Date.now() + 60 * 60 * 1000); // 1 jam ke depan
 
-      // Gunakan INSERT ... ON DUPLICATE KEY UPDATE dengan catatan
-      // password_resets harus punya UNIQUE KEY di kolom user_id
+      // Simpan token ke DB (pastikan kolom user_id UNIQUE di table password_resets)
       await query(
         `INSERT INTO password_resets (user_id, token, expire_at)
          VALUES (?, ?, ?)
@@ -38,17 +29,14 @@ module.exports = {
 
       const resetUrl = `${process.env.BASE_URL}/forgot-password/reset/${token}`;
 
-      await transporter.sendMail({
-        from: process.env.EMAIL_USER,
-        to: user.email,
-        subject: 'Reset Password',
-        html: `
-          <p>Anda menerima email ini karena ada permintaan reset password.</p>
-          <p>Klik tautan berikut untuk reset password Anda:</p>
-          <p><a href="${resetUrl}">${resetUrl}</a></p>
-          <p>Link ini berlaku selama 1 jam.</p>
-        `,
-      });
+      const htmlContent = `
+        <p>Anda menerima email ini karena ada permintaan reset password.</p>
+        <p>Klik tautan berikut untuk reset password Anda:</p>
+        <p><a href="${resetUrl}">${resetUrl}</a></p>
+        <p>Link ini berlaku selama 1 jam.</p>
+      `;
+
+      await sendEmail(user.email, 'Reset Password', htmlContent, true);
 
       return { success: true };
     } catch (err) {
@@ -84,7 +72,6 @@ module.exports = {
       const hashed = await bcrypt.hash(newPassword, 10);
 
       await query('UPDATE users SET password = ? WHERE id = ?', [hashed, reset.user_id]);
-
       await query('DELETE FROM password_resets WHERE token = ?', [token]);
 
       return { success: true };
