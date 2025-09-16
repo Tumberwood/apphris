@@ -282,8 +282,7 @@ hbs.registerHelper('renderMenu', function(menus, options) {
     // gunakan flex agar icon + teks sejajar, dan teks wrap di dalam span
     out += `<a href="${link}" class="nav-link ${menu.active ? 'active' : ''}" style="display:flex; align-items:flex-start;">`;
     out += `<i class="nav-icon ${icon}" style="margin-left:${indent}px; min-width:20px;"></i>`;
-    //out += `<span class="nav-text" style="display:block; margin-left:8px; line-height:1.2;">${menu.title}${hasChildren ? '<i class="right fas fa-angle-left" style="margin-left:8px;"></i>' : ''}</span>`;
-    out += `<span class="nav-text" style="display:block; margin-left:8px; line-height:1.2;">${menu.title}</span>`;
+    out += `<p class="nav-text" style="display:block; margin-left:8px; line-height:1.2;">${menu.title}</p>`;
     if (hasChildren) {
       out += `<i class="right fas fa-angle-left" style="margin-left:auto;"></i>`;
     }
