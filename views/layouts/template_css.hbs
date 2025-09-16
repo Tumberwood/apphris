@@ -133,4 +133,20 @@
       pointer-events: none;      /* cegah klik */
       cursor: not-allowed;
     }
+    /* custom sidebar fix */
+    .nav-sidebar .nav-link {
+      display: flex;
+      align-items: flex-start;
+      white-space: normal; /* biar teks bisa wrapping */
+    }
+
+    .nav-sidebar .nav-icon {
+      min-width: 20px; /* kolom tetap untuk icon supaya teks yang wrap tetap sejajar */
+    }
+
+    .nav-sidebar .nav-text {
+      display: block;
+      margin-left: 8px;
+      line-height: 1.2;
+    }
   </style>

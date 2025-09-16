@@ -263,32 +263,34 @@ app.use(async (req, res, next) => {
 });
 
 hbs.registerHelper('renderMenu', function(menus, options) {
-  // level: default 0 untuk root
   const level = options.hash.level || 0;
-
-  // Class untuk ul berdasarkan level
-  let ulClass = 'nav nav-pills nav-sidebar flex-column';
-  if (level > 0) ulClass = 'nav nav-treeview';
+  const ulClass = level === 0 ? 'nav nav-pills nav-sidebar flex-column' : 'nav nav-treeview';
 
   let out = `<ul class="${ulClass}"${level === 0 ? ' data-widget="treeview" role="menu" data-accordion="false"' : ''}>`;
 
   menus.forEach(menu => {
     const hasChildren = menu.children && menu.children.length > 0;
     const activeClass = menu.active ? 'active menu-open' : '';
-    const link = hasChildren ? '#' : menu.link;
+    const link = hasChildren ? '#' : (menu.link || '#');
     const icon = menu.icon || 'far fa-circle';
 
-    // Padding untuk link bertingkat sesuai level (default 1 level = 15px)
-    const paddingLeft = 15 + level * 15;
+    // indent dasar untuk icon (ubah angka kalau mau lebih/kurang)
+    const baseIndent = 10; // px dari kiri untuk root
+    const indent = baseIndent + level * 15; // level deeper -> geser icon lebih kanan
 
     out += `<li class="nav-item ${hasChildren ? 'has-treeview' : ''} ${activeClass}">`;
-    out += `<a href="${link}" class="nav-link ${menu.active ? 'active' : ''}" style="padding-left: ${paddingLeft}px;">`;
-    out += `<i class="nav-icon ${icon}"></i>`;
-    out += `<p>${menu.title}${hasChildren ? '<i class="right fas fa-angle-left"></i>' : ''}</p>`;
+    // gunakan flex agar icon + teks sejajar, dan teks wrap di dalam span
+    out += `<a href="${link}" class="nav-link ${menu.active ? 'active' : ''}" style="display:flex; align-items:flex-start;">`;
+    out += `<i class="nav-icon ${icon}" style="margin-left:${indent}px; min-width:20px;"></i>`;
+    //out += `<span class="nav-text" style="display:block; margin-left:8px; line-height:1.2;">${menu.title}${hasChildren ? '<i class="right fas fa-angle-left" style="margin-left:8px;"></i>' : ''}</span>`;
+    out += `<span class="nav-text" style="display:block; margin-left:8px; line-height:1.2;">${menu.title}</span>`;
+    if (hasChildren) {
+      out += `<i class="right fas fa-angle-left" style="margin-left:auto;"></i>`;
+    }
+
     out += `</a>`;
 
     if (hasChildren) {
-      // Panggil rekursif dengan level+1
       out += hbs.handlebars.helpers.renderMenu(menu.children, { hash: { level: level + 1 } });
     }
 
@@ -296,7 +298,6 @@ hbs.registerHelper('renderMenu', function(menus, options) {
   });
 
   out += '</ul>';
-
   return new hbs.handlebars.SafeString(out);
 });
 
