@@ -752,36 +752,67 @@ app.use((err, req, res, next) => {
   });
 });
 
+app.get('/pdf/:modelName/:pdfFunc?', async (req, res) => {
+  const { modelName, pdfFunc } = req.params;
+  const filter = req.query || {};
 
-app.get('/pdf/:modelName', async (req, res) => {
-  const { modelName } = req.params;
-
-  // Ambil semua query string sebagai object
-  const filter = req.query || {}; // contoh: { id: '123', start_date: '01 Jan 2025' }
-
-  // Cari model di folder custom dulu, kalau tidak ada ke core
+  // cari model di folder custom, kalau tidak ada coba core
   let modelPath = path.resolve(__dirname, 'models/custom', modelName + '.js');
   if (!fs.existsSync(modelPath)) {
     modelPath = path.resolve(__dirname, 'models/core', modelName + '.js');
     if (!fs.existsSync(modelPath)) {
-      return res.status(404).send('Model tidak ditemukan');
+      return res.status(404).send(`Model "${modelName}" tidak ditemukan`);
     }
   }
 
   try {
     const Model = require(modelPath);
 
-    // Pastikan model punya function generatePDF
-    if (typeof Model.generatePDF !== 'function') {
-      return res.status(400).send(`Model ${modelName} tidak support generatePDF`);
+    // ambil semua fungsi pdf yang tersedia
+    const pdfFunctions = Object.keys(Model).filter(
+      fn => typeof Model[fn] === 'function' && fn.toLowerCase().includes('pdf')
+    );
+
+    if (pdfFunctions.length === 0) {
+      return res
+        .status(404)
+        .send(`Model "${modelName}" tidak punya fungsi PDF`);
     }
 
-    // Panggil generatePDF, kirim res dan filter/query params ke model
-    await Model.generatePDF(res, filter);
+    // tentukan fungsi yang akan dipakai
+    let chosenFunc;
+    if (!pdfFunc) {
+      // default kalau pdfFunc kosong
+      chosenFunc = 'generatePDF';
+    } else if (pdfFunctions.includes(pdfFunc)) {
+      // kalau pdfFunc ada di daftar fungsi PDF
+      chosenFunc = pdfFunc;
+    } else {
+      // kalau pdfFunc ada di URL tapi tidak ditemukan di model
+      return res
+        .status(404)
+        .send(
+          `Fungsi "${pdfFunc}" tidak ditemukan di model "${modelName}". Tersedia: ${pdfFunctions.join(', ')}`
+        );
+    }
+
+    // cek lagi apakah fungsi benar-benar ada di model
+    if (typeof Model[chosenFunc] !== 'function') {
+      return res
+        .status(404)
+        .send(
+          `Fungsi "${chosenFunc}" tidak tersedia di model "${modelName}"`
+        );
+    }
+
+    // jalankan fungsi PDF
+    await Model[chosenFunc](res, filter);
 
   } catch (err) {
-    console.error(err);
-    res.status(500).send('Terjadi kesalahan saat generate PDF');
+    console.error('[PDF ERROR]', err);
+    res
+      .status(500)
+      .send('Terjadi kesalahan saat generate PDF: ' + err.message);
   }
 });
 
