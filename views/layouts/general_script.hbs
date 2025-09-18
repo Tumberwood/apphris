@@ -356,6 +356,10 @@
 			}
         });
 
+        $(config.tableSelector).on('draw.dt', function() {
+            $('[data-toggle="tooltip"]').tooltip();
+        });
+
         return table;
     }
 
