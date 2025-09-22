@@ -680,6 +680,7 @@
       addUrl: "/users",
       nonaktifUrlPrefix: "/users/nonaktif/",
       set_focus: 'name', //Set Focus Form
+      order: [[3, 'asc']],
       custom_button_top: [
         {
           text: `Unblock User`,
@@ -875,7 +876,6 @@
     headerDetailExpand(configs);
 
     const usersTable = $('#usersTable').DataTable();
-    usersTable.column(1).visible(false);
 
     function setFormEnabled(enabled) {
       ['usersPassword', 'usersPasswordConfirm', 'usersEmail', 'usersUsername'].forEach(id => {

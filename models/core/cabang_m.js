@@ -26,7 +26,7 @@ exports.getData = async (data = {}) => {
   FROM cabang_m a
   LEFT JOIN company_m b on b.id = a.id_company_m 
   ${where}
-  ORDER BY a.id ASC
+  ORDER BY a.nama ASC
   `);
   return { cabang_m_table: rows };
 };
@@ -97,7 +97,7 @@ exports.select2_company_m = async () => {
       a.nama
     FROM company_m a
     WHERE a.is_active = 1
-    ORDER BY a.id ASC
+    ORDER BY a.nama ASC
   `);
   return { select2_company_m: rows };
 };
@@ -110,7 +110,7 @@ exports.select2_cabang_m = async () => {
       CONCAT(a.kode, " - ", a.nama) nama
     FROM cabang_m a
     WHERE a.is_active = 1
-    ORDER BY a.id ASC
+    ORDER BY a.nama ASC
   `);
   return { select2_cabang_m: rows };
 };
@@ -123,7 +123,7 @@ exports.select2_divisi_m = async () => {
       CONCAT(a.kode, " - ", a.nama) nama
     FROM divisi_m a
     WHERE a.is_active = 1
-    ORDER BY a.id ASC
+    ORDER BY a.nama ASC
   `);
   return { select2_divisi_m: rows };
 };
@@ -136,7 +136,7 @@ exports.select2_departemen_m = async () => {
       CONCAT(a.kode, " - ", a.nama) nama
     FROM departemen_m a
     WHERE a.is_active = 1
-    ORDER BY a.id ASC
+    ORDER BY a.nama ASC
   `);
   return { select2_departemen_m: rows };
 };
@@ -149,7 +149,7 @@ exports.select2_jabatan_m = async () => {
       CONCAT(a.kode, " - ", a.nama) nama
     FROM jabatan_m a
     WHERE a.is_active = 1
-    ORDER BY a.id ASC
+    ORDER BY a.nama ASC
   `);
   return { select2_jabatan_m: rows };
 };
@@ -162,7 +162,7 @@ exports.select2_level_m = async () => {
       CONCAT(a.kode, " - ", a.nama) nama
     FROM level_m a
     WHERE a.is_active = 1
-    ORDER BY a.id ASC
+    ORDER BY a.nama ASC
   `);
   return { select2_level_m: rows };
 };

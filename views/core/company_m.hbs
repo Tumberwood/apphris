@@ -36,6 +36,7 @@
                         <th style="width: 1%; white-space: nowrap;">Aksi</th>
                         <th>ID</th>
                         <th>Nama</th>
+                        <th>Keterangan</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -152,6 +153,7 @@
       [
         { data: 'id', visible: false },
         { data: 'nama' },
+        { data: 'keterangan' },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'
