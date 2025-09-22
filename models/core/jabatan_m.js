@@ -21,8 +21,10 @@ exports.getData = async (data = {}) => {
 
   const rows = await queryAsync(`
   SELECT 
-    a.*
+    a.*,
+    atasan.nama atasan
   FROM jabatan_m a
+  LEFT JOIN jabatan_m atasan on atasan.id = a.id_jabatan_m_atasan
   ${where}
   ORDER BY a.id ASC
   `);
@@ -37,12 +39,12 @@ exports.getDataById = async (id) => {
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
-  var { start_at, kode, nama, keterangan } = data;
+  var { start_at, kode, nama, keterangan, id_jabatan_m_atasan } = data;
 
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO jabatan_m (created_by, start_at, kode, nama, keterangan) VALUES (?,?,?,?,?)',
-    [userId, start_at, kode || '', nama, keterangan]
+    'INSERT INTO jabatan_m (created_by, start_at, kode, nama, keterangan, id_jabatan_m_atasan) VALUES (?,?,?,?,?,?)',
+    [userId, start_at, kode || '', nama, keterangan, id_jabatan_m_atasan]
   );
   const insertId = result.insertId;
   
@@ -59,11 +61,11 @@ exports.insertData = async (data, userId) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  var { start_at, kode, nama, keterangan } = data;
+  var { start_at, kode, nama, keterangan, id_jabatan_m_atasan } = data;
   
   await queryAsync(
-    'UPDATE jabatan_m SET start_at = ?, kode = ?, nama = ?, keterangan = ? WHERE id = ?',
-    [start_at, kode, nama, keterangan, id]
+    'UPDATE jabatan_m SET start_at = ?, kode = ?, nama = ?, keterangan = ?, id_jabatan_m_atasan = ? WHERE id = ?',
+    [start_at, kode, nama, keterangan, id_jabatan_m_atasan, id]
   );
   return { id, table: 'jabatan_m' };
 };

@@ -37,6 +37,7 @@
                         <th>ID</th>
                         <th>Kode Jabatan</th>
                         <th>Nama Jabatan</th>
+                        <th>Atasan</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -101,6 +102,17 @@
                             />
                           </div>
 
+                          <div class="form-group">
+                            <label for="jabatan_m">Atasan</label>
+                            <select name="id_jabatan_m_atasan" id="blank_hId_jabatan_m_atasan"
+                              class="form-control select2bs4" style="width: 100%;" required>
+                              <option value="0"></option>
+                              {{#each select2_jabatan_m}}
+                                <option value="{{this.id}}">{{this.nama}}</option>
+                              {{/each}}
+                            </select>
+                          </div>
+
                           {{!-- <Textarea> --}}
                           <div class="form-group">
                             <label>Keterangan</label>
@@ -146,7 +158,7 @@
   const configs = [
     {
       name: "jabatan_m", //table jabatan_m
-      fields: ['nama', 'kode', 'keterangan'], //fieldnya
+      fields: ['nama', 'kode', 'keterangan', 'id_jabatan_m_atasan'], //fieldnya
       addUrl: "/jabatan_m",
       nonaktifUrlPrefix: "/jabatan_m/nonaktif/",
       set_focus: 'kode', //Set Focus Form
@@ -155,6 +167,7 @@
         { data: 'id', visible: false },
         { data: 'kode' },
         { data: 'nama' },
+        { data: 'atasan' },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'

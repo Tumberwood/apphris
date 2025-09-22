@@ -38,6 +38,7 @@
                         <th>Urutan</th>
                         <th>Kode Level</th>
                         <th>Nama Level</th>
+                        <th>Atasan</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -115,6 +116,17 @@
                             />
                           </div>
 
+                          <div class="form-group">
+                            <label for="level_m">Atasan</label>
+                            <select name="id_level_m_atasan" id="blank_hId_level_m_atasan"
+                              class="form-control select2bs4" style="width: 100%;" required>
+                              <option value="0"></option>
+                              {{#each select2_level_m}}
+                                <option value="{{this.id}}">{{this.nama}}</option>
+                              {{/each}}
+                            </select>
+                          </div>
+
                           {{!-- <Textarea> --}}
                           <div class="form-group">
                             <label>Keterangan</label>
@@ -160,7 +172,7 @@
   const configs = [
     {
       name: "level_m", //table level_m
-      fields: ['nama', 'kode', 'keterangan', 'urutan'], //fieldnya
+      fields: ['nama', 'kode', 'keterangan', 'urutan', 'id_level_m_atasan'], //fieldnya
       addUrl: "/level_m",
       nonaktifUrlPrefix: "/level_m/nonaktif/",
       set_focus: 'urutan', //Set Focus Form
@@ -171,6 +183,7 @@
         { data: 'urutan' },
         { data: 'kode' },
         { data: 'nama' },
+        { data: 'atasan' },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'
