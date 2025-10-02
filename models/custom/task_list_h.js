@@ -30,7 +30,7 @@ exports.getData = async (data = {}) => {
       DATE_FORMAT(a.tanggal, "%d %b %Y") tanggal,
       name dibuat_oleh 
     FROM task_list_h a
-    INNER JOIN users b on b.id = a.created_by
+    LEFT JOIN users b on b.id = a.created_by
     WHERE 1 ${where}` +
     (start_date && end_date ? ` AND a.tanggal BETWEEN ? AND ?` : '') +
     ` ORDER BY a.id ASC`,
@@ -69,6 +69,46 @@ exports.updateData = async (id, data) => {
     'UPDATE task_list_h SET start_at = ?, kepada = ?, menu = ?, tanggal = ?, keterangan = ? WHERE id = ?',
     [start_at, kepada, menu, tanggal_ymd, keterangan, id]
   );
+  return { id, table: 'task_list_h' };
+};
+
+
+// Insert data baru
+exports.insertData = async (data, userId) => {
+  var { start_at} = data;
+
+  // 1. Insert data dulu
+  const insert_data = {
+    created_by: userId,
+    start_at: start_at,
+    kepada: data.kepada,
+    menu: data.menu,
+    keterangan: data.keterangan,
+    tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
+  };
+
+  const result = await queryAsync(`INSERT INTO task_list_h SET ?`, [insert_data]);
+  const insertId = result.insertId;
+  return { id: result.insertId, table: 'task_list_h' };
+};
+
+// Update data yang sudah ada
+exports.updateData = async (id, data) => {
+  var { start_at} = data;
+
+  // 1. update data dulu
+  const update_data = {
+    start_at: start_at,
+    kepada: data.kepada,
+    menu: data.menu,
+    keterangan: data.keterangan,
+    tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
+  };
+
+  // Jalankan query update dengan prepared statement SET ?
+  const sql = `UPDATE task_list_h SET ? WHERE id = ?`;
+  await queryAsync(sql, [update_data, id]);
+  
   return { id, table: 'task_list_h' };
 };
 
