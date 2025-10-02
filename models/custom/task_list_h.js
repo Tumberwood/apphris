@@ -48,33 +48,6 @@ exports.getDataById = async (id) => {
 
 // Insert data baru
 exports.insertData = async (data, userId) => {
-  var { start_at, kepada, menu, tanggal, keterangan } = data;
-  const tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
-
-  const result = await queryAsync(
-    'INSERT INTO task_list_h (created_by, start_at, kepada, menu, tanggal, keterangan) VALUES (?,?,?,?,?,?)',
-    [userId, start_at, kepada, menu, tanggal_ymd, keterangan]
-  );
-
-  return { id: result.insertId, table: 'task_list_h' };
-};
-
-
-// Update data yang sudah ada
-exports.updateData = async (id, data) => {
-  var { start_at, kepada, menu, tanggal, keterangan } = data;
-  const tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
-
-  await queryAsync(
-    'UPDATE task_list_h SET start_at = ?, kepada = ?, menu = ?, tanggal = ?, keterangan = ? WHERE id = ?',
-    [start_at, kepada, menu, tanggal_ymd, keterangan, id]
-  );
-  return { id, table: 'task_list_h' };
-};
-
-
-// Insert data baru
-exports.insertData = async (data, userId) => {
   var { start_at} = data;
 
   // 1. Insert data dulu
