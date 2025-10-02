@@ -42,6 +42,7 @@
                         <th>Dropdown</th>
                         <th>Parent</th>
                         <th>Permissions</th>
+                        <th>Keterangan</th>
                         <th>Rupiah</th>
                         <th>Ditagihkan</th>
                         <th>Catatan</th>
@@ -408,11 +409,12 @@
         },
         { data: 'parent_name' },
         { data: 'permissions_nama' },
+        { data: 'keterangan' },
         //Format Angka
         {
           data: 'rupiah',
           className: 'text-right',
-          render: formatNumber(0) // parameter adalah digit koma
+          render: $.fn.dataTable.render.number( ',', '.', 0,'','' ),
         },
         {
             data: 'is_ditagihkan',

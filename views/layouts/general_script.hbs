@@ -158,31 +158,34 @@
                 text: '<i class="fas fa-bars"></i>',
                 className: 'btn btn-secondary btn-sm',
                 buttons: [
-                    { 
-                        extend: 'copy', 
+                    {
+                        extend: 'copy',
                         className: 'btn btn-outline-primary btn-sm',
                         exportOptions: {
                             columns: function(idx, data, node) {
-                                return idx >= 2; // hanya kolom index 2 ke atas
-                            }
+                            return idx >= 2; // hanya kolom index 2 ke atas
+                            },
+                            orthogonal: 'export' // ⬅️ penting biar pakai data mentah
                         }
                     },
                     { 
-                        extend: 'csv', 
+                        extend: 'csv',
                         className: 'btn btn-outline-success btn-sm',
                         exportOptions: {
-                            columns: function(idx) { return idx >= 2; }
+                            columns: function(idx) { return idx >= 2; },
+                            orthogonal: 'export'
                         }
                     },
                     { 
-                        extend: 'excel', 
+                        extend: 'excel',
                         className: 'btn btn-outline-success btn-sm',
                         exportOptions: {
-                            columns: function(idx) { return idx >= 2; }
+                            columns: function(idx) { return idx >= 2; },
+                            orthogonal: 'export'
                         }
                     },
                     { 
-                        extend: 'pdf', 
+                        extend: 'pdf',
                         className: 'btn btn-outline-danger btn-sm',
                         exportOptions: {
                             columns: function(idx) { return idx >= 2; }
@@ -991,21 +994,24 @@
                             exportOptions: {
                                 columns: function(idx, data, node) {
                                     return idx >= 1; // hanya kolom index 2 ke atas
-                                }
+                                },
+                                orthogonal: 'export' 
                             }
                         },
                         { 
                             extend: 'csv', 
                             className: 'btn btn-outline-success btn-sm',
                             exportOptions: {
-                                columns: function(idx) { return idx >= 1; }
+                                columns: function(idx) { return idx >= 1; },
+                                orthogonal: 'export' 
                             }
                         },
                         { 
                             extend: 'excel', 
                             className: 'btn btn-outline-success btn-sm',
                             exportOptions: {
-                                columns: function(idx) { return idx >= 1; }
+                                columns: function(idx) { return idx >= 1; },
+                                orthogonal: 'export' 
                             }
                         },
                         { 
