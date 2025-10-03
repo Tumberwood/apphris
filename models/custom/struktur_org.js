@@ -12,21 +12,46 @@ function queryAsync(sql, params = []) {
   });
 }
 
-// Ambil semua data aktif
-exports.getData = async (data = {}) => {
-  let where = '';
-  if (data.is_active) {
-    where = `WHERE a.is_active IN (${data.is_active})`;
-  }
-
+exports.getData = async () => {
   const rows = await queryAsync(`
-  SELECT 
-    a.*
-  FROM section_m a
-  ${where}
-  ORDER BY a.id ASC
+    SELECT
+      a.kode AS title,
+      a.nama AS name,
+      b.nama AS parent
+    FROM jabatan_m a
+    LEFT JOIN jabatan_m b ON b.id = a.id_jabatan_m_atasan
+    WHERE a.urutan > 0 AND a.is_active = 1
+    ORDER BY a.urutan
   `);
-  return { section_m_table: rows };
+
+  const map = {};
+
+  // build node
+  rows.forEach(r => {
+    const node = {
+      name: r.name?.trim() || "",
+      title: r.title?.trim() || r.name?.trim() || "",
+      children: []
+    };
+
+    if (!map[node.name]) {
+      map[node.name] = node;
+    }
+
+    if (r.parent) {
+      const parentKey = r.parent.trim();
+      if (!map[parentKey]) {
+        map[parentKey] = { name: parentKey, title: parentKey, children: [] };
+      }
+      map[parentKey].children.push(map[node.name]);
+    }
+  });
+
+  // tentukan root → "Direktur Utama"
+  const rootName = "Direktur Utama";
+  const root = map[rootName];
+
+  return { struktur_org: root };
 };
 
 // Ambil satu data untuk edit

@@ -63,89 +63,28 @@
 
     <script>
       $(function() {
-       var datascource = {
-            "name": "Direktur Utama",
-            "title": "DIREKTUR UTAMA",
-            "children": [{
-                "name": "Direktur",
-                "title": "DIREKTUR",
-                "children": [{
-                    "name": "Project Manager",
-                    "title": "PM",
-                    "children": [{
-                        "name": "Deputy Project Manager",
-                        "title": "DPM",
-                        "children": [{
-                            "name": "Plant Section Head",
-                            "title": "Plant Section Head",
-                            "children": []
-                        }, ]
-                    }, {
-                        "name": "Logistik Section Head",
-                        "title": "LOGISTIK SECTION HEAD",
-                        "children": [{
-                            "name": "Logistik Group Leader",
-                            "title": "LOGISTIK GROUP LEADER",
-                            "children": [{
-                                "name": "Oilman",
-                                "title": "Oilman",
-                                "children": []
-                            }, {
-                                "name": "Stock Taker",
-                                "title": "STOCK TAKER",
-                                "children": []
-                            }, {
-                                "name": "Driver Pick Up",
-                                "title": "DRIVER PICKUP",
-                                "children": []
-                            }, {
-                                "name": "Driver Fuel Truck",
-                                "title": "DRIVER FUEL TRUCK",
-                                "children": []
-                            }, {
-                                "name": "Driver Ekspeditor",
-                                "title": "Driver Ekspeditor",
-                                "children": []
-                            }, {
-                                "name": "Admin Logistik",
-                                "title": "ADMIN LOGISTIK",
-                                "children": []
-                            }, {
-                                "name": "Admin Fuel",
-                                "title": "ADMIN FUEL",
-                                "children": []
-                            }, ]
-                        }, ]
-                    }, ]
-                }, {
-                    "name": "Production Dept. Head",
-                    "title": "PRODUCTION DEPT. HEAD",
-                    "children": []
-                }, {
-                    "name": "Junior Departement Head",
-                    "title": "JUNIOR DEPT HEAD",
-                    "children": []
-                }, {
-                    "name": "Operation &amp; Engineering Dept. Head",
-                    "title": "OPERATION &amp; ENGINEERING DEPT HEAD",
-                    "children": []
-                }, {
-                    "name": "HSE Departement Head",
-                    "title": "HSE DEPT HEAD",
-                    "children": []
-                }, {
-                    "name": "Plant Departement Head",
-                    "title": "PLANT DEPT HEAD",
-                    "children": []
-                }, ]
-            }, ]
-        };
-        $('#chart-container').orgchart({
-          'data' : datascource,
-          'nodeContent': 'title',
-          'pan': false,
-          'zoom': false
+
+        $.ajax({
+          url: '/api/data/struktur_org',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({ method: 'getData'}),
+          success: function(res) {
+            var struktur_org = res.data.struktur_org;
+            console.log(struktur_org);
+            
+            $('#chart-container').orgchart({
+              'data' : struktur_org,
+              'nodeContent': 'title',
+              'pan': false,
+              'zoom': false
+            });
+          },
+          error: function(err) {
+            console.error(err);
+          }
         });
+      
       });
     </script>
 
