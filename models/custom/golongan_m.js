@@ -114,16 +114,3 @@ exports.select2_golongan_m = async () => {
   `);
   return { select2_golongan_m: rows };
 };
-
-// select2_departemen_m
-exports.select2_departemen_m = async () => {
-  const rows = await queryAsync(`
-    SELECT 
-      a.id,
-      CONCAT(a.nama) nama
-    FROM departemen_m a
-    WHERE a.is_active = 1
-    ORDER BY a.nama ASC
-  `);
-  return { select2_departemen_m: rows };
-};
