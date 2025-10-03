@@ -119,6 +119,11 @@
           if (url) window.location.href = url;
         });
 
+        //Focus pada searchbox icon menu mobile
+        $('#menuNavbarModal').on('shown.bs.modal', function () {
+          $('#menuModalSearchInput').trigger('focus');
+        });
+        
       },
       error: function(err) {
         console.error('Failed to reload menu', err);
@@ -157,6 +162,11 @@
 
       // Hard reload: cache refresh
       window.location.href = window.location.pathname + '?_=' + new Date().getTime();
+    });
+    
+    //Focus pada searchbox icon menu mobile
+    $('#menuNavbarModal').on('shown.bs.modal', function () {
+      $('#menuModalSearchInput').trigger('focus');
     });
 
     reloadMenuGrid();
