@@ -82,6 +82,7 @@
                         <th style="width: 1%; white-space: nowrap; display: none">Aksi</th>
                         <th>Menu</th>
                         <th>Kepada</th>
+                        <th>tanggal_ymd</th>
                         <th>Tgl Dibuat (D)</th>
                         <th>Dibuat Oleh (D)</th>
                         <th>Catatan / Permasalahan</th>
@@ -123,13 +124,14 @@
       nonaktifUrlPrefix: "/task_list_r/nonaktif/",
       filter: ['SP','Filter'],  // SP: Search Panes | SB: Search Builder | Filter: Button Filter
       field_filter: [1,3], //Untuk menentukan Filter apa saja
-      order: [[1, 'asc'], [3, 'desc']],
+      order: [[3, 'asc']],
       buttons: [''],
       param_data: { status: status},
       columns: 
       [
         { data: 'menu' },
         { data: 'kepada' },
+        { data: 'tanggal_ymd', visible: false },
         { data: 'tanggal' },
         { data: 'name' },
         { data: 'keterangan' },

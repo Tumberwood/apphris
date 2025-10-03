@@ -27,6 +27,7 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(
     `SELECT 
       a.*,
+      DATE_FORMAT(a.tanggal, "%Y-%m-%d") tanggal_ymd,
       DATE_FORMAT(a.tanggal, "%d %b %Y") tanggal,
       name dibuat_oleh 
     FROM task_list_h a

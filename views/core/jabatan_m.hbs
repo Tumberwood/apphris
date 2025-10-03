@@ -38,6 +38,7 @@
                         <th>Kode Jabatan</th>
                         <th>Nama Jabatan</th>
                         <th>Atasan</th>
+                        <th>Urutan</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -112,6 +113,19 @@
                               {{/each}}
                             </select>
                           </div>
+                            
+                          {{!-- number --}}
+                          <div class="form-group">
+                            <label>Urutan</label>
+                            <input
+                              type="number"
+                              name="urutan"
+                              id="jabatan_mUrutan"
+                              class="form-control"
+                              min="0" {{!-- artinya lebih dari 0 --}}
+                              required
+                            />
+                          </div>
 
                           {{!-- <Textarea> --}}
                           <div class="form-group">
@@ -158,7 +172,7 @@
   const configs = [
     {
       name: "jabatan_m", //table jabatan_m
-      fields: ['nama', 'kode', 'keterangan', 'id_jabatan_m_atasan'], //fieldnya
+      fields: ['nama', 'kode', 'keterangan', 'id_jabatan_m_atasan', 'urutan'], //fieldnya
       addUrl: "/jabatan_m",
       nonaktifUrlPrefix: "/jabatan_m/nonaktif/",
       set_focus: 'kode', //Set Focus Form
@@ -168,6 +182,7 @@
         { data: 'kode' },
         { data: 'nama' },
         { data: 'atasan' },
+        { data: 'urutan' },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'

@@ -33,6 +33,7 @@ exports.getData = async (data = {}) => {
     `SELECT 
       b.menu,
       b.kepada,
+      DATE_FORMAT(a.tanggal, "%Y-%m-%d") tanggal_ymd,
       DATE_FORMAT(a.tanggal, "%d %b %Y") tanggal,
       c.name,
       a.keterangan,

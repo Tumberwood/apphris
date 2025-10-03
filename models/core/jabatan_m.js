@@ -39,13 +39,20 @@ exports.getDataById = async (id) => {
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
-  var { start_at, kode, nama, keterangan, id_jabatan_m_atasan } = data;
+  var { start_at} = data;
 
   // 1. Insert data dulu
-  const result = await queryAsync(
-    'INSERT INTO jabatan_m (created_by, start_at, kode, nama, keterangan, id_jabatan_m_atasan) VALUES (?,?,?,?,?,?)',
-    [userId, start_at, kode || '', nama, keterangan, id_jabatan_m_atasan]
-  );
+  const insert_data = {
+    created_by: userId,
+    start_at: start_at,
+    kode: data.kode,
+    nama: data.nama,
+    keterangan: data.keterangan,
+    id_jabatan_m_atasan: data.id_jabatan_m_atasan,
+    urutan: data.urutan,
+  };
+
+  const result = await queryAsync(`INSERT INTO jabatan_m SET ?`, [insert_data]);
   const insertId = result.insertId;
   
   // 2. Generate kode otomatis setelah insert
@@ -61,12 +68,21 @@ exports.insertData = async (data, userId) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  var { start_at, kode, nama, keterangan, id_jabatan_m_atasan } = data;
-  
-  await queryAsync(
-    'UPDATE jabatan_m SET start_at = ?, kode = ?, nama = ?, keterangan = ?, id_jabatan_m_atasan = ? WHERE id = ?',
-    [start_at, kode, nama, keterangan, id_jabatan_m_atasan, id]
-  );
+  var { start_at} = data;
+
+  // 1. update data dulu
+  const update_data = {
+    start_at: start_at,
+    kode: data.kode,
+    nama: data.nama,
+    keterangan: data.keterangan,
+    id_jabatan_m_atasan: data.id_jabatan_m_atasan,
+    urutan: data.urutan,
+  };
+
+  // Jalankan query update dengan prepared statement SET ?
+  const sql = `UPDATE jabatan_m SET ? WHERE id = ?`;
+  await queryAsync(sql, [update_data, id]);
   return { id, table: 'jabatan_m' };
 };
 

@@ -71,6 +71,7 @@
                       <tr>
                         <th style="width: 1%; white-space: nowrap;">Aksi</th>
                         <th>ID</th>
+                        <th>tanggal_ymd</th>
                         <th>Tanggal</th>
                         <th>Dibuat Oleh</th>
                         <th>Kepada</th>
@@ -252,11 +253,12 @@
       //filter: ['SP'],
       filter: ['SP', 'Filter'],  // SP: Search Panes | SB: Search Builder | Filter: Button Filter
       field_filter: [3,4], //Untuk menentukan Filter apa saja
-      order: [[4, 'asc']],
+      order: [[3, 'desc']],
       set_focus: 'tanggal', //Set Focus Form
       columns: 
       [
         { data: 'id', visible: false },
+        { data: 'tanggal_ymd', visible: false },
         { data: 'tanggal' },
         { data: 'dibuat_oleh' },
         { data: 'kepada' },
