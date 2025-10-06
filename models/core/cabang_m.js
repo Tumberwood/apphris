@@ -166,3 +166,29 @@ exports.select2_level_m = async () => {
   `);
   return { select2_level_m: rows };
 };
+
+// select2_bank_m
+exports.select2_bank_m = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.kode, " - ", a.nama) nama
+    FROM bank_m a
+    WHERE a.is_active = 1
+    ORDER BY a.nama ASC
+  `);
+  return { select2_bank_m: rows };
+};
+
+// select2_ptkp_m
+exports.select2_ptkp_m = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.kode) nama
+    FROM ptkp_m a
+    WHERE a.is_active = 1
+    ORDER BY a.nama ASC
+  `);
+  return { select2_ptkp_m: rows };
+};
