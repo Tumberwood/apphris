@@ -232,8 +232,10 @@ $('#hris_jadwal_pegawaiModal').on('shown.bs.modal', function () {
         return;
       }
 
-      // Tambah (siklus × 7) hari
-      let endDate = startDate.clone().add(siklus * 7, 'days');
+      // Tambah (siklus × 7) hari lalu kurangi 1 hari
+      let endDate = startDate.clone()
+        .add(siklus * 7, 'days')
+        .subtract(1, 'days');
 
       // Format hasil ke "DD MMM YYYY"
       $('#hris_jadwal_pegawaiTanggal_akhir').val(endDate.format('DD MMM YYYY'));
