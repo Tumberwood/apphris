@@ -105,3 +105,16 @@ exports.aktifkanData = async (id) => {
 };
 
 //SELECT2
+
+// select2_hris_shift_m
+exports.select2_hris_shift_m = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.nama) nama
+    FROM hris_shift_m a
+    WHERE a.is_active = 1
+    ORDER BY a.nama ASC
+  `);
+  return { select2_hris_shift_m: rows };
+};
