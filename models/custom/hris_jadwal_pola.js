@@ -126,3 +126,114 @@ exports.select2_hris_jadwal_pola = async () => {
   `);
   return { select2_hris_jadwal_pola: rows };
 };
+
+// Update hak akses permission
+exports.generateJadwal = async ({ id}) => {
+  var row = await queryAsync(`
+    SELECT
+      GROUP_CONCAT(c.id_pegawai_m) id_pegawai_m,
+      DATE_FORMAT(tanggal_awal, "%Y-%m-%d") tanggal_awal,
+      DATE_FORMAT(tanggal_akhir, "%Y-%m-%d") tanggal_akhir
+    FROM hris_jadwal_pola a
+    LEFT JOIN hris_pola_shift_pegawai c ON c.id_hris_pola_shift = a.id_hris_pola_shift
+    WHERE a.id = ${id} AND c.is_active = 1 
+  `);
+
+  var delete_jadwal = await queryAsync(`
+    DELETE FROM hris_jadwal_hasil
+    WHERE id_pegawai_m IN (${row[0].id_pegawai_m}) AND tanggal BETWEEN "${row[0].tanggal_awal}" AND "${row[0].tanggal_akhir}"
+  `);
+
+  try {
+      await queryAsync(
+          `INSERT INTO hris_jadwal_hasil (
+            tanggal,
+            id_pegawai_m,
+            id_hris_shift_m,
+            nama,
+            jam_awal,
+            jam_akhir,
+            jam_awal_istirahat,
+            jam_akhir_istirahat,
+            menit_toleransi_awal_in,
+            menit_toleransi_awal_out,
+            menit_toleransi_akhir_in,
+            menit_toleransi_akhir_out,
+            tanggaljam_awal_t1,
+            tanggaljam_awal,
+            tanggaljam_awal_t2,
+            tanggaljam_akhir_t1,
+            tanggaljam_akhir,
+            tanggaljam_akhir_t2,
+            tanggaljam_awal_istirahat,
+            tanggaljam_akhir_istirahat
+          )
+          WITH RECURSIVE tanggal_range AS (
+            SELECT 
+              a.id,
+              a.tanggal_awal AS tanggal
+            FROM hris_jadwal_pola a
+            WHERE a.id = ${id}
+
+            UNION ALL
+
+            SELECT 
+              tr.id,
+              DATE_ADD(tr.tanggal, INTERVAL 1 DAY)
+            FROM tanggal_range tr
+            LEFT JOIN hris_jadwal_pola a ON a.id = tr.id
+            WHERE DATE_ADD(tr.tanggal, INTERVAL 1 DAY) <= a.tanggal_akhir
+          )
+
+          SELECT 
+            tr.tanggal,
+            c.id_pegawai_m,
+            e.id AS id_hris_shift_m,
+            e.nama,
+            e.jam_awal,
+            e.jam_akhir,
+            e.jam_awal_istirahat,
+            e.jam_akhir_istirahat,
+            e.menit_toleransi_awal_in,
+            e.menit_toleransi_awal_out,
+            e.menit_toleransi_akhir_in,
+            e.menit_toleransi_akhir_out,
+            
+            DATE_SUB(TIMESTAMP(tr.tanggal, e.jam_awal), INTERVAL e.menit_toleransi_awal_in MINUTE) AS tanggaljam_awal_t1,
+            TIMESTAMP(tr.tanggal, e.jam_awal) AS tanggaljam_awal,
+            DATE_ADD(TIMESTAMP(tr.tanggal, e.jam_awal), INTERVAL e.menit_toleransi_awal_out MINUTE) AS tanggaljam_awal_t2,
+            
+            DATE_SUB(TIMESTAMP(tr.tanggal, e.jam_akhir), INTERVAL e.menit_toleransi_akhir_in MINUTE) AS tanggaljam_akhir_t1,
+            TIMESTAMP(tr.tanggal, e.jam_akhir) AS tanggaljam_akhir,
+            DATE_ADD(TIMESTAMP(tr.tanggal, e.jam_akhir), INTERVAL e.menit_toleransi_akhir_out MINUTE) AS tanggaljam_akhir_t2,
+
+            -- TIMESTAMP(tr.tanggal, e.jam_akhir) AS tanggaljam_akhir,
+            TIMESTAMP(tr.tanggal, e.jam_awal_istirahat) AS tanggaljam_awal_istirahat,
+            TIMESTAMP(tr.tanggal, e.jam_akhir_istirahat) AS tanggaljam_akhir_istirahat
+          FROM tanggal_range tr
+          LEFT JOIN hris_jadwal_pola a ON a.id = tr.id
+          LEFT JOIN hris_pola_shift b ON b.id = a.id_hris_pola_shift
+          LEFT JOIN hris_pola_shift_jam d 
+            ON d.id_hris_pola_shift = b.id AND d.is_active = 1
+            AND d.urutan = (
+              -- hitung urutan shift berdasarkan selisih hari
+              (DATEDIFF(tr.tanggal, a.tanggal_awal) % (
+                SELECT COUNT(*) 
+                FROM hris_pola_shift_jam 
+                WHERE id_hris_pola_shift = b.id AND is_active = 1
+              )) + 1
+            )
+          LEFT JOIN hris_shift_m e ON e.id = d.id_hris_shift_m
+
+          LEFT JOIN hris_pola_shift_pegawai c ON c.id_hris_pola_shift = b.id AND c.is_active = 1
+          ORDER BY tr.tanggal;
+          `
+      );
+
+      // selalu return object, mirip getData
+      return { success: true };
+  } catch (error) {
+      console.error('Error update permission:', error);
+      return { success: false, error: error.message };
+  }
+};

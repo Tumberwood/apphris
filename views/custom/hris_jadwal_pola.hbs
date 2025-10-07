@@ -157,6 +157,51 @@
   {{> general_script}}
 
 <script>
+  function generateJadwal(id){
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "Apakah anda yakin ingin generate jadwal?",
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, submit it!',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+
+        // Tampilkan loading dulu
+        Swal.fire({
+          title: 'Mohon tunggu',
+          text: 'Sedang memproses generate jadwal...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
+        // Kirim ke server
+        $.ajax({
+          url: '/api/data/hris_jadwal_pola',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({ method: 'generateJadwal', id: id }),
+          success: function(res) {
+            Swal.close(); // tutup loading
+            if (res.data.success) {
+              Swal.fire('Success!', 'Jadwal Berhasil Digenerate.', 'success');
+            } else {
+              console.error("Failed to update permission:", res.error);
+            }
+          },
+          error: function(err) {
+            Swal.close(); // tutup loading
+            console.error("AJAX error:", err);
+          }
+        });
+      }
+    });
+  }
+
   //Definisikan nama tabel dan field inputan
   const configs = [
     {
@@ -171,6 +216,7 @@
       addUrl: "/hris_jadwal_pola",
       nonaktifUrlPrefix: "/hris_jadwal_pola/nonaktif/",
       set_focus: 'id_hris_pola_shift', //Set Focus Form
+      order: [[5, 'desc']],
       columns: 
       [
         { data: 'id', visible: false },
@@ -185,6 +231,17 @@
             render: d => d ? 'Ya' : 'Tidak'
         }
       ],
+      custom_button_row: function(row) {
+          return `
+           <!-- Generate Jadwal -->
+            <button type="button"
+                class="dropdown-item text-primary"
+                onclick="generateJadwal(${row.id})">
+                <i class="fab fa-google"></i> Generate Jadwal
+            </button>
+
+          `;
+      },
     }
   ];
 
