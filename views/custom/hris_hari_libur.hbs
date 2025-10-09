@@ -184,7 +184,11 @@
         { data: 'id', visible: false },
         { data: "tanggal" },
         { data: "nama" },
-        { data: "nominal" },
+        {
+          data: 'nominal',
+          className: 'text-right',
+          render: $.fn.dataTable.render.number( ',', '.', 0,'','' ),
+        },
         { data: "lokasi_kerja" },
         { data: "keterangan" },
         {
