@@ -29,6 +29,8 @@ exports.getData = async (data = {}) => {
     dep.nama departemen,
     jab.nama jabatan,
     lev.nama level,
+    lokasi_kerja_m.nama lokasi_kerja,
+    bagian_m.nama bagian,
     al.nama atasan_l,
     atl.nama atasan_tl
   FROM pegawai_m a
@@ -38,6 +40,8 @@ exports.getData = async (data = {}) => {
   LEFT JOIN departemen_m dep on dep.id = a.id_departemen_m
   LEFT JOIN jabatan_m jab on jab.id = a.id_jabatan_m
   LEFT JOIN level_m lev on lev.id = a.id_level_m
+  LEFT JOIN lokasi_kerja_m on lokasi_kerja_m.id = a.id_lokasi_kerja_m
+  LEFT JOIN bagian_m on bagian_m.id = a.id_bagian_m
   LEFT JOIN pegawai_m al on al.id = a.id_pegawai_m_atasan_l
   LEFT JOIN pegawai_m atl on atl.id = a.id_pegawai_m_atasan_tl
   ${where}
@@ -69,6 +73,8 @@ exports.insertData = async (data, userId) => {
     id_departemen_m: data.id_departemen_m,
     id_jabatan_m: data.id_jabatan_m,
     id_level_m: data.id_level_m,
+    id_lokasi_kerja_m: data.id_lokasi_kerja_m,
+    id_bagian_m: data.id_bagian_m,
     id_pegawai_m_atasan_l: data.id_pegawai_m_atasan_l,
     id_pegawai_m_atasan_tl: data.id_pegawai_m_atasan_tl,
     id_kota_m_lahir: data.id_kota_m_lahir,
@@ -152,6 +158,8 @@ exports.updateData = async (id, data) => {
     id_departemen_m: data.id_departemen_m,
     id_jabatan_m: data.id_jabatan_m,
     id_level_m: data.id_level_m,
+    id_lokasi_kerja_m: data.id_lokasi_kerja_m,
+    id_bagian_m: data.id_bagian_m,
     id_pegawai_m_atasan_l: data.id_pegawai_m_atasan_l,
     id_pegawai_m_atasan_tl: data.id_pegawai_m_atasan_tl,
     id_kota_m_lahir: data.id_kota_m_lahir,

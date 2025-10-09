@@ -582,6 +582,30 @@
                                 </div>
                               </div>
 
+                              <div class="form-row">
+                                <!-- bagian -->
+                                <div class="form-group col-md-6">
+                                  <label>Bagian</label>
+                                  <select name="id_bagian_m" id="pegawai_mId_bagian_m" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_bagian_m}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <!-- lokasi_kerja -->
+                                <div class="form-group col-md-6">
+                                  <label>Lokasi Kerja</label>
+                                  <select name="id_lokasi_kerja_m" id="pegawai_mId_lokasi_kerja_m" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_lokasi_kerja_m}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+
                               {{!-- SELECT 2 SPESIAL --}}
                               <div class="form-row">
                                 <!-- Atasan Langsung -->
@@ -1457,6 +1481,8 @@
         'ukuran_seragam',
         'ukuran_celana',
         'tanggal_lahir',
+        'id_lokasi_kerja_m',
+        'id_bagian_m',
       ],
       addUrl: "/pegawai_m",
       nonaktifUrlPrefix: "/pegawai_m/nonaktif/",

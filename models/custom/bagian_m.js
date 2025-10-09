@@ -84,4 +84,15 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE bagian_m SET is_active = 1 WHERE id = ?', [id]);
 };
 
-//SELECT2
+// select2_bagian_m
+exports.select2_bagian_m = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.nama) nama
+    FROM bagian_m a
+    WHERE a.is_active = 1
+    ORDER BY a.nama ASC
+  `);
+  return { select2_bagian_m: rows };
+};
