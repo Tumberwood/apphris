@@ -82,3 +82,23 @@ exports.nonaktifData = async (id) => {
 exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE blank_m SET is_active = 1 WHERE id = ?', [id]);
 };
+
+exports.sendApi = async ({ kode, nama, keterangan }) => {
+  try {
+    // Validasi minimal
+    if (!kode || !nama) {
+      return { success: false, message: 'Kode dan Nama wajib diisi' };
+    }
+
+    await queryAsync(
+      `INSERT INTO blank_m (kode, nama, keterangan)
+       VALUES (?, ?, ?)`,
+      [kode, nama, keterangan || null]
+    );
+
+    return { success: true, message: 'Data berhasil disimpan' };
+  } catch (err) {
+    console.error('sendApi error:', err);
+    return { success: false, error: err.message };
+  }
+};
