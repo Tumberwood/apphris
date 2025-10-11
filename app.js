@@ -819,20 +819,16 @@ app.get('/pdf/:modelName/:pdfFunc?', async (req, res) => {
 // Route universal untuk Codular & Postman
 app.post('/api/:modelName', async (req, res) => {
   const { modelName } = req.params;
-  const params = { ...req.body, ...req.query }; // gabungkan semua sumber data
+  const params = { ...req.body, ...req.query };
 
-  // Jika Codular kirim form-data atau params di URL
   if (req.session && req.session.userId) {
     params.userId = req.session.userId;
   }
 
-  // Cek model di custom atau core
-  let modelPath = path.resolve(__dirname, 'models/custom', modelName + '.js');
+  // Cek model di custom dulu, lalu core
+  let modelPath = path.resolve(__dirname, 'models/api', modelName + '.js');
   if (!fs.existsSync(modelPath)) {
-    modelPath = path.resolve(__dirname, 'models/core', modelName + '.js');
-    if (!fs.existsSync(modelPath)) {
-      return res.status(404).json({ success: false, error: 'Model tidak ditemukan' });
-    }
+    return res.status(404).json({ success: false, error: 'Model tidak ditemukan' });
   }
 
   try {
@@ -842,15 +838,22 @@ app.post('/api/:modelName', async (req, res) => {
       return res.status(400).json({ success: false, error: `Model ${modelName} tidak punya method sendApi` });
     }
 
-    // Jalankan sendApi dengan semua parameter
-    const data = await Model.sendApi(params);
+    const result = await Model.sendApi(params);
 
-    res.json({ success: true, data });
+    // Jika hasilnya object → kirim JSON
+    // Jika hasilnya angka → kirim sebagai string agar Codular bisa baca
+    if (typeof result === 'object') {
+      res.json(result);
+    } else {
+      res.type('text/plain').send(String(result)); // <--- penting buat Codular
+    }
+
   } catch (err) {
     console.error('API Error:', err);
     res.status(500).json({ success: false, error: err.message });
   }
 });
+
 
 // Jalankan server
 app.listen(5001, () => {
