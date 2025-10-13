@@ -25,17 +25,19 @@ exports.getData = async (data = {}) => {
 
   let where = '';
   if (data.is_active) {
-    where = ` AND is_active IN (${data.is_active})`;
+    where = ` AND a.is_active IN (${data.is_active})`;
   }
 
   const rows = await queryAsync(
     `SELECT 
-      * ,
+      a.* ,
+      b.nama customer,
       DATE_FORMAT(tglpacking, "%d %b %Y") tglpacking
-    FROM apix_packinglist 
+    FROM apix_packinglist a
+    LEFT JOIN apix_m_customer b on b.id = a.id_apix_m_customer
     WHERE 1 ${where}` +
     (start_date && end_date ? ` AND tglpacking BETWEEN ? AND ?` : '') +
-    ` ORDER BY id ASC`,
+    ` ORDER BY a.id ASC`,
     start_date && end_date ? [start_date, end_date] : []
   );
 
@@ -59,6 +61,7 @@ exports.insertData = async (data, userId) => {
     kode: data.kode,
     nama: data.nama,
     keterangan: data.keterangan,
+    id_apix_m_customer: data.id_apix_m_customer,
     tglpacking: moment(data.tglpacking, 'DD MMM YYYY').format('YYYY-MM-DD'),
   };
 
@@ -79,6 +82,7 @@ exports.updateData = async (id, data) => {
     kode: data.kode,
     nama: data.nama,
     keterangan: data.keterangan,
+    id_apix_m_customer: data.id_apix_m_customer,
     tglpacking: moment(data.tglpacking, 'DD MMM YYYY').format('YYYY-MM-DD'),
   };
 
@@ -103,4 +107,28 @@ exports.nonaktifData = async (id) => {
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE apix_packinglist SET is_active = 1 WHERE id = ?', [id]);
+};
+
+// Update hak akses permission
+exports.kode_koli = async ({ id, apix_packinglistId_apix_m_customer, apix_packinglistTanggal}) => {
+ 
+  try {
+      var row = await queryAsync(
+          `SELECT
+            COUNT(a.id) + 1 c_id,
+            b.kode kode_customer,
+            DATE_FORMAT(STR_TO_DATE('${apix_packinglistTanggal}', '%d%m%y'), '%Y-%m-%d') AS tgl,
+            CONCAT(b.kode, '/${apix_packinglistTanggal}/', LPAD(COUNT(a.id) + 1, 3, '0')) AS kode
+          FROM apix_packinglist a
+          CROSS JOIN apix_m_customer b ON b.id = ${apix_packinglistId_apix_m_customer}
+          WHERE a.is_active = 1 AND a.id <> ? AND a.tglpacking = DATE_FORMAT(STR_TO_DATE('${apix_packinglistTanggal}', '%d%m%y'), '%Y-%m-%d')`,
+          [id]
+      );
+
+      // selalu return object, mirip getData
+      return { success: true, kode: row[0].kode };
+  } catch (error) {
+      console.error('Error update permission:', error);
+      return { success: false, error: error.message, kode: '' };
+  }
 };

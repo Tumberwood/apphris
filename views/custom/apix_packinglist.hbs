@@ -73,6 +73,7 @@
                         <th>ID</th>
                         <th>Tgl Packing</th>
                         <th>Kode Koli</th>
+                        <th>Customer</th>
                         <th>Keterangan</th>
                         <th>Aktif</th>
                       </tr>
@@ -126,17 +127,32 @@
                                   <input type="text" name="tglpacking" id="apix_packinglistTanggal" 
                                         class="form-control datePicker" required autocomplete="off" />
                                 </div>
+                                <div class="form-group col-md-6">
+                                  <label for="apix_m_customer">Customer</label>
+                                  <select name="id_apix_m_customer" id="apix_packinglistId_apix_m_customer"
+                                    class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_apix_m_customer}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                                
+                              </div>
 
+                              <div class="row">
+                                
                                 {{!-- unique validation contoh = unique="apix_packinglist,kode,nama" ada nama table, dan field kombinasi unique --}}
                                 <div class="form-group col-md-6">
                                   <label>Kode Koli</label>
-                                  <input type="text" name="kode" id="apix_packinglistKode" class="form-control" required unique="apix_packinglist,kode"/>
+                                  <input type="text" name="kode" id="apix_packinglistKode" class="form-control readonly" required unique="apix_packinglist,kode"/>
                                 </div>
                                 
-                                <div class="form-group col-md-12">
+                                <div class="form-group col-md-6">
                                   <label>Keterangan</label>
                                   <textarea name="keterangan" id="apix_packinglistKeterangan" class="form-control" rows="5" required></textarea>
                                 </div>
+
                               </div>
 
                             </div>
@@ -252,12 +268,12 @@
   const configs = [
     {
       name: "apix_packinglist", //table apix_packinglist
-      fields: ['kode', 'keterangan', 'tglpacking'], //fieldnya
+      fields: ['kode', 'keterangan', 'tglpacking', 'id_apix_m_customer'], //fieldnya
       addUrl: "/apix_packinglist",
       nonaktifUrlPrefix: "/apix_packinglist/nonaktif/",
       //filter: ['SP'],
       filter: ['SP','SB', 'Filter'],  // SP: Search Panes | SB: Search Builder | Filter: Button Filter
-      field_filter: [3,4], //Untuk menentukan Filter apa saja
+      field_filter: [3,4,5], //Untuk menentukan Filter apa saja
       order: [[3, 'asc']],
       set_focus: 'kode', //Set Focus Form
       columns: 
@@ -266,6 +282,7 @@
         { data: 'tglpacking' },
         { data: 'kode' },
         { data: 'keterangan' },
+        { data: 'customer' },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'
@@ -301,12 +318,50 @@
     $('#start_date').val(firstDayOfMonth);
     $('#end_date').val(today_dmy);
 
-    //Set Value harus saat modal show
+    function updateKode() {
+      var apix_packinglistId = $('#apix_packinglistId').val();
+      var apix_packinglistTanggal = moment($('#apix_packinglistTanggal').val()).format('DDMMYY');
+      var apix_packinglistId_apix_m_customer = $('#apix_packinglistId_apix_m_customer').val();
+
+      $.ajax({
+        url: '/api/data/apix_packinglist',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(
+          { 
+            method: 'kode_koli', 
+            id: apix_packinglistId, 
+            apix_packinglistId_apix_m_customer: apix_packinglistId_apix_m_customer ,
+            apix_packinglistTanggal: apix_packinglistTanggal ,
+          }
+        ),
+        success: function(res) {
+          if (res.data.success) {
+            var kode_koli = res.data.kode;
+            $('#apix_packinglistKode').val(kode_koli);
+          }
+        },
+        error: function(err) {
+          console.error("AJAX error:", err);
+        }
+      });
+    }
+
+    // Saat modal tampil
     $('#apix_packinglistModal').on('shown.bs.modal', function () {
       let val = $('#apix_packinglistTanggal').val();
       if (!val || val.trim() === "") {
         $('#apix_packinglistTanggal').val(today_dmy);
       }
+
+      // Jalankan sekali saat modal dibuka
+      updateKode();
+
+      // Jalankan setiap kali tanggal berubah
+      $('#apix_packinglistTanggal, #apix_packinglistId_apix_m_customer').on('change', function () {
+        updateKode();
+      });
+
     });
     
     start_date = $('#start_date').val();

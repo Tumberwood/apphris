@@ -103,7 +103,7 @@ exports.select2_apix_m_customer = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.id,
-      CONCAT(a.nama) nama
+      CONCAT(a.kode, " - ", a.nama) nama
     FROM apix_m_customer a
     WHERE a.is_active = 1
     ORDER BY a.nama ASC
