@@ -150,13 +150,27 @@ module.exports.printQR_PDF = async (res, filter = {}) => {
       // generate QR sebagai buffer
       const qrBuffer = await QRCode.toBuffer(qrData);
 
-      // posisi di bawah
-      const bottomY = doc.page.height - 200;
-      doc.image(qrBuffer, doc.page.width / 2 - 50, bottomY, { width: 100, height: 100 });
+      // ukuran QR
+      const qrSize = 100;
 
-      doc.font('Helvetica-Bold')
-      .fontSize(10)
-      .text('No Surat Jalan: ' + qrData, 0, bottomY + 105, {
+      // posisi QR di bawah halaman
+      const bottomY = doc.page.height - qrSize - 100;
+      const centerX = (doc.page.width - qrSize) / 2;
+
+      // gambar QR code
+      doc.image(qrBuffer, centerX, bottomY, { width: qrSize, height: qrSize });
+
+      // tulis teks di bawah QR (dua baris)
+      doc.font('Helvetica-Bold').fontSize(10);
+
+      // Baris pertama
+      doc.text('No Surat Jalan:', 0, bottomY + qrSize + 5, {
+        align: 'center',
+        width: doc.page.width
+      });
+
+      // Baris kedua (kode-nya di bawah)
+      doc.text(qrData, 0, bottomY + qrSize + 20, {
         align: 'center',
         width: doc.page.width
       });
