@@ -132,3 +132,18 @@ exports.kode_koli = async ({ id, apix_packinglistId_apix_m_customer, apix_packin
       return { success: false, error: error.message, kode: '' };
   }
 };
+
+// select2_apix_packinglist
+exports.select2_apix_packinglist = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      b.id id_apix_jadwalmuat_koli,
+      CONCAT(a.kode) nama
+  FROM apix_packinglist a
+  LEFT JOIN apix_jadwalmuat_koli b ON b.id_apix_packinglist = a.id 
+  WHERE a.is_active = 1
+  ORDER BY a.nama ASC
+  `);
+  return { select2_apix_packinglist: rows };
+};
