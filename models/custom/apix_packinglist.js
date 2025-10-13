@@ -134,7 +134,7 @@ exports.kode_koli = async ({ id, apix_packinglistId_apix_m_customer, apix_packin
 };
 
 // select2_apix_packinglist
-exports.select2_apix_packinglist = async () => {
+exports.select2_apix_packinglist = async ({id_apix_jadwalmuat_koli_old}) => {
   const rows = await queryAsync(`
     SELECT 
       a.id,
@@ -142,7 +142,7 @@ exports.select2_apix_packinglist = async () => {
       CONCAT(a.kode) nama
   FROM apix_packinglist a
   LEFT JOIN apix_jadwalmuat_koli b ON b.id_apix_packinglist = a.id 
-  WHERE a.is_active = 1
+  WHERE a.is_active = 1 AND (b.id IS NULL OR b.id = ${id_apix_jadwalmuat_koli_old})
   ORDER BY a.nama ASC
   `);
   return { select2_apix_packinglist: rows };

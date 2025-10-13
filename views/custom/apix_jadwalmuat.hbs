@@ -348,39 +348,33 @@
     $('#apix_jadwalmuat_koliModal').on('shown.bs.modal', function () {
       let dataAll = $(this).data('data-all');
       let mode = $(this).data('mode');
-      console.log(dataAll);
-      console.log(mode);
+      var id_apix_jadwalmuat_koli_old = 0;
+      if(mode == 'add')
+        id_apix_jadwalmuat_koli_old = 0;
+      else {
+        id_apix_jadwalmuat_koli_old = dataAll.id_apix_packinglist;
+      }
 
       //Select2 Khusus
       $.ajax({
         url: '/api/data/apix_packinglist',
         method: 'POST',
         contentType: 'application/json',
-        data: JSON.stringify({ method: 'select2_apix_packinglist' }),
+        data: JSON.stringify(
+          { 
+            method: 'select2_apix_packinglist' ,
+            id_apix_jadwalmuat_koli_old: id_apix_jadwalmuat_koli_old ,
+          }
+        ),
         success: function (res) {
           var select2_apix_packinglist = res.data.select2_apix_packinglist || [];
           var apix_jadwalmuat_koliId_apix_packinglist = $('#apix_jadwalmuat_koliId_apix_packinglist');
-          if(mode == 'add') {
-            var options = '<option value="0"></option>'; // default
-            select2_apix_packinglist.forEach(p => {
-                if (p.id_apix_jadwalmuat_koli == null) {
-                    options += `<option value="${p.id}">${p.nama}</option>`;
-                }
-            });
-            apix_jadwalmuat_koliId_apix_packinglist.html(options);
-          } else {
-            var id_apix_jadwalmuat_koli_old = dataAll.id_apix_packinglist;
-            console.log(id_apix_jadwalmuat_koli_old);
-            var options = '<option value="0"></option>'; // default
-            select2_apix_packinglist.forEach(p => {
-              console.log(p.id_apix_jadwalmuat_koli);
-                if (p.id_apix_jadwalmuat_koli == null || p.id_apix_jadwalmuat_koli == id_apix_jadwalmuat_koli_old) {
-                    options += `<option value="${p.id}">${p.nama}</option>`;
-                }
-            });
-            apix_jadwalmuat_koliId_apix_packinglist.html(options);
-            apix_jadwalmuat_koliId_apix_packinglist.val(id_apix_jadwalmuat_koli_old).trigger('change');
-          }
+          var options = '<option value="0"></option>'; // default
+          select2_apix_packinglist.forEach(p => {
+            options += `<option value="${p.id}">${p.nama}</option>`;
+          });
+          apix_jadwalmuat_koliId_apix_packinglist.html(options);
+          apix_jadwalmuat_koliId_apix_packinglist.val(id_apix_jadwalmuat_koli_old).trigger('change');
         }
       });
       
