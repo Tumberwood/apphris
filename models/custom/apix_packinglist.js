@@ -147,3 +147,61 @@ exports.select2_apix_packinglist = async ({id_apix_jadwalmuat_koli_old}) => {
   `);
   return { select2_apix_packinglist: rows };
 };
+
+module.exports.printQR_PDF = async (res, filter = {}) => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const doc = new PDFDocument({ margin: 30, size: 'A8', layout: 'portrait' });
+
+      // Header response
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'inline; filename=qr_no_tts.pdf');
+
+      // Error handling
+      doc.on('error', err => reject(err));
+      res.on('error', err => reject(err));
+
+      // Selesai tulis PDF
+      doc.on('end', () => resolve());
+
+      // Pipe ke response
+      doc.pipe(res);
+
+      // === Query data ===
+      const terima_service = await queryAsync(`
+        SELECT 
+          a.kode
+        FROM apix_packinglist AS a
+        WHERE a.id = ${filter.id}
+        ORDER BY a.id ASC
+      `);
+
+      if (!terima_service || terima_service.length === 0) {
+        doc.font('Helvetica-Bold').fontSize(14).text('Data tidak ditemukan', 100, 100);
+        doc.end();
+        return;
+      }
+
+      const data = terima_service[0];
+      const qrData = data.kode; 
+
+      // generate QR sebagai buffer
+      const qrBuffer = await QRCode.toBuffer(qrData);
+
+      // posisi di bawah
+      const bottomY = doc.page.height - 200;
+      doc.image(qrBuffer, doc.page.width / 2 - 50, bottomY, { width: 100, height: 100 });
+
+      doc.font('Helvetica-Bold')
+      .fontSize(10)
+      .text('Kode Koli: ' + qrData, 0, bottomY + 105, {
+        align: 'center',
+        width: doc.page.width
+      });
+
+      doc.end();
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
