@@ -302,6 +302,17 @@
             render: d => d ? 'Ya' : 'Tidak'
         }
       ],
+      custom_button_row: function(row) {
+          return `
+           <button type="button" 
+              class="dropdown-item" 
+              onclick="window.open('/pdf/apix_jadwalmuat/printQR_PDF?id=${row.id}', '_blank')"
+              data-toggle="tooltip" data-placement="right" title="Print No Surat Jalan" 
+              >
+              <i class="fa fa-print"></i> Print No Surat Jalan
+          </button>
+          `;
+      },
     },
 
     // detail
