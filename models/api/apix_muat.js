@@ -13,37 +13,6 @@ function queryAsync(sql, params = []) {
   });
 }
 
-// exports.sendApi = async ({
-//   username,
-//   nosj,
-//   nopol,
-//   tahapan,
-//   status,
-//   timestamp,
-//   keterangan,
-//   diterimaoleh
-// }) => {
-  
-//     // Insert ke tracker
-//     const insert_data = {
-//       // id_apix_jadwalmuat,
-//       dilakukanoleh: username,
-//       nosjcaption: nosj,
-//       tahapan,
-//       status,
-//       start_at: timestamp,
-//       tgljamtahapan: timestamp,
-//       // created_by: id_users,
-//       keterangan,
-//       diterimaoleh
-//     };
-
-//     const result = await queryAsync(`INSERT INTO apix_jadwalmuat_tracker SET ?`, [insert_data]);
-
-//     return ['Sukses']; // <--- Mirip PHP: echo json_encode(array("Sukses"));
-
-// };
-
 exports.sendApi = async ({
   username,
   nosj,
