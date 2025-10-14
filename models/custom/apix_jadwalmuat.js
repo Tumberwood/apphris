@@ -189,3 +189,16 @@ module.exports.printQR_PDF = async (res, filter = {}) => {
     }
   });
 };
+
+// select2_apix_jadwalmuat
+exports.select2_apix_jadwalmuat = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.nosj) nama
+    FROM apix_jadwalmuat a
+    WHERE a.is_active = 1
+    ORDER BY a.nosj ASC
+  `);
+  return { select2_apix_jadwalmuat: rows };
+};
