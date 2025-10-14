@@ -18,6 +18,8 @@ exports.getData = async ({ id_header, is_active }) => {
   const sql = `
     SELECT 
       a.*,
+      DATE_FORMAT(tglkirim, "%d %b %Y %H:%i:%s") tglkirim,
+      DATE_FORMAT(tglmuat, "%d %b %Y %H:%i:%s") tglmuat,
       b.kode packing
     FROM apix_jadwalmuat_koli a
     LEFT JOIN apix_packinglist b on b.id = a.id_apix_packinglist

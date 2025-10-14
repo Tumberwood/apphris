@@ -335,6 +335,10 @@
         { title: 'ID', data: 'id' },
         { title: 'Kode Koli', data: 'packing' },
         { title: 'Catatan', data: 'catatan' },
+        { title: 'Tgl Muat', data: 'tglmuat' },
+        { title: 'Dimuat Oleh', data: 'dimuatoleh' },
+        { title: 'Tgl Kirim', data: 'tglkirim' },
+        { title: 'Dikirim Oleh', data: 'dikirimoleh' },
         { 
           title: 'Active', 
           data: 'is_active',
@@ -375,6 +379,9 @@
     end_date = $('#end_date').val();
 
     headerDetailExpand(configs)
+
+    const apix_jadwalmuat_koliTable = $('#apix_jadwalmuat_koliTable').DataTable();
+    apix_jadwalmuat_koliTable.column(0).visible(false);
     
     // Dependent
     $('#apix_jadwalmuatModal').on('shown.bs.modal', function () {
