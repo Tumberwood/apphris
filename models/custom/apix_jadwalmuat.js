@@ -33,10 +33,18 @@ exports.getData = async (data = {}) => {
       a.* ,
       b.nama driver,
       c.nopol,
-      DATE_FORMAT(tglsj, "%d %b %Y") tglsj
+      DATE_FORMAT(tglsj, "%d %b %Y") tglsj,
+      c_id
     FROM apix_jadwalmuat a
     LEFT JOIN apix_m_driver b on b.id = a.id_apix_m_driver
     LEFT JOIN apix_m_kendaraan c on c.id = a.id_apix_m_kendaraan
+    LEFT JOIN (
+      SELECT
+        COUNT(id) c_id,
+        detail.id_apix_jadwalmuat
+      FROM apix_jadwalmuat_koli detail
+      GROUP BY id_apix_jadwalmuat
+    ) d on d.id_apix_jadwalmuat = a.id
     WHERE 1 ${where}` +
     (start_date && end_date ? ` AND tglsj BETWEEN ? AND ?` : '') +
     ` ORDER BY a.id ASC`,
