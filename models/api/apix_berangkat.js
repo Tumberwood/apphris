@@ -52,7 +52,7 @@ exports.sendApi = async ({
       var c_id = track[0].c_id;
   
       if (c_id > 0) {
-        return { success: false, message: 'Gagal Berangkat, No SJ sudah pernah dimuat!' };
+        return { success: false, message: 'Gagal Berangkat, No SJ sudah pernah diberangkatkan!' };
       } else {
         //Cek Nopol harus sama dengan nopol header SJ
         if (nopol == nopol_header) {
