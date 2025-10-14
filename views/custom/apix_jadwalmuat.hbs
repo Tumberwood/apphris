@@ -352,9 +352,8 @@
       fields: ['id_apix_jadwalmuat', ],
       addUrl: "/apix_jadwalmuat_tracker",
       nonaktifUrlPrefix: "/apix_jadwalmuat_tracker/nonaktif/",
-      buttons: [''],
+      buttons: ['edit'],
       columns_detail: [
-        generateActionDetail('apix_jadwalmuat_tracker'), // Kolom Aksi
         { title: 'ID', data: 'id' },
         { title: 'Tahapan', data: 'tahapan' },
         { title: 'Status', data: 'status' },
@@ -379,9 +378,6 @@
     end_date = $('#end_date').val();
 
     headerDetailExpand(configs)
-
-    const apix_jadwalmuat_koliTable = $('#apix_jadwalmuat_koliTable').DataTable();
-    apix_jadwalmuat_koliTable.column(0).visible(false);
     
     // Dependent
     $('#apix_jadwalmuatModal').on('shown.bs.modal', function () {
