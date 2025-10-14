@@ -64,10 +64,6 @@ exports.sendApi = async ({
       WHERE username = ? AND is_active = 1
     `, [username]);
 
-    if (!userData || userData.length === 0) {
-      return ['User tidak ditemukan!'];
-    }
-
     var id_users = userData[0].id_users;
 
     // Insert ke tracker
