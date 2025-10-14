@@ -58,7 +58,7 @@
                     aria-hidden="true"
                   >
                     <div class="modal-dialog" role="document">
-                      <form method="POST" action="/users" class="modal-content" id="usersForm" novalidate>
+                      <form method="POST" action="/users" class="modal-content" id="usersForm">
                         <div class="modal-header">
                           <h5 class="modal-title" id="usersModalLabel">Users</h5>
                           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -87,7 +87,6 @@
                               id="usersName"
                               class="form-control"
                               required
-                              unique="users,name"
                             />
                           </div>
 
@@ -99,7 +98,6 @@
                               id="usersUsername"
                               class="form-control"
                               required
-                              unique="users,username"
                             />
                           </div>
 
@@ -111,7 +109,6 @@
                               id="usersEmail"
                               class="form-control"
                               required
-                              unique="users,email"
                             />
                           </div>
 
