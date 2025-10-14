@@ -52,9 +52,9 @@ exports.sendApi = async ({
       var c_id = track[0].c_id;
   
       if (c_id > 0) {
-        return { success: false, message: 'Gagal Kirim, No SJ sudah pernah dikirim!' };
+        return { success: false, message: 'Gagal Kirim, No SJ sudah selesai dikirim!' };
       } else {
-        
+
         var track = await queryAsync(`
           SELECT 
             id as id_users
