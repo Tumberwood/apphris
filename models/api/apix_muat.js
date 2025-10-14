@@ -24,72 +24,81 @@ exports.sendApi = async ({
   diterimaoleh
 }) => {
   try {
+    
     // Cek SJ
     var cek_sj = await queryAsync(`
       SELECT 
         a.id AS id_apix_jadwalmuat,
         b.nopol
       FROM apix_jadwalmuat a
-      LEFT JOIN apix_m_kendaraan b ON b.id = a.id_apix_m_kendaraan
+      LEFT JOIN apix_m_kendaraan b on b.id = a.id_apix_m_kendaraan
       WHERE a.nosj = ? AND a.is_active = 1
     `, [nosj]);
 
     if (!cek_sj || cek_sj.length === 0) {
-      return ['No SJ tidak ditemukan!'];
+      return { success: false, message: 'No SJ tidak ditemukan!' };
+    } else {
+      var id_apix_jadwalmuat = cek_sj[0].id_apix_jadwalmuat;
+      var nopol_header = cek_sj[0].nopol;
+
+      //cek apakah nosjcaption sudah ada, kalau ada 
+      var track = await queryAsync(`
+        SELECT 
+          count(id) c_id
+        FROM apix_jadwalmuat_tracker 
+        WHERE id_apix_jadwalmuat = ? AND is_active = 1 AND tahapan = ?
+        `, [id_apix_jadwalmuat, tahapan]
+      );
+      var c_id = track[0].c_id;
+  
+      if (c_id > 0) {
+        return { success: false, message: 'Gagal Muat, No SJ sudah pernah dimuat!' };
+      } else {
+        //Cek Nopol harus sama dengan nopol header SJ
+        if (nopol == nopol_header) {
+          
+          var track = await queryAsync(`
+            SELECT 
+              id as id_users
+            FROM users 
+            WHERE username = ? AND is_active = 1
+            `, [username]
+          );
+          var id_users = track[0].id_users;
+
+          const insert_data = {
+            id_apix_jadwalmuat,
+            dilakukanoleh: username,
+            nosjcaption: nosj,
+            tahapan,
+            status,
+            start_at: timestamp,
+            tgljamtahapan: timestamp,
+            created_by: id_users,
+            keterangan,
+            diterimaoleh
+          };
+
+          const result = await queryAsync(`INSERT INTO apix_jadwalmuat_tracker SET ?`, [insert_data]);
+          
+          // Ambil ID hasil insert
+          const insertedId = result.insertId;
+
+          // Buat ActivityLogger dengan username
+          const logger = new ActivityLogger('apix_jadwalmuat_tracker', { id_users, userName: username });
+          await logger.log('CREATE', insertedId, 'SCAN MUAT APPS: ');
+
+          return { success: true, message: 'Data berhasil disimpan' };
+
+        } else {
+          return { success: false, message: 'Nopol Tidak sesuai!' };
+        }
+        
+      }
     }
-
-    var id_apix_jadwalmuat = cek_sj[0].id_apix_jadwalmuat;
-    var nopol_header = cek_sj[0].nopol;
-
-    // Cek apakah tahapan sudah ada
-    var track = await queryAsync(`
-      SELECT COUNT(id) AS c_id
-      FROM apix_jadwalmuat_tracker 
-      WHERE id_apix_jadwalmuat = ? AND is_active = 1 AND tahapan = ?
-    `, [id_apix_jadwalmuat, tahapan]);
-
-    if (track[0].c_id > 0) {
-      return ['Gagal Muat, No SJ sudah pernah dimuat!'];
-    }
-
-    // Cek Nopol harus sama
-    if (nopol != nopol_header) {
-      return ['Nopol Tidak sesuai!'];
-    }
-
-    // Ambil user ID
-    var userData = await queryAsync(`
-      SELECT id AS id_users
-      FROM users 
-      WHERE username = ? AND is_active = 1
-    `, [username]);
-
-    var id_users = userData[0].id_users;
-
-    // Insert ke tracker
-    const insert_data = {
-      id_apix_jadwalmuat,
-      dilakukanoleh: username,
-      nosjcaption: nosj,
-      tahapan,
-      status,
-      start_at: timestamp,
-      tgljamtahapan: timestamp,
-      created_by: id_users,
-      keterangan,
-      diterimaoleh
-    };
-
-    const result = await queryAsync(`INSERT INTO apix_jadwalmuat_tracker SET ?`, [insert_data]);
-
-    // Activity Logger
-    const logger = new ActivityLogger('apix_jadwalmuat_tracker', { id_users, userName: username });
-    await logger.log('CREATE', result.insertId, 'SCAN MUAT APPS: ');
-
-    return ['Sukses']; // <--- Mirip PHP: echo json_encode(array("Sukses"));
 
   } catch (err) {
     console.error('sendApi error:', err);
-    return [`Error: ${err.message}`];
+    return { success: false, error: err.message };
   }
 };
