@@ -336,6 +336,29 @@
         },
       ],
     },
+    {
+      name: "apix_jadwalmuat_tracker",
+      title: "Tracker",
+      fields: ['id_apix_jadwalmuat', ],
+      addUrl: "/apix_jadwalmuat_tracker",
+      nonaktifUrlPrefix: "/apix_jadwalmuat_tracker/nonaktif/",
+      buttons: [''],
+      columns_detail: [
+        generateActionDetail('apix_jadwalmuat_tracker'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Tahapan', data: 'tahapan' },
+        { title: 'Status', data: 'status' },
+        { title: 'Dilakukan Oleh', data: 'dilakukanoleh' },
+        { title: 'Tanggal', data: 'tgljamtahapan' },
+        { title: 'Keterangan', data: 'keterangan' },
+        { title: 'Diterima Oleh', data: 'diterimaoleh' },
+        { 
+          title: 'Active', 
+          data: 'is_active',
+          render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    },
   ];
   
   $(function () {
