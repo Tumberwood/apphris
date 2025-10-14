@@ -53,7 +53,7 @@ exports.sendApi = async ({
     }
 
     // Cek Nopol harus sama
-    if (nopol !== nopol_header) {
+    if (nopol != nopol_header) {
       return ['Nopol Tidak sesuai!'];
     }
 
