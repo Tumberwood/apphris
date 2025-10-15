@@ -59,7 +59,7 @@
                     aria-hidden="true"
                   >
                     <div class="modal-dialog" role="document">
-                      <form method="POST" action="/users" class="modal-content" id="usersForm">
+                      <form method="POST" action="/users" class="modal-content" id="usersForm" novalidate>
                         <div class="modal-header">
                           <h5 class="modal-title" id="usersModalLabel">users</h5>
                           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -90,16 +90,11 @@
                               required
                             />
                           </div>
-
+                          
                           <div class="form-group">
-                            <label>Username</label>
-                            <input
-                              type="text"
-                              name="username"
-                              id="usersUsername"
-                              class="form-control"
-                              required
-                            />
+                            <label for="username">Username</label>
+                            <input type="text" name="username" id="usersUsername"
+                              class="form-control" required unique="users,username" />
                           </div>
 
                           <div class="form-group">
@@ -110,6 +105,7 @@
                               id="usersEmail"
                               class="form-control"
                               required
+                              unique="users,email"
                             />
                           </div>
 
@@ -940,37 +936,66 @@
       $('.pw-edit').show();
     });
 
-    // Validasi form saat submit
+    //Validasi
     $('#usersForm').on('submit', function(e) {
-      // Jika id kosong berarti create mode
+      const $form = $(this);
       const isCreate = $('#usersId').val().trim() === '';
 
-      if (isCreate) {
-        // Hapus dulu pesan error lama
-        $('#usersPassword, #usersPasswordConfirm').removeClass('is-invalid');
-        $('#usersPassword, #usersPasswordConfirm').next('.invalid-feedback').remove();
+      // Bersihkan error lama untuk email dan password
+      $('#usersEmail, #usersPassword, #usersPasswordConfirm')
+        .removeClass('is-invalid')
+        .next('.invalid-feedback').remove();
 
+      // Jalankan validasi umum
+      const isValid = typeof validateForm === 'function' ? validateForm($form) : true;
+      const isUnique = typeof validateUnique === 'function' ? validateUnique($form) : true;
+
+      let valid = isValid && isUnique;
+
+      // 🔹 Validasi email format
+      const email = $('#usersEmail').val().trim();
+      if (email !== '') {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          valid = false;
+          $('#usersEmail')
+            .addClass('is-invalid')
+            .after('<div class="invalid-feedback">Format email tidak valid</div>');
+        }
+      } else {
+        valid = false;
+        $('#usersEmail')
+          .addClass('is-invalid')
+          .after('<div class="invalid-feedback">Email wajib diisi</div>');
+      }
+
+      // 🔹 Validasi password (khusus create)
+      if (isCreate) {
         const pass = $('#usersPassword').val();
         const confirmPass = $('#usersPasswordConfirm').val();
 
-        let valid = true;
-
         if (pass.length < 6) {
           valid = false;
-          $('#usersPassword').addClass('is-invalid').after('<div class="invalid-feedback">Password minimal 6 karakter</div>');
+          $('#usersPassword')
+            .addClass('is-invalid')
+            .after('<div class="invalid-feedback">Password minimal 6 karakter</div>');
         }
 
         if (pass !== confirmPass) {
           valid = false;
-          $('#usersPasswordConfirm').addClass('is-invalid').after('<div class="invalid-feedback">Password dan konfirmasi harus sama</div>');
-        }
-
-        if (!valid) {
-          e.preventDefault();
-          return false;
+          $('#usersPasswordConfirm')
+            .addClass('is-invalid')
+            .after('<div class="invalid-feedback">Password dan konfirmasi harus sama</div>');
         }
       }
+
+      // 🔹 Kalau ada yang tidak valid, stop submit
+      if (!valid) {
+        e.preventDefault();
+        return false;
+      }
     });
+
   });
 </script>
 
