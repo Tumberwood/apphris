@@ -74,7 +74,6 @@
 
       // 🔹 Inisialisasi DataTable
       const table = $('#apix_trackerTable').DataTable({
-        dom: 'Bfrtip',
         processing: true,
         serverSide: false,
         searching: false,
@@ -112,40 +111,6 @@
           emptyTable: 'Tidak ada data ditemukan',
           loadingRecords: 'Memuat data...',
         },
-        buttons: [
-          // 🔹 Tombol Export Collection
-          {
-            extend: 'collection',
-            text: '<i class="fas fa-bars"></i>',
-            className: 'btn btn-warning btn-sm',
-            buttons: [
-              {
-                extend: 'copy',
-                text: 'Copy',
-                className: 'btn btn-outline-primary btn-sm',
-                exportOptions: { columns: idx => idx >= 1 }
-              },
-              { extend: 'csv', text: 'CSV', className: 'btn btn-outline-success btn-sm', exportOptions: { columns: idx => idx >= 1 }},
-              { extend: 'excel', text: 'Excel', className: 'btn btn-outline-success btn-sm', exportOptions: { columns: idx => idx >= 1 }},
-              { extend: 'pdf', text: 'PDF', className: 'btn btn-outline-danger btn-sm', exportOptions: { columns: idx => idx >= 1 }},
-              { extend: 'colvis', text: 'Column Visibility', className: 'btn btn-outline-warning btn-sm' },
-            ]
-          },
-
-          // 🔹 Tombol Print No Pol
-          {
-            text: `<i class="fa fa-print"></i> Print No Pol`,
-            className: 'btn btn-danger btn-sm',
-            action: function () {
-              const nosj = $('#nosj').val().trim();
-              if (!nosj) {
-                alert('Masukkan No Surat Jalan terlebih dahulu');
-                return;
-              }
-              window.open(`/pdf/apix_tracker/printQRNopol_PDF?nosj=${nosj}`, '_blank');
-            }
-          }
-        ]
       });
 
       // 🔹 Tombol Kirim reload table

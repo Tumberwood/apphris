@@ -317,6 +317,13 @@
               >
               <i class="fa fa-print"></i> Print No Surat Jalan
           </button>
+           <button type="button" 
+              class="dropdown-item" 
+              onclick="window.open('/pdf/apix_tracker/printQR_PDF?id=${row.id}', '_blank')"
+              data-toggle="tooltip" data-placement="right" title="Print No Pol" 
+              >
+              <i class="fa fa-print"></i> Print No Pol
+          </button>
           `;
       },
     },
