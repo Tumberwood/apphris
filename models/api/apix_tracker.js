@@ -16,13 +16,13 @@ function queryAsync(sql, params = []) {
 exports.sendApi = async (data) => {
   try {
     // Validasi input minimal
-    if (!data.id_apix_jadwalmuat) {
-      return { success: false, message: 'id_apix_jadwalmuat wajib diisi' };
+    if (!data.nosj) {
+      return { success: false, message: 'No Surat Jalan wajib diisi' };
     }
 
     // Build WHERE clause
     let where = `WHERE a.is_active IN (1)`;
-    where += ` AND a.id_apix_jadwalmuat = "${data.id_apix_jadwalmuat}"`;
+    where += ` AND b.nosj = "${data.nosj}"`;
 
     // Query ambil semua data tracker
     const sql = `
@@ -30,6 +30,7 @@ exports.sendApi = async (data) => {
         a.*,
         DATE_FORMAT(a.tgljamtahapan, "%d %b %Y %H:%i:%s") AS tgljamtahapan
       FROM apix_jadwalmuat_tracker a
+      LEFT JOIN apix_jadwalmuat b on b.id = a.id_apix_jadwalmuat
       ${where}
       ORDER BY a.id ASC
     `;
