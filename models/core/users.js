@@ -155,3 +155,15 @@ exports.unblockUser = async ({ id}) => {
       return { success: false, error: error.message };
   }
 };
+
+// select2_users
+exports.select2_users = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      CONCAT(a.username) nama
+    FROM users a
+    WHERE a.is_active = 1
+  `);
+  return { select2_users: rows };
+};

@@ -116,6 +116,15 @@
       filter: ['SP','Filter'],  // SP: Search Panes | SB: Search Builder | Filter: Button Filter
       field_filter: [2,3], //Untuk menentukan Filter apa saja
       order: [[0, 'asc']],
+      custom_button_top: [
+        {
+          text: `<i class="fa fa-print"></i> Print No Pol`,
+          className: 'btn btn-secondary btn-sm',
+          action: function (e, dt, node, configBtn) {
+            window.open(`/pdf/apix_tracker/printQR_PDF?id=${id_apix_jadwalmuat}`, '_blank');
+          }
+        }
+      ],
       buttons: [''],
       param_data: { id_apix_jadwalmuat: id_apix_jadwalmuat},
       columns: 

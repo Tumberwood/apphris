@@ -44,6 +44,7 @@ exports.insertData = async (data, userId) => {
     created_by: userId,
     start_at: start_at,
     nama: data.nama,
+    id_users: data.id_users,
     keterangan: data.keterangan,
   };
 
@@ -69,6 +70,7 @@ exports.updateData = async (id, data) => {
   const update_data = {
     start_at: start_at,
     nama: data.nama,
+    id_users: data.id_users,
     keterangan: data.keterangan,
   };
 
