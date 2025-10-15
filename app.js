@@ -497,23 +497,44 @@ function getAccessibleMenusLinks(userId, callback) {
   });
 }
 
-app.get('/:page', isLoggedIn, (req, res, next) => {
+app.get('/:page', (req, res, next) => {
   const page = req.params.page;
-  const userId = req.session.userId;
   if (page === 'favicon.ico') return res.status(204).end();
+
+  // 🔹 Cek apakah view ada di folder views/public/
+  const publicView = path.join(__dirname, 'views', 'public', `${page}.hbs`);
+  if (fs.existsSync(publicView)) {
+    // Kalau ada di public/, render langsung tanpa login
+    const viewRelativePath = path
+      .relative(path.join(__dirname, 'views'), publicView)
+      .replace(/\\/g, '/')
+      .replace(/\.hbs$/, '');
+    return res.render(viewRelativePath);
+  }
+
+  // 🔒 Kalau bukan public, wajib login
+  if (!req.session || !req.session.userId) {
+    return res.redirect('/login');
+  }
+
+  const userId = req.session.userId;
 
   getAccessibleMenusLinks(userId, (err, allowedLinks) => {
     if (err) return next(err);
-    
+
     if (!allowedLinks.includes('/' + page)) {
       res.status(403);
       return res.render('core/error_404');
     }
 
-    // lanjut cari view dan model seperti biasa
+    // 🔍 Cek view di core/ atau custom/
     const coreView = path.join(__dirname, 'views', 'core', `${page}.hbs`);
     const customView = path.join(__dirname, 'views', 'custom', `${page}.hbs`);
-    const viewFile = fs.existsSync(coreView) ? coreView : fs.existsSync(customView) ? customView : null;
+    const viewFile = fs.existsSync(coreView)
+      ? coreView
+      : fs.existsSync(customView)
+      ? customView
+      : null;
 
     if (!viewFile) return res.status(404).send('Page not found');
 
@@ -522,16 +543,20 @@ app.get('/:page', isLoggedIn, (req, res, next) => {
 
     let data = {};
     if (typeof model.getData === 'function') {
-      model.getData().then(result => {
-        data = result || {};
-        const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile)
-          .replace(/\\/g, '/')
-          .replace(/\.hbs$/, '');
+      model.getData()
+        .then((result) => {
+          data = result || {};
+          const viewRelativePath = path
+            .relative(path.join(__dirname, 'views'), viewFile)
+            .replace(/\\/g, '/')
+            .replace(/\.hbs$/, '');
 
-        res.render(viewRelativePath, { ...data });
-      }).catch(next);
+          res.render(viewRelativePath, { ...data });
+        })
+        .catch(next);
     } else {
-      const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile)
+      const viewRelativePath = path
+        .relative(path.join(__dirname, 'views'), viewFile)
         .replace(/\\/g, '/')
         .replace(/\.hbs$/, '');
 
@@ -539,7 +564,6 @@ app.get('/:page', isLoggedIn, (req, res, next) => {
     }
   });
 });
-// AKHIR HAK AKSES
 
 // Universal POST untuk insert/update (dengan file support)
 app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {

@@ -15,19 +15,32 @@ const multer = require('multer');
 
 // pakai memoryStorage agar file bisa diakses di req.files
 const upload = multer({ storage: multer.memoryStorage() });
+//const upload = multer({ dest: path.join(__dirname, 'uploads/') });
+
 
 // Middleware parsing
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+// PENTING: Tambahkan baris ini untuk mempercayai proxy
+// Ini diperlukan di VPS yang menggunakan reverse proxy seperti CyberPanel
+app.set('trust proxy', 1); 
+
 // Session setup
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'secret_key_anda',
-  resave: false,
-  saveUninitialized: true,
+    secret: process.env.SESSION_SECRET || 'secret_key_anda',
+    resave: false,
+    saveUninitialized: true,
+    // PENTING: Tambahkan properti 'cookie' ini
+    // 'secure: true' harus diatur saat menggunakan HTTPS
+    cookie: {
+      secure: process.env.NODE_ENV === 'production', // hanya secure di https
+      httpOnly: true,   // keamanan extra
+      sameSite: 'lax'
+  }
+  
 }));
-
 
 // Setup partials untuk hbs
 hbs.registerPartials(path.join(__dirname, 'views/layouts'));
@@ -139,6 +152,7 @@ app.use((req, res, next) => {
     asyncLocalStorage.getStore().set('userId', req.session.userId || null);
     next();
   });
+  
 });
 
 // Middleware assign userName dan userId ke res.locals supaya bisa diakses di template
@@ -165,6 +179,8 @@ async function loadAllModelFunctions() {
   const results = {};
 
   for (const dir of modelsDirs) {
+    // const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
+    if (!fs.existsSync(dir)) continue;
     const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
 
     for (const file of files) {
@@ -247,32 +263,33 @@ app.use(async (req, res, next) => {
 });
 
 hbs.registerHelper('renderMenu', function(menus, options) {
-  // level: default 0 untuk root
   const level = options.hash.level || 0;
-
-  // Class untuk ul berdasarkan level
-  let ulClass = 'nav nav-pills nav-sidebar flex-column';
-  if (level > 0) ulClass = 'nav nav-treeview';
+  const ulClass = level === 0 ? 'nav nav-pills nav-sidebar flex-column' : 'nav nav-treeview';
 
   let out = `<ul class="${ulClass}"${level === 0 ? ' data-widget="treeview" role="menu" data-accordion="false"' : ''}>`;
 
   menus.forEach(menu => {
     const hasChildren = menu.children && menu.children.length > 0;
     const activeClass = menu.active ? 'active menu-open' : '';
-    const link = hasChildren ? '#' : menu.link;
+    const link = hasChildren ? '#' : (menu.link || '#');
     const icon = menu.icon || 'far fa-circle';
 
-    // Padding untuk link bertingkat sesuai level (default 1 level = 15px)
-    const paddingLeft = 15 + level * 15;
+    // indent dasar untuk icon (ubah angka kalau mau lebih/kurang)
+    const baseIndent = 10; // px dari kiri untuk root
+    const indent = baseIndent + level * 15; // level deeper -> geser icon lebih kanan
 
     out += `<li class="nav-item ${hasChildren ? 'has-treeview' : ''} ${activeClass}">`;
-    out += `<a href="${link}" class="nav-link ${menu.active ? 'active' : ''}" style="padding-left: ${paddingLeft}px;">`;
-    out += `<i class="nav-icon ${icon}"></i>`;
-    out += `<p>${menu.title}${hasChildren ? '<i class="right fas fa-angle-left"></i>' : ''}</p>`;
+    // gunakan flex agar icon + teks sejajar, dan teks wrap di dalam span
+    out += `<a href="${link}" class="nav-link ${menu.active ? 'active' : ''}" style="display:flex; align-items:flex-start;">`;
+    out += `<i class="nav-icon ${icon}" style="margin-left:${indent}px; min-width:20px;"></i>`;
+    out += `<p class="nav-text" style="display:block; margin-left:8px; line-height:1.2;">${menu.title}</p>`;
+    if (hasChildren) {
+      out += `<i class="right fas fa-angle-left" style="margin-left:auto;"></i>`;
+    }
+
     out += `</a>`;
 
     if (hasChildren) {
-      // Panggil rekursif dengan level+1
       out += hbs.handlebars.helpers.renderMenu(menu.children, { hash: { level: level + 1 } });
     }
 
@@ -280,9 +297,40 @@ hbs.registerHelper('renderMenu', function(menus, options) {
   });
 
   out += '</ul>';
-
   return new hbs.handlebars.SafeString(out);
 });
+
+/**
+ * Contoh Filter HBS
+ * {{#each select2_jabatan_m}} 
+    {{#if (eq this.id 1)}}
+      <option value="{{this.id}}">{{this.nama}}</option>
+    {{/if}}
+  {{/each}}
+*/
+hbs.registerHelper('eq', function (a, b) {
+  return a == b;
+});
+
+// Middleware untuk appName
+app.use((req, res, next) => {
+  db.query('SELECT nama, web_path, login_foto FROM settings WHERE id = 1 LIMIT 1', (err, results) => {
+    res.locals.appName = err ? 'AdminLTE' : results[0]?.nama || 'AdminLTE';
+    res.locals.appFavicon = err 
+      ? '../public/dist/img/user2-160x160.jpg' 
+      : results[0]?.web_path 
+          ? `..${results[0].web_path.replace(/^(\.\.\/)?/, '')}` 
+          : '../public/dist/img/user2-160x160.jpg';
+    res.locals.appLoginFoto = err 
+      ? '../public/dist/img/user2-160x160.jpg' 
+      : results[0]?.login_foto 
+          ? `..${results[0].login_foto.replace(/^(\.\.\/)?/, '')}` 
+          : '../public/dist/img/user2-160x160.jpg';
+
+    next(); // lanjut ke middleware/route berikutnya
+  });
+});
+
 
 // Middleware cek login
 function isLoggedIn(req, res, next) {
@@ -433,9 +481,12 @@ function getAccessibleMenusLinks(userId, callback) {
 
         UNION ALL
 
-        SELECT 1
+        SELECT
+          menus.id
+        FROM menus
+        where id = 1
       )
-    ORDER BY a.id ASC
+    ORDER BY a.urutan ASC
   `;
 
   db.query(sql, [userId], (err, results) => {
@@ -449,6 +500,7 @@ function getAccessibleMenusLinks(userId, callback) {
 app.get('/:page', isLoggedIn, (req, res, next) => {
   const page = req.params.page;
   const userId = req.session.userId;
+  if (page === 'favicon.ico') return res.status(204).end();
 
   getAccessibleMenusLinks(userId, (err, allowedLinks) => {
     if (err) return next(err);
@@ -519,24 +571,26 @@ app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
 
     let insertedOrUpdatedId = id;
     let actionType = '';
+    let resultObj = null;
 
     if (id && typeof model.updateData === 'function') {
-      await model.updateData(id, data);
+      resultObj = await model.updateData(id, data, res.locals.userId);
       insertedOrUpdatedId = id;
       actionType = 'EDIT';
     } else if (typeof model.insertData === 'function') {
-      insertedOrUpdatedId = await model.insertData(data);
+      resultObj = await model.insertData(data, res.locals.userId);
+      insertedOrUpdatedId = resultObj?.id || insertedOrUpdatedId;
       actionType = 'CREATE';
     } else {
       return res.status(400).send('Fungsi insert/update tidak ditemukan di model');
     }
-    
+
     // Logging aktivitas, skip untuk page "profile"
     if (page !== 'profile') {
-      const logger = new ActivityLogger(page, res.locals);
+      const tableName = resultObj?.table || page; // pakai table dari model jika ada, kalau nggak pakai page
+      const logger = new ActivityLogger(tableName, res.locals);
       await logger.log(actionType, insertedOrUpdatedId, '');
     }
-
 
     res.json({
       success: true,
@@ -560,8 +614,21 @@ app.post('/:page/delete/:id', isLoggedIn, async (req, res) => {
 
   try {
     if (typeof model.deleteData === 'function') {
-      await model.deleteData(id);
-      res.redirect(`/${page}`);
+
+      const resultObj = await model.deleteData(id); 
+      // resultObj diusahakan { id, table } biar seragam kayak nonaktifData
+
+      // Logging aktivitas
+      const tableName = resultObj?.table || page;
+      const logger = new ActivityLogger(tableName, res.locals);
+      await logger.log('DELETE', resultObj?.id || id, '');
+
+      res.json({
+        success: true,
+        id: resultObj?.id || id,
+        action: 'DELETE'
+      });
+
     } else {
       res.status(400).send('deleteData function not found in model');
     }
@@ -581,15 +648,17 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
 
   try {
     if (typeof model.nonaktifData === 'function') {
-      await model.nonaktifData(id);
+
+      const resultObj = await model.nonaktifData(id); // pastikan model return { id, table } jika memungkinkan
 
       // Logging aktivitas
-      const logger = new ActivityLogger(page, res.locals);
-      await logger.log('NONAKTIF', id, '');
+      const tableName = resultObj?.table || page; // pakai table dari model jika ada
+      const logger = new ActivityLogger(tableName, res.locals);
+      await logger.log('NONAKTIF', resultObj?.id || id, '');
 
       res.json({
         success: true,
-        id: id,
+        id: resultObj?.id || id,
         action: 'NONAKTIF'
       });
 
@@ -599,6 +668,39 @@ app.post('/:page/nonaktif/:id', isLoggedIn, async (req, res) => {
   } catch (err) {
     console.error(`NONAKTIF error on /${page}/nonaktif/${id}:`, err);
     res.status(500).send('Gagal menonaktifkan data.');
+  }
+});
+
+// Universal POST untuk aktifkan
+app.post('/:page/aktifkan/:id', isLoggedIn, async (req, res) => {
+  const page = req.params.page;
+  const id = req.params.id;
+
+  const model = loadDynamicModel(page);
+  if (!model) return res.status(404).send('Model not found');
+
+  try {
+    if (typeof model.aktifkanData === 'function') {
+
+      const resultObj = await model.aktifkanData(id); // pastikan model return { id, table } jika memungkinkan
+
+      // Logging aktivitas
+      const tableName = resultObj?.table || page; // pakai table dari model jika ada
+      const logger = new ActivityLogger(tableName, res.locals);
+      await logger.log('ACTIVATE', resultObj?.id || id, '');
+
+      res.json({
+        success: true,
+        id: resultObj?.id || id,
+        action: 'ACTIVATE'
+      });
+
+    } else {
+      res.status(400).send('aktifkanData function not found in model');
+    }
+  } catch (err) {
+    console.error(`aktifkan error on /${page}/aktifkan/${id}:`, err);
+    res.status(500).send('Gagal meaktifkan data.');
   }
 });
 
@@ -637,10 +739,125 @@ app.post('/api/data/:modelName', async (req, res) => {
   }
 });
 
+app.use((req, res, next) => {
+  console.log('REQ:', req.method, req.path, 'Cookies:', req.cookies);
+  next();
+});
+
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err); // log di server console
+  res.status(500).json({ 
+    error: err.message, 
+    stack: process.env.NODE_ENV !== 'production' ? err.stack : undefined 
+  });
+});
+
+app.get('/pdf/:modelName/:pdfFunc?', async (req, res) => {
+  const { modelName, pdfFunc } = req.params;
+  const filter = req.query || {};
+
+  // cari model di folder custom, kalau tidak ada coba core
+  let modelPath = path.resolve(__dirname, 'models/custom', modelName + '.js');
+  if (!fs.existsSync(modelPath)) {
+    modelPath = path.resolve(__dirname, 'models/core', modelName + '.js');
+    if (!fs.existsSync(modelPath)) {
+      return res.status(404).send(`Model "${modelName}" tidak ditemukan`);
+    }
+  }
+
+  try {
+    const Model = require(modelPath);
+
+    // ambil semua fungsi pdf yang tersedia
+    const pdfFunctions = Object.keys(Model).filter(
+      fn => typeof Model[fn] === 'function' && fn.toLowerCase().includes('pdf')
+    );
+
+    if (pdfFunctions.length === 0) {
+      return res
+        .status(404)
+        .send(`Model "${modelName}" tidak punya fungsi PDF`);
+    }
+
+    // tentukan fungsi yang akan dipakai
+    let chosenFunc;
+    if (!pdfFunc) {
+      // default kalau pdfFunc kosong
+      chosenFunc = 'generatePDF';
+    } else if (pdfFunctions.includes(pdfFunc)) {
+      // kalau pdfFunc ada di daftar fungsi PDF
+      chosenFunc = pdfFunc;
+    } else {
+      // kalau pdfFunc ada di URL tapi tidak ditemukan di model
+      return res
+        .status(404)
+        .send(
+          `Fungsi "${pdfFunc}" tidak ditemukan di model "${modelName}". Tersedia: ${pdfFunctions.join(', ')}`
+        );
+    }
+
+    // cek lagi apakah fungsi benar-benar ada di model
+    if (typeof Model[chosenFunc] !== 'function') {
+      return res
+        .status(404)
+        .send(
+          `Fungsi "${chosenFunc}" tidak tersedia di model "${modelName}"`
+        );
+    }
+
+    // jalankan fungsi PDF
+    await Model[chosenFunc](res, filter);
+
+  } catch (err) {
+    console.error('[PDF ERROR]', err);
+    res
+      .status(500)
+      .send('Terjadi kesalahan saat generate PDF: ' + err.message);
+  }
+});
+
+// Route universal untuk Codular & Postman
+app.post('/api/:modelName', async (req, res) => {
+  const { modelName } = req.params;
+  const params = { ...req.body, ...req.query };
+
+  if (req.session && req.session.userId) {
+    params.userId = req.session.userId;
+  }
+
+  // Cek model di custom dulu, lalu core
+  let modelPath = path.resolve(__dirname, 'models/api', modelName + '.js');
+  if (!fs.existsSync(modelPath)) {
+    return res.status(404).json({ success: false, error: 'Model tidak ditemukan' });
+  }
+
+  try {
+    const Model = require(modelPath);
+
+    if (typeof Model.sendApi !== 'function') {
+      return res.status(400).json({ success: false, error: `Model ${modelName} tidak punya method sendApi` });
+    }
+
+    const result = await Model.sendApi(params);
+
+    // Jika hasilnya object → kirim JSON
+    // Jika hasilnya angka → kirim sebagai string agar Codular bisa baca
+    if (typeof result === 'object') {
+      res.json(result);
+    } else {
+      res.type('text/plain').send(String(result)); // <--- penting buat Codular
+    }
+
+  } catch (err) {
+    console.error('API Error:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 
 // Jalankan server
-app.listen(5000, () => {
-  console.log('Server berjalan di http://localhost:5000');
+app.listen(5001, () => {
+  console.log('Server berjalan di http://localhost:5001');
 });
 
 // const PORT = process.env.PORT || 500; // Passenger akan set PORT
