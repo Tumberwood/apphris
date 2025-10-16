@@ -306,10 +306,6 @@
           render: $.fn.dataTable.render.number( ',', '.', 0,'','' ),
         },
         {
-            data: 'is_active',
-            render: d => d ? 'Ya' : 'Tidak'
-        },
-        {
           data: 'url_foto_muat',
           render: function (data, type, row) {
             if (!data) return '-'; // kalau kosong
@@ -328,6 +324,10 @@
                     </a>`;
           },
           visible: false
+        },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
         },
 
       ],
