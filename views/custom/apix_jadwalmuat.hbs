@@ -77,6 +77,8 @@
                         <th>No Pol</th>
                         <th>Keterangan</th>
                         <th>Jumlah Koli</th>
+                        <th>Foto Muat</th>
+                        <th>Foto Kirim</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -306,7 +308,26 @@
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'
-        }
+        },
+        {
+          data: 'url_foto_muat',
+          render: function (data, type, row) {
+            if (!data) return '-'; // kalau kosong
+            return `<a href="${data}" target="_blank" class="btn btn-sm btn-link text-primary">
+                      <i class="fa fa-external-link"></i> Lihat Foto Muat
+                    </a>`;
+          }
+        },
+        {
+          data: 'url_foto_kirim',
+          render: function (data, type, row) {
+            if (!data) return '-'; // kalau kosong
+            return `<a href="${data}" target="_blank" class="btn btn-sm btn-link text-primary">
+                      <i class="fa fa-external-link"></i> Lihat Foto Kirim
+                    </a>`;
+          }
+        },
+
       ],
       custom_button_row: function(row) {
           return `

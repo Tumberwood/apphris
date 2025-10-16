@@ -879,6 +879,43 @@ app.post('/api/:modelName', async (req, res) => {
 });
 
 
+// Tambahkan body parser limit besar agar file >1MB bisa masuk
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+app.post('/api/upload/:modelName', upload.single('file'), async (req, res) => {
+  const { modelName } = req.params;
+  const params = { ...req.body, ...req.query };
+
+  if (req.session && req.session.userId) params.userId = req.session.userId;
+
+  if (req.file) {
+    params.file = req.file; // buffer, originalname, mimetype
+  } else {
+    return res.status(400).json({ success: false, message: 'File belum dipilih' });
+  }
+
+  const modelPath = path.resolve(__dirname, 'models/api', modelName + '.js');
+  if (!fs.existsSync(modelPath)) {
+    return res.status(404).json({ success: false, error: 'Model tidak ditemukan' });
+  }
+
+  try {
+    const Model = require(modelPath);
+
+    if (typeof Model.sendApi !== 'function') {
+      return res.status(400).json({ success: false, error: `Model ${modelName} tidak punya method sendApi` });
+    }
+
+    const result = await Model.sendApi(params);
+    res.json(result);
+
+  } catch (err) {
+    console.error('Upload API Error:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // Jalankan server
 app.listen(5001, () => {
   console.log('Server berjalan di http://localhost:5001');
