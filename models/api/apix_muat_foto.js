@@ -20,8 +20,8 @@ const APPS_SCRIPT_URL =
 exports.sendApi = async ({ username, nosj, tahapan, extension }) => {
   try {
     // 🔹 Validasi input
-    if (!nosj) return { success: false, message: 'No SJ wajib diisi' };
-    if (!tahapan) return { success: false, message: 'Tahapan wajib diisi' };
+    if (!nosj) return 'No SJ wajib diisi';
+    if (!tahapan) return 'Tahapan wajib diisi';
 
     // 🔹 Cek SJ di DB
     const cek_sj = await queryAsync(
@@ -34,7 +34,7 @@ exports.sendApi = async ({ username, nosj, tahapan, extension }) => {
     );
 
     if (!cek_sj || cek_sj.length === 0) {
-      return { success: false, message: `No SJ (${nosj}) tidak ditemukan!` };
+      return `No SJ (${nosj}) tidak ditemukan!`;
     }
 
     const id_apix_jadwalmuat = cek_sj[0].id_apix_jadwalmuat;
@@ -50,7 +50,7 @@ exports.sendApi = async ({ username, nosj, tahapan, extension }) => {
     const resData = response.data;
 
     if (!resData.success) {
-      return { success: false, message: `File (${filename}) tidak ditemukan di Google Drive` };
+      return `File (${filename}) tidak ditemukan di Google Drive`
     }
 
     // 🔹 Ambil file terbaru berdasarkan waktu modified DESC
@@ -85,17 +85,12 @@ exports.sendApi = async ({ username, nosj, tahapan, extension }) => {
 
 
     // 🔹 Return hasil sukses
-    return {
-      success: true,
-      message: 'Upload sukses dan database terupdate',
-      link,
-      detail: latestFile,
-    };
+    return 'Upload sukses dan database terupdate';
   } catch (err) {
     console.error(
       'sendApi error:',
       err.response ? err.response.data : err.message
     );
-    return { success: false, message: err.message };
+    return err.message;
   }
 };
