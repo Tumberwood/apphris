@@ -17,7 +17,7 @@ exports.sendApi = async (data) => {
   try {
     // Validasi input minimal
     if (!data.nosj) {
-      return { success: false, message: 'No Surat Jalan wajib diisi' };
+      return 'No Surat Jalan wajib diisi';
     }
 
     // Build WHERE clause
@@ -38,14 +38,10 @@ exports.sendApi = async (data) => {
     const result = await queryAsync(sql);
 
     // Return hasil agar bisa dikonsumsi DataTables
-    return {
-      success: true,
-      message: 'Data berhasil diambil',
-      data: result || []
-    };
+    return 'Data berhasil diambil';
 
   } catch (err) {
     console.error('sendApi error:', err);
-    return { success: false, error: err.message };
+    return err.message;
   }
 };

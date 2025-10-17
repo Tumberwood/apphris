@@ -34,7 +34,7 @@ exports.sendApi = async ({
     `, [kodekoli]);
 
     if (!cek_koli || cek_koli.length === 0) {
-      return { success: false, message: 'Kode Koli tidak ditemukan!' };
+      return 'Kode Koli tidak ditemukan!';
     } else {
       var id_apix_jadwalmuat_koli = cek_koli[0].id_apix_jadwalmuat_koli;
 
@@ -58,7 +58,7 @@ exports.sendApi = async ({
       if (tahapan == "Muat") {
         //Muat
         if (tglmuat != null) {
-          return { success: false, message: 'Update Koli Gagal, Kode Koli sudah pernah dimuat!' };
+          return 'Update Koli Gagal, Kode Koli sudah pernah dimuat!';
         } else {
           var track = await queryAsync(`
             SELECT 
@@ -85,13 +85,13 @@ exports.sendApi = async ({
           const logger = new ActivityLogger('apix_jadwalmuat_koli', { id_users, userName: username });
           await logger.log('EDIT', id_apix_jadwalmuat_koli, 'SCAN Muat Koli APPS: ');
 
-          return { success: true, message: 'Data berhasil disimpan' };
+          return 'Data berhasil disimpan';
         }
       } else {
 
         //Kirim
         if (tglkirim != null) {
-          return { success: false, message: 'Update Koli Gagal, Kode Koli sudah pernah dikirim!' };
+          return 'Update Koli Gagal, Kode Koli sudah pernah dikirim!';
         } else {
           var track = await queryAsync(`
             SELECT 
@@ -118,13 +118,13 @@ exports.sendApi = async ({
           const logger = new ActivityLogger('apix_jadwalmuat_koli', { id_users, userName: username });
           await logger.log('EDIT', id_apix_jadwalmuat_koli, 'SCAN Kirim Koli APPS: ');
 
-          return { success: true, message: 'Data berhasil disimpan' };
+          return 'Data berhasil disimpan';
         }
       }
     }
 
   } catch (err) {
     console.error('sendApi error:', err);
-    return { success: false, error: err.message };
+    return err.message;
   }
 };

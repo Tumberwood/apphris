@@ -36,7 +36,7 @@ exports.sendApi = async ({
     `, [nosj]);
 
     if (!cek_sj || cek_sj.length === 0) {
-      return { success: false, message: 'No SJ tidak ditemukan!' };
+      return 'No SJ tidak ditemukan!';
     } else {
       var id_apix_jadwalmuat = cek_sj[0].id_apix_jadwalmuat;
       var nopol_header = cek_sj[0].nopol;
@@ -52,7 +52,7 @@ exports.sendApi = async ({
       var c_id = track[0].c_id;
   
       if (c_id > 0) {
-        return { success: false, message: 'Gagal Muat, No SJ sudah pernah dimuat!' };
+        return 'Gagal Muat, No SJ sudah pernah dimuat!';
       } else {
         //Cek Nopol harus sama dengan nopol header SJ
         if (nopol == nopol_header) {
@@ -88,10 +88,10 @@ exports.sendApi = async ({
           const logger = new ActivityLogger('apix_jadwalmuat_tracker', { id_users, userName: username });
           await logger.log('CREATE', insertedId, 'SCAN MUAT APPS: ');
 
-          return { success: true, message: 'Data berhasil disimpan' };
+          return 'Data berhasil disimpan';
 
         } else {
-          return { success: false, message: 'Nopol Tidak sesuai!' };
+          return 'Nopol Tidak sesuai!';
         }
         
       }
@@ -99,6 +99,6 @@ exports.sendApi = async ({
 
   } catch (err) {
     console.error('sendApi error:', err);
-    return { success: false, error: err.message };
+    return err.message;
   }
 };
