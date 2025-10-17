@@ -1,6 +1,7 @@
 const axios = require('axios');
 const qs = require('qs'); // npm install qs
 const db = require('../../utils/db');
+const ActivityLogger = require('../../utils/activityLogger'); // sesuaikan path
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
@@ -16,7 +17,7 @@ function queryAsync(sql, params = []) {
 const APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbzBMJbX-yodqSmtP84hGsvJ-QskKQRSqPT0B8kSk763dpFG899kIp-1njFqt_gwQYh_aQ/exec';
 
-exports.sendApi = async ({ username, nosj, tahapan }) => {
+exports.sendApi = async ({ username, nosj, tahapan, extension }) => {
   try {
     // 🔹 Validasi input
     if (!nosj) return { success: false, message: 'No SJ wajib diisi' };
@@ -37,7 +38,7 @@ exports.sendApi = async ({ username, nosj, tahapan }) => {
     }
 
     const id_apix_jadwalmuat = cek_sj[0].id_apix_jadwalmuat;
-    const filename = `${tahapan}_${nosj}.jpg`;
+    const filename = `${tahapan}_${nosj}${extension}`;
 
     // 🔹 Panggil Apps Script untuk cari file di Google Drive
     const response = await axios.post(
@@ -74,6 +75,20 @@ exports.sendApi = async ({ username, nosj, tahapan }) => {
     `,
       [link, id_apix_jadwalmuat]
     );
+    
+    var track = await queryAsync(`
+      SELECT 
+        id as id_users
+      FROM users 
+      WHERE username = ? AND is_active = 1
+      `, [username]
+    );
+    var id_users = track[0].id_users;
+    
+    // Buat ActivityLogger dengan username
+    const logger = new ActivityLogger('apix_jadwalmuat', { id_users, userName: username });
+    await logger.log('UPLOAD', id_apix_jadwalmuat, 'Upload Foto: ');
+
 
     // 🔹 Return hasil sukses
     return {
