@@ -60,17 +60,11 @@ exports.sendApi = async ({ username, nosj, tahapan, extension }) => {
 
     const link = latestFile.url;
 
-    if (tahapan == 'Muat') {
-      field = 'url_foto_muat';
-    } else {
-      field = 'url_foto_kirim';
-    }
-
     // 🔹 Update DB
     await queryAsync(
       `
       UPDATE apix_jadwalmuat
-      SET ${field} = ?
+      SET url_foto_muat = ?
       WHERE id = ?
     `,
       [link, id_apix_jadwalmuat]
