@@ -60,7 +60,7 @@ exports.sendApi = async ({ username, nosj, tahapan, extension }) => {
 
     const link = latestFile.url;
 
-    if (tahapan == 'muat') {
+    if (tahapan == 'Muat') {
       field = 'url_foto_muat';
     } else {
       field = 'url_foto_kirim';
