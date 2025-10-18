@@ -202,3 +202,118 @@ exports.select2_apix_jadwalmuat = async () => {
   `);
   return { select2_apix_jadwalmuat: rows };
 };
+
+
+module.exports.print3_QR_PDF = async (res, filter = {}) => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      // 🔹 Ukuran 100mm x 150mm (label/stiker standar ekspedisi)
+      const pageWidth = 283;  // 100 mm
+      const pageHeight = 425; // 150 mm
+      const doc = new PDFDocument({ margin: 10, size: [pageWidth, pageHeight], layout: 'portrait' });
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'inline; filename=qr_label.pdf');
+
+      doc.on('error', err => reject(err));
+      res.on('error', err => reject(err));
+      doc.on('end', () => resolve());
+      doc.pipe(res);
+
+      // === Ambil data utama ===
+      const rows = await queryAsync(`
+        SELECT 
+          a.nosj,
+          b.nopol
+        FROM apix_jadwalmuat AS a
+        LEFT JOIN apix_m_kendaraan b ON b.id = a.id_apix_m_kendaraan
+        WHERE a.id = ${filter.id}
+        LIMIT 1
+      `);
+
+      if (!rows || rows.length === 0) {
+        doc.font('Helvetica-Bold').fontSize(14).text('Data tidak ditemukan', 20, 50);
+        doc.end();
+        return;
+      }
+
+      const { nosj, nopol } = rows[0];
+
+      // === QR Buffers untuk header ===
+      const qrSJ = await QRCode.toBuffer(nosj);
+      const qrNopol = await QRCode.toBuffer(nopol || '-');
+
+      // === QR ukuran dan posisi ===
+      const qrSizeTop = 85;
+      const qrSizeBottom = 70;
+      const spacing = 5;
+      const margin = 10;
+
+      const leftX = margin;
+      const rightX = pageWidth - qrSizeTop - margin;
+      const centerX = (pageWidth - qrSizeTop) / 2;
+
+      // === QR Atas (SJ & Nopol) ===
+      const topY = margin;
+      doc.image(qrSJ, leftX, topY, { width: qrSizeTop });
+      doc.image(qrNopol, rightX, topY, { width: qrSizeTop });
+
+      doc.font('Helvetica-Bold').fontSize(8);
+      doc.text(`SJ: ${nosj}`, leftX, topY + qrSizeTop + spacing, { width: qrSizeTop, align: 'center' });
+      doc.text(`Nopol: ${nopol || '-'}`, rightX, topY + qrSizeTop + spacing, { width: qrSizeTop, align: 'center' });
+
+      // === Ambil data koli ===
+      const koliRows = await queryAsync(`
+        SELECT 
+          b.kode AS kodekoli
+        FROM apix_jadwalmuat_koli a
+        LEFT JOIN apix_packinglist b ON b.id = a.id_apix_packinglist
+        WHERE a.id_apix_jadwalmuat = ${filter.id}
+        ORDER BY a.id ASC
+      `);
+
+      if (!koliRows || koliRows.length === 0) {
+        doc.font('Helvetica').fontSize(8).text('Tidak ada data Koli', 20, 250);
+        doc.end();
+        return;
+      }
+
+      // === QR Koli (loop 3 per baris) ===
+      const startY = topY + qrSizeTop + 45; // jarak dari header ke area koli
+      const gapY = qrSizeBottom + 25;        // jarak antar baris
+      let currentY = startY;
+
+      for (let i = 0; i < koliRows.length; i += 3) {
+        const batch = koliRows.slice(i, i + 3);
+        const pos = [
+          margin,                                    // kiri
+          (pageWidth - qrSizeBottom) / 2,            // tengah
+          pageWidth - qrSizeBottom - margin          // kanan
+        ];
+
+        for (let j = 0; j < batch.length; j++) {
+          const kode = batch[j].kodekoli || '-';
+          const qrBuf = await QRCode.toBuffer(kode);
+
+          const x = pos[j];
+          doc.image(qrBuf, x, currentY, { width: qrSizeBottom });
+          doc.font('Helvetica').fontSize(8);
+          doc.text(kode, x, currentY + qrSizeBottom + spacing, { width: qrSizeBottom, align: 'center' });
+        }
+
+        // naik ke baris berikutnya
+        currentY += gapY;
+
+        // kalau mau auto page break (kalau kebanyakan koli)
+        if (currentY + qrSizeBottom + 30 > pageHeight) {
+          doc.addPage({ size: [pageWidth, pageHeight], margin: 10 });
+          currentY = margin;
+        }
+      }
+
+      doc.end();
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
