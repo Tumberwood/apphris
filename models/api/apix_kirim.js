@@ -21,6 +21,7 @@ exports.sendApi = async ({
   status,
   timestamp,
   keterangan,
+  latilongi,
   diterimaoleh
 }) => {
   try {
@@ -74,6 +75,7 @@ exports.sendApi = async ({
           tgljamtahapan: timestamp,
           created_by: id_users,
           keterangan,
+          latilongi,
           diterimaoleh
         };
 
