@@ -121,7 +121,7 @@ exports.kode_koli = async ({ id, apix_packinglistId_apix_m_customer, apix_packin
             CONCAT(b.kode, '/${apix_packinglistTanggal}/', LPAD(COUNT(a.id) + 1, 3, '0')) AS kode
           FROM apix_packinglist a
           CROSS JOIN apix_m_customer b ON b.id = ${apix_packinglistId_apix_m_customer}
-          WHERE a.is_active = 1 AND a.id <> ? AND a.tglpacking = DATE_FORMAT(STR_TO_DATE('${apix_packinglistTanggal}', '%d%m%y'), '%Y-%m-%d')`,
+          WHERE a.id <> ? AND a.tglpacking = DATE_FORMAT(STR_TO_DATE('${apix_packinglistTanggal}', '%d%m%y'), '%Y-%m-%d')`,
           [id]
       );
 
