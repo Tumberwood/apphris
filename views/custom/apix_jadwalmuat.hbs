@@ -398,6 +398,16 @@
         { title: 'Dilakukan Oleh', data: 'dilakukanoleh' },
         { title: 'Tanggal', data: 'tgljamtahapan' },
         { title: 'Keterangan', data: 'keterangan' },
+        { 
+          title: 'Koordinat', 
+          data: 'latilongi',
+          render: function(data, type, row) {
+            if (!data) return '';
+            const [lat, long] = data.split(',').map(x => x.trim());
+            const url = `https://www.google.com/maps?q=${lat},${long}`;
+            return `<a href="${url}" target="_blank">${data}</a>`;
+          }
+        },
         { title: 'Diterima Oleh', data: 'diterimaoleh' },
         { 
           title: 'Active', 
