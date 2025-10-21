@@ -292,6 +292,17 @@
       field_filter: [3,4,5], //Untuk menentukan Filter apa saja
       order: [[3, 'desc']],
       set_focus: 'tanggal', //Set Focus Form
+      custom_button_top: [{
+        text: '<i class="fa fa-folder-open"></i> Drive Foto',
+        className: 'btn btn-primary btn-sm',
+        action: function () {
+          window.open(
+            'https://drive.google.com/drive/folders/1FPVQKgR37TBuWFnV7LYCQpQAA_2Cy4ui',
+            '_blank'
+          );
+        }
+      }
+      ],
       columns: 
       [
         { data: 'id', visible: false },
