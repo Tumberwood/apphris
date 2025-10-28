@@ -85,16 +85,15 @@ function markActiveMenus(menus, currentPath) {
   return menus.map(menu => {
     const isActive = menu.link === currentPath;
 
-    const children = (menu.children || []).map(child => ({
-      ...child,
-      active: child.link === currentPath,
-    }));
+    // kalau ada children, cek recursive
+    const children = menu.children ? markActiveMenus(menu.children, currentPath) : [];
 
-    const parentActive = children.some(child => child.active);
+    // cek apakah ada child aktif
+    const hasActiveChild = children.some(child => child.active);
 
     return {
       ...menu,
-      active: isActive || parentActive,
+      active: isActive || hasActiveChild,
       children,
     };
   });
