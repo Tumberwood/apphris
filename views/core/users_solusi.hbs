@@ -705,7 +705,7 @@
   const configs = [
     {
       name: "users", //table users
-      fields: ['username', 'name', 'email', 'password', 'permissions[]', 'is_solusi'], //fieldnya
+      fields: ['username', 'name', 'email', 'permissions[]', 'is_solusi'], //fieldnya
       addUrl: "/users_solusi",
       nonaktifUrlPrefix: "/users_solusi/nonaktif/",
       set_focus: 'name', //Set Focus Form
@@ -911,7 +911,8 @@
     const usersTable = $('#usersTable').DataTable();
 
     function setFormEnabled(enabled) {
-      ['usersPassword', 'usersPasswordConfirm', 'usersEmail', 'usersUsername'].forEach(id => {
+      //['usersPassword', 'usersPasswordConfirm', 'usersEmail', 'usersUsername'].forEach(id => {
+      ['usersEmail', 'usersUsername'].forEach(id => {
         $(`#${id}`).prop('disabled', !enabled).prop('required', enabled);
         // Clear previous error if any
         $(`#${id}`).removeClass('is-invalid');
@@ -922,16 +923,16 @@
     // Edit user
     $(document).on('click', '.btnEditUsers', function () {
       setFormEnabled(false);
-      $('.pw-edit').hide();
+      $('.pw-edit').show();
     });
 
     $(document).on('click', '.btnViewUsers', function () {
       setFormEnabled(false);
-      $('.pw-edit').hide();
+      $('.pw-edit').show();
     });
 
     // Add user
-    $('.btnCreateUsers').on('click', function () {
+    $('.btnCreateUsers_solusi').on('click', function () {
       setFormEnabled(true);
       $('.pw-edit').show();
     });

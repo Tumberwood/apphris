@@ -78,12 +78,25 @@ exports.insertData = async (data) => {
 
 // Update user: hanya username dan permissions (password tidak diubah)
 exports.updateData = async (id, data) => {
-  const { is_solusi, start_at, name, permissions = [] } = data;
+  const { is_solusi, start_at, name, password, permissions = [] } = data;
 
-  await queryAsync(
-    'UPDATE users SET is_solusi = ?, start_at = ?, name = ? WHERE id = ?',
-    [is_solusi, start_at, name, id]
-  );
+  // Siapkan base query dan params
+  let sql = 'UPDATE users SET is_solusi = ?, start_at = ?, name = ?';
+  let params = [is_solusi, start_at, name];
+
+  // Cek apakah password diisi (tidak null / tidak kosong string)
+  if (password && password.trim() !== '') {
+    sql += ', password = ?';
+    const hashedPassword = await bcrypt.hash(password, 8);
+    params.push(hashedPassword);
+  }
+
+  // Tambahkan kondisi WHERE
+  sql += ' WHERE id = ?';
+  params.push(id);
+
+  // Jalankan query
+  await queryAsync(sql, params);
 
   // Hapus permission lama
   await queryAsync('DELETE FROM users_permissions WHERE id_users = ?', [id]);
