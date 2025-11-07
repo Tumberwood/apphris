@@ -29,6 +29,7 @@ exports.getData = async (data = {}) => {
       a.*,
       DATE_FORMAT(a.tanggal, "%Y-%m-%d") tanggal_ymd,
       DATE_FORMAT(a.tanggal, "%d %b %Y") tanggal,
+      DATE_FORMAT(a.tanggal_selesai, "%d %b %Y") tanggal_selesai,
       name dibuat_oleh 
     FROM task_list_h a
     LEFT JOIN users b on b.id = a.created_by
@@ -58,7 +59,9 @@ exports.insertData = async (data, userId) => {
     kepada: data.kepada,
     menu: data.menu,
     keterangan: data.keterangan,
+    prioritas: data.prioritas,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
   };
 
   const result = await queryAsync(`INSERT INTO task_list_h SET ?`, [insert_data]);
@@ -76,7 +79,9 @@ exports.updateData = async (id, data) => {
     kepada: data.kepada,
     menu: data.menu,
     keterangan: data.keterangan,
+    prioritas: data.prioritas,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
   };
 
   // Jalankan query update dengan prepared statement SET ?
