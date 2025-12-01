@@ -119,6 +119,30 @@ function loadDynamicModel(page) {
 app.set('views', path.join(__dirname, 'views')); // <-- penting
 app.set('view engine', 'hbs');
 
+// ===== Block akses folder yang tidak boleh diakses langsung =====
+app.use((req, res, next) => {
+  const blockedPatterns = [
+    "/public/files",
+    "/public/uploads",
+    "/public/profile",
+    "/public/private",
+    "/public/user"
+  ];
+
+  // Cek apakah URL termasuk folder yang diblok
+  const isBlocked = blockedPatterns.some(pattern => req.url.startsWith(pattern));
+
+  if (!isBlocked) return next(); // kalau bukan path terlarang → lanjut normal
+
+  // ===== CEK LOGIN SESSION =====
+  if (!req.session || !req.session.userId) {
+    return res.status(404).send("404 Not Found");
+  }
+
+  // Jika user sudah login → izinkan akses
+  return next();
+});
+
 // Static folder
 app.use('/public', express.static(path.join(__dirname, 'public')));
 
