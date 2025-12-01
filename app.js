@@ -151,6 +151,12 @@ app.use('/public', express.static(path.join(__dirname, 'public'), {
   cacheControl: false
 }));
 
+app.use('/omF', express.static(path.join(__dirname, 'omF'), {
+  etag: false,
+  maxAge: 0,
+  cacheControl: false
+}));
+
 // Middleware cek remember_token dari cookie dan set session jika belum login
 app.use((req, res, next) => {
   if (req.session.loggedin) return next();
