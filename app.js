@@ -129,18 +129,29 @@ app.use((req, res, next) => {
     "/public/user"
   ];
 
-  // Cek apakah URL termasuk folder yang diblok
+  // === Path yang diizinkan meskipun berada di folder blocked ===
+  const allowedExceptions = [
+    "/public/files/logo"
+  ];
+
+  // Jika URL cocok whitelist → izinkan tanpa cek session
+  if (allowedExceptions.some(path => req.url.startsWith(path))) {
+    return next();
+  }
+
+  // Cek apakah folder termasuk yang diblok
   const isBlocked = blockedPatterns.some(pattern => req.url.startsWith(pattern));
 
-  if (!isBlocked) return next(); // kalau bukan path terlarang → lanjut normal
+  // Kalau bukan path yang diblok → lanjut
+  if (!isBlocked) return next();
 
-  // ===== CEK LOGIN SESSION =====
+  // Kalau blok tapi user BELUM login → kasih 404
   if (!req.session || !req.session.userId) {
     return res.status(404).send("404 Not Found");
   }
 
-  // Jika user sudah login → izinkan akses
-  return next();
+  // Kalau user login → izinkan akses file
+  next();
 });
 
 // Static folder
