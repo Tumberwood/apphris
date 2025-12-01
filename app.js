@@ -151,7 +151,7 @@ app.use('/public', express.static(path.join(__dirname, 'public'), {
   cacheControl: false
 }));
 
-app.use('/omF', express.static(path.join(__dirname, 'omF'), {
+app.use('/omf', express.static(path.join(__dirname, 'omf'), {
   etag: false,
   maxAge: 0,
   cacheControl: false
