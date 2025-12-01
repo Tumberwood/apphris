@@ -144,7 +144,12 @@ app.use((req, res, next) => {
 });
 
 // Static folder
-app.use('/public', express.static(path.join(__dirname, 'public')));
+// app.use('/public', express.static(path.join(__dirname, 'public')));
+app.use('/public', express.static(path.join(__dirname, 'public'), {
+  etag: false,
+  maxAge: 0,
+  cacheControl: false
+}));
 
 // Middleware cek remember_token dari cookie dan set session jika belum login
 app.use((req, res, next) => {
