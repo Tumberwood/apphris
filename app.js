@@ -147,7 +147,7 @@ app.use((req, res, next) => {
 
   // Kalau blok tapi user BELUM login → kasih 404
   if (!req.session || !req.session.userId) {
-    return res.status(404).send("404 Not Found");
+    return res.status(404).send("Files Not Found");
   }
 
   // Kalau user login → izinkan akses file
