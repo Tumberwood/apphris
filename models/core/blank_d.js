@@ -36,22 +36,41 @@ exports.getDataById = async (id) => {
 
 // Insert data baru
 exports.insertData = async (data, userId) => {
-  var { id_blank_h, start_at, kode, keterangan, nama } = data;
-  const result = await queryAsync(
-    'INSERT INTO blank_d (created_by, id_blank_h, start_at, kode, keterangan, nama) VALUES (?,?,?,?,?,?)',
-    [userId, id_blank_h, start_at, kode, keterangan, nama]
-  );
+  var { start_at} = data;
+
+  // 1. Insert data dulu
+  const insert_data = {
+    created_by: userId,
+    start_at: start_at,
+    
+    id_blank_h: data.id_blank_h,
+    kode: data.kode,
+    nama: data.nama,
+    keterangan: data.keterangan,
+  };
+
+  const result = await queryAsync(`INSERT INTO blank_d SET ?`, [insert_data]);
+  const insertId = result.insertId;
   return { id: result.insertId, table: 'blank_d' };
 };
 
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  var { id_blank_h, start_at, kode, keterangan, nama } = data;
-  await queryAsync(
-    'UPDATE blank_d SET id_blank_h = ?, start_at = ?, kode = ?, keterangan = ?, nama = ? WHERE id = ?',
-    [id_blank_h, start_at, kode, keterangan, nama, id]
-  );
+  var { start_at} = data;
+
+  // 1. update data dulu
+  const update_data = {
+    start_at: start_at,
+    
+    kode: data.kode,
+    nama: data.nama,
+    keterangan: data.keterangan,
+  };
+
+  // Jalankan query update dengan prepared statement SET ?
+  const sql = `UPDATE blank_d SET ? WHERE id = ?`;
+  await queryAsync(sql, [update_data, id]);
   return { id, table: 'blank_d' };
 };
 
