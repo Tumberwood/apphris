@@ -632,6 +632,17 @@
                         `;
                     }
                     
+                    // Tambahkan button sesuai array
+                    if(buttons.includes('view')) {
+                        html += `
+                            <button class="dropdown-item"
+                                onclick="viewLog('${data.id}', '${config.name}')"
+                                data-id="${data.id}">
+                                <i class="fas fa-clock"></i> Log
+                            </button>
+                        `;
+                    }
+                    
                     // === Tambahkan custom button row jika ada ===
                     if(config.custom_button_row) {
                         let customHtml = '';
@@ -1649,5 +1660,80 @@ $(document).on('hidden.bs.modal', '.modal', function() {
     });
 });
 
+//VIEW ACTIVITY LOG
+function viewLog(id, table){
+    $.ajax({
+        url: '/api/data/settings',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            method: 'getLog',
+            id: id,
+            table: table,
+            userId: '{{userId}}'
+        }),
+        success: function(res) {
+
+            const logsArray = res?.data?.data || []; // <-- FIX
+
+            if (logsArray.length === 0) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'No Activity Found',
+                    text: 'Belum ada activity log untuk data ini.',
+                position: 'top',
+                customClass: {
+                    popup: 'swal-top-center'
+                }
+                });
+                return;
+            }
+
+            // Format logs
+            let logs = logsArray.map(row => {
+
+                let icon = row.kode === "CREATE" ? "🆕" 
+                        : row.kode === "EDIT" ? "✏️"
+                        : row.kode === "NONAKTIF" ? "🗑️" : "📌";
+
+                return `
+                    <div style="border-left: 4px solid #4A90E2; padding-left:10px; margin-bottom:10px;">
+                        <strong class="text-log">${icon} [${row.kode}]</strong><br>
+                        <small class="text-log"><b>${moment(row.created_on).format("DD MMM YYYY HH:mm")}</b> by <b>${row.username}</b></small><br>
+                        <textarea style="width:100%; height:70px; margin-top:5px; font-size:12px;" readonly>${row.keterangan}</textarea>
+                    </div>
+                `;
+
+            }).join("<hr>");
+
+            Swal.fire({
+                title: `Activity Log`,
+                html: `
+                    <div style="max-height:350px; overflow-y:auto; text-align:left;">
+                        ${logs}
+                    </div>
+                `,
+                width: 600,
+                confirmButtonText: 'Close',
+                position: 'top',
+                customClass: {
+                    popup: 'swal-top-center'
+                }
+            });
+        },
+        error: function(err) {
+            console.error(err);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error retrieving log',
+                text: 'Cek console untuk detail.',
+                position: 'top',
+                customClass: {
+                    popup: 'swal-top-center'
+                }
+            });
+        }
+    });
+}
 
 </script>
