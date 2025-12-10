@@ -64,7 +64,7 @@
                   aria-labelledby="menusModalLabel"
                   aria-hidden="true"
                 >
-                  <div class="modal-dialog" role="document">
+                  <div class="modal-dialog modal-xl" role="document">
                     <form method="POST" action="/menus" class="modal-content" id="menusForm" novalidate>
                       <div class="modal-header">
                         <h5 class="modal-title" id="menusModalLabel">Menus</h5>
@@ -76,7 +76,7 @@
                       <div class="modal-body">
                         <input type="hidden" name="id" id="menusId" />
 
-                        <div class="form-group" hidden> {{!hidden !}}
+                        <div class="form-group col-md-6" hidden> {{!hidden !}}
                           <label>start_at</label>
                           <input
                             type="text"
@@ -86,142 +86,154 @@
                           />
                         </div>
 
-                        <div class="form-group">
-                          <label>Judul Menu</label>
-                          <input
-                            type="text"
-                            name="title"
-                            id="menusTitle"
-                            class="form-control"
-                            required
-                          />
+                        <div class="row">
+                          <div class="form-group col-md-6">
+                            <label>Judul Menu</label>
+                            <input
+                              type="text"
+                              name="title"
+                              id="menusTitle"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+
+                          <div class="form-group col-md-6">
+                            <label>Link</label>
+                            <input
+                              type="text"
+                              name="link"
+                              id="menusLink"
+                              class="form-control"
+                              required
+                            />
+                          </div>
+                        </div>
+                        
+                        <div class="row">
+                          {{!-- Inputan biasa --}}
+                          <div class="form-group col-md-6">
+                            <label>Icon</label>
+                            <input
+                              type="text"
+                              name="icon"
+                              id="menusIcon"
+                              class="form-control"
+                            />
+                            <small class="form-text text-muted">Contoh: fas fa-home</small>
+                          </div>
+
+                          {{!-- number --}}
+                          <div class="form-group col-md-6">
+                            <label>Urutan</label>
+                            <input
+                              type="number"
+                              name="urutan"
+                              id="menusUrutan"
+                              class="form-control"
+                              min="1" {{!-- artinya lebih dari 0 --}}
+                              required
+                            />
+                          </div>
                         </div>
 
-                        <div class="form-group">
-                          <label>Link</label>
-                          <input
-                            type="text"
-                            name="link"
-                            id="menusLink"
-                            class="form-control"
-                            required
-                          />
-                        </div>
+                        <div class="row">
+                          {{!-- <Textarea> --}}
+                          <div class="form-group col-md-6">
+                            <label>Keterangan</label>
+                            <textarea
+                              name="keterangan"
+                              id="menusKeterangan"
+                              class="form-control"
+                              rows="3"
+                              required
+                            ></textarea>
+                          </div>
 
-                        {{!-- Inputan biasa --}}
-                        <div class="form-group">
-                          <label>Icon</label>
-                          <input
-                            type="text"
-                            name="icon"
-                            id="menusIcon"
-                            class="form-control"
-                          />
-                          <small class="form-text text-muted">Contoh: fas fa-home</small>
-                        </div>
-
-                        {{!-- number --}}
-                        <div class="form-group">
-                          <label>Urutan</label>
-                          <input
-                            type="number"
-                            name="urutan"
-                            id="menusUrutan"
-                            class="form-control"
-                            min="1" {{!-- artinya lebih dari 0 --}}
-                            required
-                          />
+                          {{!-- radio --}}
+                          <div class="form-group col-md-6">
+                            <label>Ditagihkan</label>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="is_ditagihkan" id="is_ditagihkanNo" value="0">
+                              <label class="form-check-label" for="is_ditagihkanNo">
+                                Tidak
+                              </label>
+                            </div>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="is_ditagihkan" id="is_ditagihkanYes" value="1">
+                              <label class="form-check-label" for="is_ditagihkanYes">
+                                Ya
+                              </label>
+                            </div>
+                          </div>
                         </div>
                       
-                        {{!-- <Textarea> --}}
-                        <div class="form-group">
-                          <label>Keterangan</label>
-                          <textarea
-                            name="keterangan"
-                            id="menusKeterangan"
-                            class="form-control"
-                            rows="3"
-                            required
-                          ></textarea>
+                        <div class="row">
+
+                          <div class="form-group col-md-6">
+                            <label>Rupiah</label>
+                            <input
+                              type="number"
+                              name="rupiah"
+                              min="1"
+                              id="menus_dokumenRupiah"
+                              class="form-control"
+                            />
+                          </div>
+                          
+                          {{!-- <Textarea> --}}
+                          <div class="form-group col-md-6">
+                            <label>Catatan</label>
+                            <textarea
+                              name="catatan"
+                              id="menusCatatan"
+                              class="form-control"
+                              rows="3"
+                            ></textarea>
+                          </div>
+                        </div>
+                        
+                        <div class="row">
+                          {{!-- radio --}}
+                          <div class="form-group col-md-6">
+                            <label>Dropdown</label>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="dropdown" id="dropdownNo" value="0">
+                              <label class="form-check-label" for="dropdownNo">
+                                Tidak
+                              </label>
+                            </div>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="dropdown" id="dropdownYes" value="1">
+                              <label class="form-check-label" for="dropdownYes">
+                                Ya
+                              </label>
+                            </div>
+                          </div>
+                          
+                          {{!-- select2 Single --}}
+                          <div class="form-group col-md-6">
+                            <label>Parent Menu</label>
+                            <select name="parent" id="menusParent" class="form-control select2bs4" style="width: 100%;">
+                              <option value="0"></option>
+                              {{#each select2MenuParent}}
+                                <option value="{{this.id}}">{{this.title}}</option>
+                              {{/each}}
+                            </select>
+                          </div>
                         </div>
 
-                        {{!-- radio --}}
-                        <div class="form-group">
-                          <label>Ditagihkan</label>
-                          <div class="form-check">
-                            <input class="form-check-input" type="radio" name="is_ditagihkan" id="is_ditagihkanNo" value="0">
-                            <label class="form-check-label" for="is_ditagihkanNo">
-                              Tidak
-                            </label>
-                          </div>
-                          <div class="form-check">
-                            <input class="form-check-input" type="radio" name="is_ditagihkan" id="is_ditagihkanYes" value="1">
-                            <label class="form-check-label" for="is_ditagihkanYes">
-                              Ya
-                            </label>
+                        <div class="row">
+                          {{!-- Select2 Multi --}}
+                          <div class="form-group col-md-6">
+                            <label>Permissions</label>                  
+                            <select name="permissions[]" id="permissionsSelect" class="form-control select2bs4" multiple="multiple" required>
+                              {{#each permissions_table}}
+                                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.nama}}</option>
+                              {{/each}}
+                            </select>
                           </div>
                         </div>
-                        
-                        <div class="form-group">
-                          <label>Rupiah</label>
-                          <input
-                            type="number"
-                            name="rupiah"
-                            min="1"
-                            id="menus_dokumenRupiah"
-                            class="form-control"
-                          />
-                        </div>
-                        
-                        {{!-- <Textarea> --}}
-                        <div class="form-group">
-                          <label>Catatan</label>
-                          <textarea
-                            name="catatan"
-                            id="menusCatatan"
-                            class="form-control"
-                            rows="3"
-                          ></textarea>
-                        </div>
-
-                        {{!-- radio --}}
-                        <div class="form-group">
-                          <label>Dropdown</label>
-                          <div class="form-check">
-                            <input class="form-check-input" type="radio" name="dropdown" id="dropdownNo" value="0">
-                            <label class="form-check-label" for="dropdownNo">
-                              Tidak
-                            </label>
-                          </div>
-                          <div class="form-check">
-                            <input class="form-check-input" type="radio" name="dropdown" id="dropdownYes" value="1">
-                            <label class="form-check-label" for="dropdownYes">
-                              Ya
-                            </label>
-                          </div>
-                        </div>
-                        
-                        {{!-- select2 Single --}}
-                        <div class="form-group">
-                          <label>Parent Menu</label>
-                          <select name="parent" id="menusParent" class="form-control select2bs4" style="width: 100%;">
-                            <option value="0"></option>
-                            {{#each select2MenuParent}}
-                              <option value="{{this.id}}">{{this.title}}</option>
-                            {{/each}}
-                          </select>
-                        </div>
-                        
-                        {{!-- Select2 Multi --}}
-                        <div class="form-group">
-                          <label>Permissions</label>                  
-                          <select name="permissions[]" id="permissionsSelect" class="form-control select2bs4" multiple="multiple" required>
-                            {{#each permissions_table}}
-                              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.nama}}</option>
-                            {{/each}}
-                          </select>
-                        </div>
-
 
                       </div>
 
