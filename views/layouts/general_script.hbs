@@ -1735,5 +1735,31 @@ function viewLog(id, table){
         }
     });
 }
+function initQuillAuto(formSelector = 'form') {
+  document.querySelectorAll('[quill]').forEach(editor => {
+    const name = editor.getAttribute('name');
+    if (!name) return;
 
+    // buat hidden input otomatis
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.name = name;
+    editor.after(hidden);
+
+    // init quill
+    const quill = new Quill(editor, {
+      theme: 'snow'
+    });
+
+    // sync saat submit
+    const form = editor.closest(formSelector);
+    if (form) {
+      form.addEventListener('submit', () => {
+        hidden.value = quill.root.innerHTML;
+      });
+    }
+  });
+}
+
+initQuillAuto();
 </script>
