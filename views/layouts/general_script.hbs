@@ -1735,31 +1735,86 @@ function viewLog(id, table){
         }
     });
 }
-function initQuillAuto(formSelector = 'form') {
-  document.querySelectorAll('[quill]').forEach(editor => {
-    const name = editor.getAttribute('name');
-    if (!name) return;
+</script>
 
-    // buat hidden input otomatis
-    const hidden = document.createElement('input');
-    hidden.type = 'hidden';
-    hidden.name = name;
-    editor.after(hidden);
+{{!-- quill atau CK EDITOR --}}
+<script>
+(function () {
 
-    // init quill
+  function initQuillFromInput(input) {
+    if (input.dataset.quillInit) return;
+
+    const wrapper = input.closest('.quill-wrapper');
+    const editor = wrapper.querySelector('.quill-editor');
+
+    let isFromQuill = false;
+
     const quill = new Quill(editor, {
-      theme: 'snow'
+      theme: 'snow',
+      modules: {
+        toolbar: [
+          ['bold', 'italic', 'underline'],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          ['link'],
+          ['clean']
+        ]
+      }
     });
 
-    // sync saat submit
-    const form = editor.closest(formSelector);
-    if (form) {
-      form.addEventListener('submit', () => {
-        hidden.value = quill.root.innerHTML;
-      });
-    }
-  });
-}
+    // 👉 isi awal (kalau sudah ada value)
+    quill.root.innerHTML = input.value || '';
 
-initQuillAuto();
+    // =========================
+    // USER NGETIK → INPUT
+    // =========================
+    quill.on('text-change', function () {
+      isFromQuill = true;
+      input.value = quill.root.innerHTML;
+      isFromQuill = false;
+    });
+
+    // =========================
+    // OPENMODAL SET VALUE → QUILL
+    // =========================
+    const observer = new MutationObserver(() => {
+      if (isFromQuill) return;
+
+      const html = input.value || '';
+      if (quill.root.innerHTML !== html) {
+        quill.root.innerHTML = html;
+      }
+    });
+
+    observer.observe(input, {
+      attributes: true,
+      attributeFilter: ['value']
+    });
+
+    // =========================
+    // VIEW / READONLY MODE
+    // =========================
+    const syncReadonly = () => {
+      const readonly = input.readOnly || input.disabled;
+      quill.enable(!readonly);
+      quill.root.classList.toggle('bg-light', readonly);
+    };
+
+    syncReadonly();
+
+    const roObserver = new MutationObserver(syncReadonly);
+    roObserver.observe(input, {
+      attributes: true,
+      attributeFilter: ['readonly', 'disabled']
+    });
+
+    input.dataset.quillInit = "1";
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.quill-wrapper input[name]').forEach(input => {
+      initQuillFromInput(input);
+    });
+  });
+
+})();
 </script>

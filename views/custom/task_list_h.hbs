@@ -151,9 +151,17 @@
                             <div class="form-group">
                               <label>Keterangan</label>
 
-                              <div quill name="keterangan" style="height:200px" id="task_list_hKeterangan"></div>
-                            </div>
+                              <div class="quill-wrapper" style="position:relative">
+                                <div class="quill-editor" style="height:200px"></div>
 
+                                <input
+                                  type="hidden"
+                                  name="keterangan"
+                                  id="task_list_hKeterangan"
+                                  required
+                                />
+                              </div>
+                            </div>
                             
                         </div>
 
