@@ -1660,7 +1660,22 @@ $(document).on('hidden.bs.modal', '.modal', function() {
     });
 });
 
-//VIEW ACTIVITY LOG
+function extractJSON(str) {
+
+  // Regex dukung nested JSON & non-greedy
+  const match = str.match(/\{(?:[^{}]|{[^{}]*})*\}/);
+
+  if (!match) return null;
+
+  try {
+    return JSON.parse(match[0]);
+  } catch (e) {
+    console.warn("JSON parse gagal:", e, match[0]);
+    return null;
+  }
+}
+
+// VIEW ACTIVITY LOG
 function viewLog(id, table){
     $.ajax({
         url: '/api/data/settings',
@@ -1674,17 +1689,15 @@ function viewLog(id, table){
         }),
         success: function(res) {
 
-            const logsArray = res?.data?.data || []; // <-- FIX
+            const logsArray = res?.data?.data || [];
 
             if (logsArray.length === 0) {
                 Swal.fire({
                     icon: 'info',
                     title: 'No Activity Found',
                     text: 'Belum ada activity log untuk data ini.',
-                position: 'top',
-                customClass: {
-                    popup: 'swal-top-center'
-                }
+                    position: 'top',
+                    customClass: { popup: 'swal-top-center' }
                 });
                 return;
             }
@@ -1694,16 +1707,29 @@ function viewLog(id, table){
 
                 let icon = row.kode === "CREATE" ? "🆕" 
                         : row.kode === "EDIT" ? "✏️"
-                        : row.kode === "NONAKTIF" ? "🗑️" : "📌";
+                        : row.kode === "NONAKTIF" ? "🗑️" 
+                        : "📌";
+
+                let parsed   = extractJSON(row.keterangan);
+                let formatted = parsed 
+                    ? JSON.stringify(parsed, null, 4) 
+                    : row.keterangan;
+
+                // Cek durasi jika ada setelah JSON
+                const durasiMatch = row.keterangan.match(/Durasi:\s*(.*)$/i);
+                if (durasiMatch && parsed) {
+                    formatted += `\n\nDurasi: ${durasiMatch[1]}`;
+                }
 
                 return `
-                    <div style="border-left: 4px solid #4A90E2; padding-left:10px; margin-bottom:10px;">
-                        <strong class="text-log">${icon} [${row.kode}]</strong><br>
-                        <small class="text-log"><b>${moment(row.created_on).format("DD MMM YYYY HH:mm")}</b> by <b>${row.username}</b></small><br>
-                        <textarea style="width:100%; height:70px; margin-top:5px; font-size:12px;" readonly>${row.keterangan}</textarea>
-                    </div>
-                `;
-
+                <div style="border-left: 4px solid #4A90E2; padding-left:10px; margin-bottom:10px;">
+                    <strong class="text-log">${icon} [${row.kode}]</strong><br>
+                    <small class="text-log"><b>${moment(row.created_on).format("DD MMM YYYY HH:mm")}</b> by <b>${row.username}</b></small><br>
+                    <textarea 
+                        style="width:100%; height:auto; margin-top:5px; font-size:12px; white-space:pre; overflow:auto;" 
+                        rows="7" 
+                        readonly>${formatted}</textarea>
+                </div>`;
             }).join("<hr>");
 
             Swal.fire({
@@ -1716,9 +1742,7 @@ function viewLog(id, table){
                 width: 600,
                 confirmButtonText: 'Close',
                 position: 'top',
-                customClass: {
-                    popup: 'swal-top-center'
-                }
+                customClass: { popup: 'swal-top-center' }
             });
         },
         error: function(err) {
@@ -1728,9 +1752,7 @@ function viewLog(id, table){
                 title: 'Error retrieving log',
                 text: 'Cek console untuk detail.',
                 position: 'top',
-                customClass: {
-                    popup: 'swal-top-center'
-                }
+                customClass: { popup: 'swal-top-center' }
             });
         }
     });
