@@ -61,7 +61,9 @@ exports.insertData = async (data, userId) => {
     keterangan: data.keterangan,
     prioritas: data.prioritas,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    tanggal_selesai: data.tanggal_selesai
+      ? moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD')
+      : null,
   };
 
   const result = await queryAsync(`INSERT INTO task_list_h SET ?`, [insert_data]);
@@ -81,7 +83,9 @@ exports.updateData = async (id, data) => {
     keterangan: data.keterangan,
     prioritas: data.prioritas,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    tanggal_selesai: data.tanggal_selesai
+      ? moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD')
+      : null,
   };
 
   // Jalankan query update dengan prepared statement SET ?
