@@ -223,16 +223,19 @@
                                     class="form-control datePicker" required autocomplete="off" />
                             </div>
                             
-                            {{!-- <Textarea> --}}
                             <div class="form-group">
                               <label>Catatan / Permasalahan</label>
-                              <textarea
-                                name="keterangan"
-                                id="task_list_dKeterangan"
-                                class="form-control"
-                                rows="3"
-                                required
-                              ></textarea>
+
+                              <div class="quill-wrapper" style="position:relative">
+                                <div class="quill-editor" style="height:200px"></div>
+
+                                <input
+                                  type="hidden"
+                                  name="keterangan"
+                                  id="task_list_dKeterangan"
+                                  required
+                                />
+                              </div>
                             </div>
 
                             <div class="form-group">
@@ -324,7 +327,7 @@
     {
       name: "task_list_d",
       title: "Detail",
-      fields: ['id_task_list_h', 'tanggal', 'status', 'keterangan'],
+      fields: ['id_task_list_h', 'tanggal', 'status', 'keterangan', 'urutan'],
       addUrl: "/task_list_d",
       nonaktifUrlPrefix: "/task_list_d/nonaktif/",
       set_focus: 'tanggal', //Set Focus Form
