@@ -235,6 +235,18 @@
                               </select>
                             </div>
 
+                            <div class="form-group col-md-6">
+                              <label for="urutan">Urutan</label>
+                              <input
+                                type="number"
+                                name="urutan"
+                                id="task_list_dUrutan"
+                                class="form-control"
+                                min="1"
+                                required
+                              />
+                            </div>
+
                         </div>
 
                         <div class="modal-footer">
@@ -311,6 +323,7 @@
       columns_detail: [
         generateActionDetail('task_list_d'), // Kolom Aksi
         { title: 'ID', data: 'id' },
+        { title: 'Urutan', data: 'urutan' },
         { title: 'Tanggal Dibuat', data: 'tanggal' },
         { title: 'Dibuat Oleh', data: 'dibuat_oleh' },
         { title: 'Catatan / Permasalahan', data: 'keterangan' },

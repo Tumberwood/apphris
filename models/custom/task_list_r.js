@@ -37,6 +37,7 @@ exports.getData = async (data = {}) => {
       DATE_FORMAT(a.tanggal, "%d %b %Y") tanggal,
       c.name,
       a.keterangan,
+      a.urutan,
       a.status
     FROM task_list_d a
     INNER JOIN task_list_h b ON b.id = a.id_task_list_h

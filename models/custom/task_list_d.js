@@ -41,12 +41,12 @@ exports.getDataById = async (id) => {
 
 // Insert data baru
 exports.insertData = async (data, userId) => {
-  var { id_task_list_h, start_at, status, keterangan, tanggal } = data;
+  var { id_task_list_h, start_at, status, urutan, keterangan, tanggal } = data;
   var tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
 
   const result = await queryAsync(
-    'INSERT INTO task_list_d (created_by, id_task_list_h, start_at, status, keterangan, tanggal) VALUES (?,?,?,?,?,?)',
-    [userId, id_task_list_h, start_at, status, keterangan, tanggal_ymd]
+    'INSERT INTO task_list_d (created_by, id_task_list_h, start_at, status, urutan, keterangan, tanggal) VALUES (?,?,?,?,?,?,?)',
+    [userId, id_task_list_h, start_at, status, urutan, keterangan, tanggal_ymd]
   );
   return { id: result.insertId, table: 'task_list_d' };
 };
@@ -54,12 +54,12 @@ exports.insertData = async (data, userId) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  var { id_task_list_h, start_at, status, keterangan, tanggal } = data;
+  var { id_task_list_h, start_at, status, urutan, keterangan, tanggal } = data;
   var tanggal_ymd = moment(tanggal, 'DD MMM YYYY').format('YYYY-MM-DD');
 
   await queryAsync(
-    'UPDATE task_list_d SET id_task_list_h = ?, start_at = ?, status = ?, keterangan = ?, tanggal = ? WHERE id = ?',
-    [id_task_list_h, start_at, status, keterangan, tanggal_ymd, id]
+    'UPDATE task_list_d SET id_task_list_h = ?, start_at = ?, status = ?, urutan = ?, keterangan = ?, tanggal = ? WHERE id = ?',
+    [id_task_list_h, start_at, status, urutan, keterangan, tanggal_ymd, id]
   );
   return { id, table: 'task_list_d' };
 };
