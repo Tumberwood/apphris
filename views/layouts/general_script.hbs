@@ -911,6 +911,14 @@
                         </form>
                     `;
                 }
+                
+                html += `
+                    <button class="dropdown-item"
+                        onclick="viewLog('${row.id}', '${tableName}')"
+                        data-id="${row.id}">
+                        <i class="fas fa-clock"></i> Log
+                    </button>
+                `;
 
                 html += `</div></div>`;
                 return html;
