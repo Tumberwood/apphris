@@ -1,2 +1,5 @@
+# Abaikan folder node_modules
+/node_modules/
+
 # Abaikan semua isi folder public/files
 /public/files/*
