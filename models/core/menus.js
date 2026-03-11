@@ -109,8 +109,8 @@ exports.menu_navbar = async ({ userId }) => {
   return { menu_navbar: rows };
 };
 
-// select2MenuParent
-exports.select2MenuParent = async () => {
+// select2_MenuParent
+exports.select2_MenuParent = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.*
@@ -118,7 +118,7 @@ exports.select2MenuParent = async () => {
     WHERE a.is_active = 1  AND a.dropdown = 1
     ORDER BY a.id ASC
   `);
-  return { select2MenuParent: rows };
+  return { select2_MenuParent: rows };
 };
 
 // Ambil satu menu untuk edit

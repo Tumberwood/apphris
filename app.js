@@ -215,93 +215,144 @@ app.use((req, res, next) => {
   next();
 });
 
-// Middleware inject semua function model yang tanpa parameter ke res.locals
-async function loadAllModelFunctions() {
-  const modelsDirCore = path.join(__dirname, 'models/core');
-  const modelsDirCustom = path.join(__dirname, 'models/custom');
-  const modelsDirs = [modelsDirCore, modelsDirCustom];
+let select2Functions = null;
 
-  const results = {};
+app.use(async (req, res, next) => {
 
-  for (const dir of modelsDirs) {
-    // const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
-    if (!fs.existsSync(dir)) continue;
-    const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
+  // ==================================================
+  // ✅ JALANKAN HANYA SAAT RENDER HALAMAN (HBS)
+  // ==================================================
+  const isPageRequest =
+    req.method === 'GET' &&
+    req.headers.accept &&
+    req.headers.accept.includes('text/html');
 
-    for (const file of files) {
-      const modelPath = path.join(dir, file);
-      delete require.cache[require.resolve(modelPath)];
-      const model = require(modelPath);
+  if (!isPageRequest) {
+    return next();
+  }
 
-      for (const key of Object.keys(model)) {
-        const fn = model[key];
-        if (typeof fn === 'function' && fn.length === 0) {
-          try {
-            const data = await fn();
-            if (data && typeof data === 'object') {
-              Object.assign(results, data);
+  try {
+
+    // ==================================================
+    // 🔥 INIT SEKALI (AUTO CACHE SELECT2 FUNCTIONS)
+    // ==================================================
+    if (!select2Functions) {
+
+      const modelsDirs = [
+        path.join(__dirname, 'models/core'),
+        path.join(__dirname, 'models/custom')
+      ];
+
+      select2Functions = [];
+
+      for (const dir of modelsDirs) {
+
+        if (!fs.existsSync(dir)) continue;
+
+        const files = fs.readdirSync(dir)
+          .filter(f => f.endsWith('.js'));
+
+        for (const file of files) {
+
+          const modelPath = path.join(dir, file);
+          const model = require(modelPath);
+
+          if (!model) continue;
+
+          for (const key of Object.keys(model)) {
+
+            const fn = model[key];
+
+            if (
+              typeof fn === 'function' &&
+              key.startsWith('select2_') &&
+              fn.length === 0
+            ) {
+              select2Functions.push(fn);
             }
-          } catch (err) {
-            console.error(`Error loading ${key} from ${file}:`, err);
           }
         }
       }
+
+      console.log(`🔥 Loaded ${select2Functions.length} select2 functions`);
     }
-  }
 
-  return results;
-}
-
-// Pasang middleware loadAllModelFunctions sebelum route agar res.locals terisi
-app.use(async (req, res, next) => {
-  try {
+    // ==================================================
+    // 🔒 BELUM LOGIN
+    // ==================================================
     if (!req.session.loggedin) {
       res.locals.menus = [];
       res.locals.customize = null;
       return next();
     }
 
-    const allData = await loadAllModelFunctions();
-    Object.entries(allData).forEach(([key, value]) => {
-      res.locals[key] = value;
-    });
+    // ==================================================
+    // 🚀 EXECUTE SELECT2 (1x PER PAGE LOAD)
+    // ==================================================
+    const results = {};
 
-    // Ambil menu dinamis (callback)
-    const menusModel = loadModel(path.join(__dirname, 'models/core/menus'));
+    for (const fn of select2Functions) {
+
+      try {
+
+        const data = await Promise.resolve(fn());
+
+        if (data && typeof data === 'object') {
+          Object.assign(results, data);
+        }
+
+      } catch (err) {
+        console.error('Select2 error:', err);
+      }
+    }
+
+    Object.assign(res.locals, results);
+
+    // ==================================================
+    // 📋 LOAD MENUS
+    // ==================================================
+    const menusModel = loadModel(
+      path.join(__dirname, 'models/core/menus')
+    );
+
     menusModel.getMenus((err, menus) => {
+
       if (err) {
         res.locals.menus = [];
       } else {
+
         const tree = buildMenuTree(menus);
         res.locals.menus = markActiveMenus(tree, req.path);
 
         const currentMenu = menus.find(m => m.link === req.path);
-        if (currentMenu) {
-          res.locals.id_menus_pages = currentMenu.id;
-          res.locals.title_pages = currentMenu.title;
-          res.locals.info_pages = currentMenu.keterangan || '';
-        } else {
-          res.locals.id_menus_pages = '';
-          res.locals.title_pages = '';
-          res.locals.info_pages = '';
-        }
 
+        res.locals.id_menus_pages = currentMenu?.id || '';
+        res.locals.title_pages = currentMenu?.title || '';
+        res.locals.info_pages = currentMenu?.keterangan || '';
       }
 
+      // ==================================================
+      // 🎨 USER CUSTOMIZE
+      // ==================================================
       const userId = req.session.userId;
-      db.query('SELECT * FROM user_customize WHERE id_users = ?', [userId], (err, results) => {
-        if (err) {
-          console.error(err);
-          res.locals.customize = null;
-        } else {
-          res.locals.customize = results.length > 0 ? results[0] : null;
-        }
 
-        // Beri info current path dan page (page di sini diambil dari path)
-        next();
-      });
-      res.locals.currentPath = req.path;
+      db.query(
+        'SELECT * FROM user_customize WHERE id_users = ?',
+        [userId],
+        (err, results) => {
+
+          res.locals.customize = err
+            ? null
+            : results?.[0] || null;
+
+          res.locals.currentPath = req.path;
+
+          next();
+        }
+      );
+
     });
+
   } catch (err) {
     next(err);
   }
@@ -890,6 +941,46 @@ app.get('/pdf/:modelName/:pdfFunc?', async (req, res) => {
     res
       .status(500)
       .send('Terjadi kesalahan saat generate PDF: ' + err.message);
+  }
+});
+
+// Route universal GET untuk Codular & Postman
+app.get('/api/:modelName', async (req, res) => {
+  const { modelName } = req.params;
+
+  // GET biasanya pakai query string
+  const params = { ...req.query };
+
+  if (req.session && req.session.userId) {
+    params.userId = req.session.userId;
+  }
+
+  // Cek model di custom dulu, lalu core
+  let modelPath = path.resolve(__dirname, 'models/api', modelName + '.js');
+  if (!fs.existsSync(modelPath)) {
+    return res.status(404).json({ success: false, error: 'Model tidak ditemukan' });
+  }
+
+  try {
+    const Model = require(modelPath);
+
+    if (typeof Model.sendApi !== 'function') {
+      return res.status(400).json({ success: false, error: `Model ${modelName} tidak punya method sendApi` });
+    }
+
+    const result = await Model.sendApi(params);
+
+    // Jika hasilnya object → kirim JSON
+    // Jika hasilnya angka/string → kirim plain text biar Codular aman
+    if (typeof result === 'object') {
+      res.json(result);
+    } else {
+      res.type('text/plain').send(String(result));
+    }
+
+  } catch (err) {
+    console.error('API Error:', err);
+    res.status(500).json({ success: false, error: err.message });
   }
 });
 
