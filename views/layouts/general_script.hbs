@@ -310,6 +310,7 @@
 
                     return JSON.stringify({
                         method: 'getData',
+                        userId: {{userId}},
                         is_active: filter_is_active,
                         start_date: start_date,
                         end_date: end_date,
@@ -1102,6 +1103,7 @@
                 data: function(d) {
                     return JSON.stringify({
                         method: `getData`,
+                        userId: {{userId}},
                         is_active: filter_is_active_d,
                         id_header: id_menus
                     });
