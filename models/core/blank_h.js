@@ -1,6 +1,7 @@
 const db = require('../../utils/db');
 const moment = require('moment');
 const PDFDocument = require('pdfkit');
+const pdf = require('html-pdf-node');
 const { getUserId, hakakses_user } = require('../../utils/asyncContext');  // ambil id_users
 const { sendEmail } = require('../../utils/mailer');
 const { sendWhatsapp } = require("../../utils/fonnte");
@@ -143,138 +144,83 @@ exports.aktifkanData = async (id) => {
 };
 
 // fungsi generatePDF
+
+//PRINT
 exports.generatePDF = async (res, filter = {}) => {
-  let where = 'WHERE 1';
-  const params = [];
-
-  if (filter.id) {
-    where += ' AND id = ?';
-    params.push(filter.id);
-  }
-  if (filter.start_date && filter.end_date) {
-    where += ' AND tanggal BETWEEN ? AND ?';
-    params.push(
-      moment(filter.start_date, 'DD MMM YYYY').format('YYYY-MM-DD'),
-      moment(filter.end_date, 'DD MMM YYYY').format('YYYY-MM-DD')
+  try {
+    // Ambil data dari DB
+    const rows = await queryAsync(
+      `SELECT 
+        a.kode,
+        DATE_FORMAT(a.tanggal, "%d %b %Y") tanggal,
+        a.nama,
+        a.keterangan
+      FROM blank_h a
+      WHERE id = ?
+       `, [filter.id]
     );
+
+    if (!rows || rows.length === 0) {
+      return res.status(404).send('Data tidak ditemukan');
+    }
+
+    const data = rows[0];
+
+    // --- HTML template ---
+    const html = `
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Surat Permohonan Order Bangun</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+<body>
+
+<div class="container mt-4">
+<h3 class="text-center">Print ${data.nama}</h3>
+
+<table class="table table-striped table-hover table-bordered display" style="width:100%">
+<thead>
+<tr>
+<th>Kode</th>
+<th>Tanggal</th>
+<th>Nama</th>
+<th>Keterangan</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td>${data.kode}</td>
+<td>${data.tanggal}</td>
+<td>${data.nama}</td>
+<td>${data.keterangan}</td>
+</tr>
+</tbody>
+
+</table>
+
+</div>
+
+</body>
+</html>
+`;
+
+    // --- generate PDF ---
+    const file = { content: html };
+    const options = { format: 'A4', printBackground: true };
+    const buffer = await pdf.generatePdf(file, options);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.send(buffer);
+
+  } catch (err) {
+    console.error('PDF Error:', err);
+    res.status(500).send('Gagal generate PDF: ' + err.message);
   }
-
-  // Ambil data header
-  const headers = await queryAsync(
-    `SELECT id, kode, nama, tanggal, keterangan FROM blank_h ${where} ORDER BY id ASC`,
-    params
-  );
-
-  if (!headers.length) {
-    res.status(404).send('Data tidak ditemukan');
-    return;
-  }
-
-  // Ambil data detail
-  const details = await queryAsync(
-    `SELECT id_blank_h, kode, nama, keterangan FROM blank_d WHERE id_blank_h IN (${headers.map(h => h.id).join(',')}) ORDER BY id_blank_h ASC`
-  );
-
-  const doc = new PDFDocument({ 
-    margin: 30, 
-    size: 'A4',
-    layout: 'portrait'
-  });
-
-  res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', 'inline; filename=data_blank_h.pdf');
-
-  doc.pipe(res);
-
-  const tableTop = 80;
-  const rowHeight = 25;
-  const tableLeft = doc.page.margins.left;
-
-  function drawRow(yPos, columns, row) {
-    let x = tableLeft;
-    columns.forEach((col, i) => {
-      doc.rect(x, yPos, col.width, rowHeight).stroke();
-      const text = row[i] ?? '';
-      doc.text(text, x + 5, yPos + 7, { width: col.width - 10, ellipsis: true });
-      x += col.width;
-    });
-  }
-
-  headers.forEach(header => {
-    doc.font('Helvetica-Bold').fontSize(12).text(`Print ${header.nama}`, { align: 'center' });
-    
-    doc.font('Helvetica').fontSize(10);    
-    doc.moveDown(1);
-
-    let y = tableTop;
-
-    // Tabel Header
-    const headerColumns = [
-      { header: 'ID', width: 50 },
-      { header: 'Kode', width: 100 },
-      { header: 'Nama', width: 150 },
-      { header: 'Tanggal', width: 100 },
-      { header: 'Keterangan', width: 150 },
-    ];
-    drawRow(y, headerColumns, headerColumns.map(c => c.header));
-    y += rowHeight;
-
-    drawRow(y, headerColumns, [
-      header.id?.toString(),
-      header.kode,
-      header.nama,
-      header.tanggal ? moment(header.tanggal).format('DD MMM YYYY') : '',
-      header.keterangan
-    ]);
-    y += rowHeight * 2;
-
-    // === Tambahkan teks bebas sebelum tabel detail ===
-    const customText = `Detail ${header.nama}`;
-    doc.font('Helvetica-Bold').fontSize(12).text(customText, tableLeft, y);
-    
-    doc.font('Helvetica').fontSize(10);
-    y += 20; // beri jarak sebelum tabel detail
-
-    // Tabel Detail
-    const detailColumns = [
-      { header: 'Kode', width: 100 },
-      { header: 'Nama', width: 200 },
-      { header: 'Keterangan', width: 200 },
-    ];
-    
-    drawRow(y, detailColumns, detailColumns.map(c => c.header));
-    y += rowHeight;
-
-    details
-      .filter(d => d.id_blank_h === header.id)
-      .forEach(d => {
-        drawRow(y, detailColumns, [ d.kode, d.nama, d.keterangan ]);
-        y += rowHeight;
-
-        if (y + rowHeight > doc.page.height - doc.page.margins.bottom) {
-          doc.addPage();
-          y = tableTop;
-          drawRow(y, detailColumns, detailColumns.map(c => c.header));
-          y += rowHeight;
-        }
-      });
-  });
-
-  // === Tambahkan QR Code di paling bawah halaman ===
-  const qrData = headers[0].kode;
-
-  // generate QR lebih aman pakai Buffer langsung
-  const qrBuffer = await QRCode.toBuffer(qrData);  
-
-  // posisi di bawah
-  const bottomY = doc.page.height - 140;
-  doc.image(qrBuffer, doc.page.width / 2 - 50, bottomY, { width: 100, height: 100 });
-  doc.fontSize(8).text(qrData, 0, bottomY + 100, {
-    align: 'center',
-    width: doc.page.width
-  });
-
-  doc.end();
 };
 
 exports.sendDataEmail = async (data = {}) => {
