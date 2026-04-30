@@ -66,6 +66,139 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>
+  //RENDER MENU SIDEBAR AJAX
+  function menuSidebar() {
+    $.ajax({
+      url: '/api/data/menus',
+      method: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({ method: 'menu_sidebar' }),
+
+      success: function(res) {
+        const flat = (res && res.data && res.data.menu_sidebar) || [];
+        const $nav = $('aside .sidebar nav.mt-2').first();
+
+        if (!flat.length) {
+          $nav.html('');
+        } else {
+
+          const map = {};
+          const roots = [];
+
+          flat.forEach(item => {
+            map[item.id] = { ...item, children: [] };
+          });
+
+          flat.forEach(item => {
+            if (item.parent && item.parent !== 0) {
+              if (map[item.parent]) {
+                map[item.parent].children.push(map[item.id]);
+              } else {
+                roots.push(map[item.id]);
+              }
+            } else {
+              roots.push(map[item.id]);
+            }
+          });
+
+          const currentPath = window.location.pathname;
+
+          function markActive(nodes) {
+            return nodes.map(menu => {
+              const children = menu.children ? markActive(menu.children) : [];
+              const isActive = menu.link === currentPath;
+              const hasActiveChild = children.some(c => c.active);
+
+              return {
+                ...menu,
+                active: isActive || hasActiveChild,
+                children
+              };
+            });
+          }
+
+          const tree = markActive(roots);
+
+          function render(menus, level = 0) {
+            const ulClass = level === 0 
+              ? 'nav nav-pills nav-sidebar flex-column' 
+              : 'nav nav-treeview';
+
+            let out = `<ul class="${ulClass}"${
+              level === 0 ? ' data-widget="treeview" role="menu" data-accordion="false"' : ''
+            }>`;
+
+            menus.forEach(menu => {
+              const hasChildren = menu.children && menu.children.length > 0;
+
+              let liClass = 'nav-item';
+              if (hasChildren) {
+                liClass += ' has-treeview';
+              } else {
+                liClass += '';
+              }
+
+              // menu-open cuma untuk initial open (optional)
+              if (menu.active && hasChildren) {
+                liClass += ' menu-open';
+              } else {
+                liClass += '';
+              }
+
+              const link = hasChildren ? '#' : (menu.link || '#');
+              const icon = menu.icon || 'far fa-circle';
+
+              const baseIndent = 10;
+              const indent = baseIndent + level * 15;
+
+              out += `<li class="${liClass}">`;
+
+              out += `<a href="${link}" class="nav-link ${menu.active ? 'active' : ''}" style="display:flex; align-items:flex-start;">`;
+
+              out += `<i class="nav-icon ${icon}" style="margin-left:${indent}px; min-width:20px;"></i>`;
+
+              out += `<p class="nav-text" style="display:block; margin-left:8px; line-height:1.2;">${menu.title}</p>`;
+
+              if (hasChildren) {
+                out += `<i class="right fas fa-angle-left" style="margin-left:auto;"></i>`;
+              } else {
+                out += ``;
+              }
+
+              out += `</a>`;
+
+              if (hasChildren) {
+                out += render(menu.children, level + 1);
+              } else {
+                out += ``;
+              }
+
+              out += `</li>`;
+            });
+
+            out += `</ul>`;
+            return out;
+          }
+
+          const html = render(tree);
+
+          $nav.empty().html(html);
+
+          setTimeout(() => {
+            $('[data-widget="treeview"]').Treeview();
+          }, 10);
+        }
+      },
+
+      error: function(err) {
+        console.error(err);
+        $('aside .sidebar nav.mt-2').html('');
+      }
+    });
+  }
+</script>
+
+<script>
   function reloadMenuGrid() {
     $.ajax({
       url: '/api/data/menus',
@@ -94,7 +227,10 @@
         });
         $menuGrid.html(htmlGrid);
 
-        // === 2. Update Navbar Search Select2 ===
+        // === 2. SIDEBAR TREEVIEW (🔥 INI TAMBAHAN) ===
+        menuSidebar();
+
+        // === 3. Update Navbar Search Select2 ===
         const $select = $('#menuSearchNavbar');
         $select.empty();
         $select.append('<option value="" disabled selected>Cari Menu...</option>');

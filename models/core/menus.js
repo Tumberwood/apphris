@@ -275,3 +275,31 @@ exports.deleteData = async (id) => {
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE menus SET is_active = 0 WHERE id = ?', [id]);
 };
+
+exports.menu_sidebar = async ({ userId }) => {
+  userId = userId || 0;
+
+  const rows = await queryAsync(`
+    SELECT 
+      a.*
+    FROM menus a
+    WHERE a.is_active = 1  AND is_show_sidebar = 1
+      AND a.id IN (
+        SELECT DISTINCT
+          c.id_menus
+        FROM users e
+        LEFT JOIN users_permissions a ON a.id_users = e.id
+        LEFT JOIN permissions b ON b.id = a.id_permissions
+        LEFT JOIN menus_permissions c ON c.id_permissions = b.id
+        LEFT JOIN menus d ON d.id = c.id_menus
+        WHERE e.id = ?
+	    
+        UNION all
+        
+        SELECT 1
+      )
+    ORDER BY a.urutan ASC
+  `, [userId]);
+
+  return { menu_sidebar: rows };
+};
