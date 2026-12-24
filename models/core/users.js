@@ -167,3 +167,15 @@ exports.select2_users = async () => {
   `);
   return { select2_users: rows };
 };
+
+// select2_users_fullname
+exports.select2_users_fullname = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id,
+      name AS nama
+    FROM users a
+    WHERE a.is_active = 1
+  `);
+  return { select2_users_fullname: rows };
+};
