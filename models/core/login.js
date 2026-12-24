@@ -13,7 +13,7 @@ module.exports = async function handleLogin(req, res) {
     const blokirLoginAktif = settings.blokir_login === 1;
     const maxFailedLogin = settings.max_failed_login || 6; // default 6
 
-    db.query('SELECT * FROM users WHERE username = ?', [username], async (error, results) => {
+    db.query('SELECT * FROM users WHERE username = ? AND is_active = 1', [username], async (error, results) => {
       if (error) return console.log(error);
 
       if (results.length === 0) {
@@ -44,6 +44,10 @@ module.exports = async function handleLogin(req, res) {
 
         if (remember) {
           const token = crypto.randomBytes(64).toString('hex');
+
+          // Simpan token ke session
+          req.session.remember_token = token;
+          
           db.query('UPDATE users SET remember_token = ? WHERE id = ?', [token, user.id]);
           res.cookie('remember_token', token, {
             maxAge: 30 * 24 * 60 * 60 * 1000,
