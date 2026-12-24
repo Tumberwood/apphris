@@ -13,6 +13,39 @@ dotenv.config();
 const app = express();
 const multer = require('multer');
 
+// ==================================================
+// CORS CONFIGURATION - PUBLIC GET & INSERT
+// ==================================================
+
+app.use((req, res, next) => {
+
+    // Berlaku untuk seluruh endpoint API
+    if (!req.originalUrl.startsWith('/api/')) {
+        return next();
+    }
+
+    // Izinkan semua domain
+    res.setHeader('Access-Control-Allow-Origin', '*');
+
+    // Izinkan semua HTTP method
+    res.setHeader(
+        'Access-Control-Allow-Methods',
+        'GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD, CONNECT, TRACE'
+    );
+
+    // Izinkan semua header
+    res.setHeader('Access-Control-Allow-Headers', '*');
+
+    // Izinkan preflight tanpa membatasi request
+    if (req.method === 'OPTIONS') {
+        return res.sendStatus(204);
+    }
+
+    // Semua request diteruskan ke route masing-masing
+    next();
+
+});
+
 // pakai memoryStorage agar file bisa diakses di req.files
 const upload = multer({ storage: multer.memoryStorage() });
 //const upload = multer({ dest: path.join(__dirname, 'uploads/') });
@@ -119,6 +152,13 @@ function loadDynamicModel(page) {
 app.set('views', path.join(__dirname, 'views')); // <-- penting
 app.set('view engine', 'hbs');
 
+// Disable cache HBS
+app.set('view cache', false);
+app.use((req, res, next) => {
+    hbs.registerPartials(path.join(__dirname, 'views/layouts'));
+    next();
+});
+
 // ===== Block akses folder yang tidak boleh diakses langsung =====
 app.use((req, res, next) => {
   const blockedPatterns = [
@@ -185,11 +225,134 @@ app.use((req, res, next) => {
     req.session.userName = user.username;
     req.session.this_user_email = user.email;
     req.session.this_user_photo = user.web_path;
+    req.session.remember_token = user.remember_token;
 
     console.log('Session after set:', req.session); // Debug
     next();
   });
 });
+
+// Middleware cek apakah user login di perangkat lain
+app.use((req, res, next) => {
+
+    if (!req.session.loggedin) {
+        return next();
+    }
+
+    db.query(
+        'SELECT remember_token FROM users WHERE id = ?',
+        [req.session.userId],
+        (err, results) => {
+
+            if (err || results.length === 0) {
+                return next();
+            }
+
+            const dbToken = results[0].remember_token || '';
+            const sessionToken = req.session.remember_token || '';
+
+            if (dbToken !== sessionToken) {
+
+                console.log(`User ${req.session.userName} login di perangkat lain.`);
+
+                res.clearCookie('remember_token');
+
+                req.session.destroy(() => {
+
+                    // Untuk AJAX/API
+                    if (
+                        req.xhr ||
+                        req.path.startsWith('/api/') ||
+                        req.headers.accept?.includes('application/json')
+                    ) {
+                        return res.status(401).json({
+                            success: false,
+                            logout: true,
+                            message: 'Akun telah login di perangkat lain.'
+                        });
+                    }
+
+                    // Untuk request biasa
+                    return res.redirect('/login?logout=another_device');
+
+                });
+
+                return;
+            }
+
+            next();
+        }
+    );
+
+});
+
+
+// Middleware cek apakah user login di perangkat lain
+// app.use((req, res, next) => {
+
+//     if (!req.session.loggedin) {
+//         return next();
+//     }
+
+//     db.query(
+//         'SELECT remember_token FROM users WHERE id = ?',
+//         [req.session.userId],
+//         (err, results) => {
+
+//             if (err || results.length === 0) {
+//                 return next();
+//             }
+
+//             const dbToken = results[0].remember_token || '';
+//             const sessionToken = req.session.remember_token || '';
+
+//             if (dbToken !== sessionToken) {
+
+//               return res.status(500).send(`
+//                 <!DOCTYPE html>
+//                 <html>
+//                 <head>
+//                 <meta charset="utf-8">
+//                 <title>Debug</title>
+//                 <style>
+//                 body{
+//                     background:#1e1e1e;
+//                     color:#fff;
+//                     font-family:Consolas, monospace;
+//                     padding:30px;
+//                 }
+//                 pre{
+//                     color:#00ff88;
+//                     font-size:15px;
+//                 }
+//                 </style>
+//                 </head>
+//                 <body>
+
+//                 <h2>LOGIN GANDA TERDETEKSI</h2>
+
+//                 <pre>
+//                 User          : ${req.session.userName}
+//                 User ID       : ${req.session.userId}
+
+//                 DB Token      : ${dbToken}
+//                 Session Token : ${sessionToken}
+
+//                 URL           : ${req.originalUrl}
+//                 Method        : ${req.method}
+//                 </pre>
+
+//                 </body>
+//                 </html>
+//                 `);
+
+//               } 
+
+//             next();
+//         }
+//     );
+
+// });
 
 // Pasang AsyncLocalStorage middleware, supaya setiap request punya context terpisah
 app.use((req, res, next) => {
@@ -266,6 +429,7 @@ app.use(async (req, res, next) => {
             if (
               typeof fn === 'function' &&
               key.startsWith('select2_') &&
+              !key.startsWith('select2_ajax_') &&
               fn.length === 0
             ) {
               select2Functions.push(fn);
@@ -443,7 +607,20 @@ function redirectIfLoggedIn(req, res, next) {
 // Routes halaman utama dan autentikasi
 app.get('/', redirectIfLoggedIn, (req, res) => res.render('core/login'));
 app.get('/register', redirectIfLoggedIn, (req, res) => res.render('core/register'));
-app.get('/login', redirectIfLoggedIn, (req, res) => res.render('core/login'));
+// app.get('/login', redirectIfLoggedIn, (req, res) => res.render('core/login'));
+
+app.get('/login', redirectIfLoggedIn, (req, res) => {
+
+  let message = req.query.message || '';
+
+  if (req.query.logout === 'another_device') {
+    message = 'Sesi Anda telah berakhir karena akun ini digunakan untuk login pada perangkat lain.';
+  }
+
+  res.render('core/login', {
+    message
+  });
+});
 
 app.get('/dashboard', isLoggedIn, (req, res) => {
   res.render('core/dashboard');
@@ -865,6 +1042,84 @@ app.post('/api/data/:modelName', async (req, res) => {
       code: err.code
     });
   }
+});
+
+/**
+ * Ketik ini di browser. Sekarang ini pake Lena
+ * @reminder_lena_bot
+ * https://api.telegram.org/bot8937479777:AAEIJhD8N5YDqkM9XWkrfYTB5SuaXHlxu9g/setWebhook?url=https://preview.solusioke.my.id/api/telegram/webhook
+ */
+app.post("/api/telegram/webhook", async (req, res) => {
+    try {
+        const update = req.body;
+
+        if (update.message) {
+
+            const msg = update.message;
+
+            const chat_id = msg.chat.id;
+            const username = msg.from.username || "";
+
+            await db.query(`
+                INSERT IGNORE INTO telegram_chat
+                (
+                    chat_id,
+                    username,
+                    created_at
+                )
+                VALUES (?, ?, NOW())
+            `, [
+                chat_id,
+                username
+            ]);
+
+            console.log(`Telegram: ${username} (${chat_id})`);
+        }
+
+        res.sendStatus(200);
+    } catch (err) {
+        console.error(err);
+        res.sendStatus(500);
+    }
+});
+
+/**
+ * Ketik ini di browser. Sekarang ini pake CERBE
+ * @reminder_cerbe_bot
+ * https://api.telegram.org/bot9247391356:AAExL9M2mgr1nWHFpRHZFeKVT53SBLlgU1M/setWebhook?url=https://preview.solusioke.my.id/api/telegram/cerbe_webhook
+ */
+app.post("/api/telegram/cerbe_webhook", async (req, res) => {
+    try {
+        const update = req.body;
+
+        if (update.message) {
+
+            const msg = update.message;
+
+            const chat_id = msg.chat.id;
+            const username = msg.from.username || "";
+
+            await db.query(`
+                INSERT IGNORE INTO cerbe_telegram_reminder
+                (
+                    chat_id,
+                    username,
+                    created_at
+                )
+                VALUES (?, ?, NOW())
+            `, [
+                chat_id,
+                username
+            ]);
+
+            console.log(`Telegram: ${username} (${chat_id})`);
+        }
+
+        res.sendStatus(200);
+    } catch (err) {
+        console.error(err);
+        res.sendStatus(500);
+    }
 });
 
 app.use((req, res, next) => {

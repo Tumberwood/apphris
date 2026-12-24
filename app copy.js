@@ -85,16 +85,15 @@ function markActiveMenus(menus, currentPath) {
   return menus.map(menu => {
     const isActive = menu.link === currentPath;
 
-    const children = (menu.children || []).map(child => ({
-      ...child,
-      active: child.link === currentPath,
-    }));
+    // kalau ada children, cek recursive
+    const children = menu.children ? markActiveMenus(menu.children, currentPath) : [];
 
-    const parentActive = children.some(child => child.active);
+    // cek apakah ada child aktif
+    const hasActiveChild = children.some(child => child.active);
 
     return {
       ...menu,
-      active: isActive || parentActive,
+      active: isActive || hasActiveChild,
       children,
     };
   });
@@ -120,8 +119,54 @@ function loadDynamicModel(page) {
 app.set('views', path.join(__dirname, 'views')); // <-- penting
 app.set('view engine', 'hbs');
 
+// ===== Block akses folder yang tidak boleh diakses langsung =====
+app.use((req, res, next) => {
+  const blockedPatterns = [
+    "/public/files",
+    "/public/uploads",
+    "/public/profile",
+    "/public/private",
+    "/public/user"
+  ];
+
+  // === Path yang diizinkan meskipun berada di folder blocked ===
+  const allowedExceptions = [
+    "/public/files/logo"
+  ];
+
+  // Jika URL cocok whitelist → izinkan tanpa cek session
+  if (allowedExceptions.some(path => req.url.startsWith(path))) {
+    return next();
+  }
+
+  // Cek apakah folder termasuk yang diblok
+  const isBlocked = blockedPatterns.some(pattern => req.url.startsWith(pattern));
+
+  // Kalau bukan path yang diblok → lanjut
+  if (!isBlocked) return next();
+
+  // Kalau blok tapi user BELUM login → kasih 404
+  if (!req.session || !req.session.userId) {
+    return res.status(404).send("File Not Found");
+  }
+
+  // Kalau user login → izinkan akses file
+  next();
+});
+
 // Static folder
-app.use('/public', express.static(path.join(__dirname, 'public')));
+// app.use('/public', express.static(path.join(__dirname, 'public')));
+app.use('/public', express.static(path.join(__dirname, 'public'), {
+  etag: false,
+  maxAge: 0,
+  cacheControl: false
+}));
+
+app.use('/omf', express.static(path.join(__dirname, 'omf'), {
+  etag: false,
+  maxAge: 0,
+  cacheControl: false
+}));
 
 // Middleware cek remember_token dari cookie dan set session jika belum login
 app.use((req, res, next) => {
@@ -170,93 +215,144 @@ app.use((req, res, next) => {
   next();
 });
 
-// Middleware inject semua function model yang tanpa parameter ke res.locals
-async function loadAllModelFunctions() {
-  const modelsDirCore = path.join(__dirname, 'models/core');
-  const modelsDirCustom = path.join(__dirname, 'models/custom');
-  const modelsDirs = [modelsDirCore, modelsDirCustom];
+let select2Functions = null;
 
-  const results = {};
+app.use(async (req, res, next) => {
 
-  for (const dir of modelsDirs) {
-    // const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
-    if (!fs.existsSync(dir)) continue;
-    const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
+  // ==================================================
+  // ✅ JALANKAN HANYA SAAT RENDER HALAMAN (HBS)
+  // ==================================================
+  const isPageRequest =
+    req.method === 'GET' &&
+    req.headers.accept &&
+    req.headers.accept.includes('text/html');
 
-    for (const file of files) {
-      const modelPath = path.join(dir, file);
-      delete require.cache[require.resolve(modelPath)];
-      const model = require(modelPath);
+  if (!isPageRequest) {
+    return next();
+  }
 
-      for (const key of Object.keys(model)) {
-        const fn = model[key];
-        if (typeof fn === 'function' && fn.length === 0) {
-          try {
-            const data = await fn();
-            if (data && typeof data === 'object') {
-              Object.assign(results, data);
+  try {
+
+    // ==================================================
+    // 🔥 INIT SEKALI (AUTO CACHE SELECT2 FUNCTIONS)
+    // ==================================================
+    if (!select2Functions) {
+
+      const modelsDirs = [
+        path.join(__dirname, 'models/core'),
+        path.join(__dirname, 'models/custom')
+      ];
+
+      select2Functions = [];
+
+      for (const dir of modelsDirs) {
+
+        if (!fs.existsSync(dir)) continue;
+
+        const files = fs.readdirSync(dir)
+          .filter(f => f.endsWith('.js'));
+
+        for (const file of files) {
+
+          const modelPath = path.join(dir, file);
+          const model = require(modelPath);
+
+          if (!model) continue;
+
+          for (const key of Object.keys(model)) {
+
+            const fn = model[key];
+
+            if (
+              typeof fn === 'function' &&
+              key.startsWith('select2_') &&
+              fn.length === 0
+            ) {
+              select2Functions.push(fn);
             }
-          } catch (err) {
-            console.error(`Error loading ${key} from ${file}:`, err);
           }
         }
       }
+
+      console.log(`🔥 Loaded ${select2Functions.length} select2 functions`);
     }
-  }
 
-  return results;
-}
-
-// Pasang middleware loadAllModelFunctions sebelum route agar res.locals terisi
-app.use(async (req, res, next) => {
-  try {
+    // ==================================================
+    // 🔒 BELUM LOGIN
+    // ==================================================
     if (!req.session.loggedin) {
       res.locals.menus = [];
       res.locals.customize = null;
       return next();
     }
 
-    const allData = await loadAllModelFunctions();
-    Object.entries(allData).forEach(([key, value]) => {
-      res.locals[key] = value;
-    });
+    // ==================================================
+    // 🚀 EXECUTE SELECT2 (1x PER PAGE LOAD)
+    // ==================================================
+    const results = {};
 
-    // Ambil menu dinamis (callback)
-    const menusModel = loadModel(path.join(__dirname, 'models/core/menus'));
+    for (const fn of select2Functions) {
+
+      try {
+
+        const data = await Promise.resolve(fn());
+
+        if (data && typeof data === 'object') {
+          Object.assign(results, data);
+        }
+
+      } catch (err) {
+        console.error('Select2 error:', err);
+      }
+    }
+
+    Object.assign(res.locals, results);
+
+    // ==================================================
+    // 📋 LOAD MENUS
+    // ==================================================
+    const menusModel = loadModel(
+      path.join(__dirname, 'models/core/menus')
+    );
+
     menusModel.getMenus((err, menus) => {
+
       if (err) {
         res.locals.menus = [];
       } else {
+
         const tree = buildMenuTree(menus);
         res.locals.menus = markActiveMenus(tree, req.path);
 
         const currentMenu = menus.find(m => m.link === req.path);
-        if (currentMenu) {
-          res.locals.id_menus_pages = currentMenu.id;
-          res.locals.title_pages = currentMenu.title;
-          res.locals.info_pages = currentMenu.keterangan || '';
-        } else {
-          res.locals.id_menus_pages = '';
-          res.locals.title_pages = '';
-          res.locals.info_pages = '';
-        }
 
+        res.locals.id_menus_pages = currentMenu?.id || '';
+        res.locals.title_pages = currentMenu?.title || '';
+        res.locals.info_pages = currentMenu?.keterangan || '';
       }
 
+      // ==================================================
+      // 🎨 USER CUSTOMIZE
+      // ==================================================
       const userId = req.session.userId;
-      db.query('SELECT * FROM user_customize WHERE id_users = ?', [userId], (err, results) => {
-        if (err) {
-          console.error(err);
-          res.locals.customize = null;
-        } else {
-          res.locals.customize = results.length > 0 ? results[0] : null;
-        }
 
-        // Beri info current path dan page (page di sini diambil dari path)
-        next();
-      });
-      res.locals.currentPath = req.path;
+      db.query(
+        'SELECT * FROM user_customize WHERE id_users = ?',
+        [userId],
+        (err, results) => {
+
+          res.locals.customize = err
+            ? null
+            : results?.[0] || null;
+
+          res.locals.currentPath = req.path;
+
+          next();
+        }
+      );
+
     });
+
   } catch (err) {
     next(err);
   }
@@ -497,23 +593,44 @@ function getAccessibleMenusLinks(userId, callback) {
   });
 }
 
-app.get('/:page', isLoggedIn, (req, res, next) => {
+app.get('/:page', (req, res, next) => {
   const page = req.params.page;
-  const userId = req.session.userId;
   if (page === 'favicon.ico') return res.status(204).end();
+
+  // 🔹 Cek apakah view ada di folder views/public/
+  const publicView = path.join(__dirname, 'views', 'public', `${page}.hbs`);
+  if (fs.existsSync(publicView)) {
+    // Kalau ada di public/, render langsung tanpa login
+    const viewRelativePath = path
+      .relative(path.join(__dirname, 'views'), publicView)
+      .replace(/\\/g, '/')
+      .replace(/\.hbs$/, '');
+    return res.render(viewRelativePath);
+  }
+
+  // 🔒 Kalau bukan public, wajib login
+  if (!req.session || !req.session.userId) {
+    return res.redirect('/login');
+  }
+
+  const userId = req.session.userId;
 
   getAccessibleMenusLinks(userId, (err, allowedLinks) => {
     if (err) return next(err);
-    
+
     if (!allowedLinks.includes('/' + page)) {
       res.status(403);
       return res.render('core/error_404');
     }
 
-    // lanjut cari view dan model seperti biasa
+    // 🔍 Cek view di core/ atau custom/
     const coreView = path.join(__dirname, 'views', 'core', `${page}.hbs`);
     const customView = path.join(__dirname, 'views', 'custom', `${page}.hbs`);
-    const viewFile = fs.existsSync(coreView) ? coreView : fs.existsSync(customView) ? customView : null;
+    const viewFile = fs.existsSync(coreView)
+      ? coreView
+      : fs.existsSync(customView)
+      ? customView
+      : null;
 
     if (!viewFile) return res.status(404).send('Page not found');
 
@@ -522,16 +639,20 @@ app.get('/:page', isLoggedIn, (req, res, next) => {
 
     let data = {};
     if (typeof model.getData === 'function') {
-      model.getData().then(result => {
-        data = result || {};
-        const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile)
-          .replace(/\\/g, '/')
-          .replace(/\.hbs$/, '');
+      model.getData()
+        .then((result) => {
+          data = result || {};
+          const viewRelativePath = path
+            .relative(path.join(__dirname, 'views'), viewFile)
+            .replace(/\\/g, '/')
+            .replace(/\.hbs$/, '');
 
-        res.render(viewRelativePath, { ...data });
-      }).catch(next);
+          res.render(viewRelativePath, { ...data });
+        })
+        .catch(next);
     } else {
-      const viewRelativePath = path.relative(path.join(__dirname, 'views'), viewFile)
+      const viewRelativePath = path
+        .relative(path.join(__dirname, 'views'), viewFile)
         .replace(/\\/g, '/')
         .replace(/\.hbs$/, '');
 
@@ -539,7 +660,6 @@ app.get('/:page', isLoggedIn, (req, res, next) => {
     }
   });
 });
-// AKHIR HAK AKSES
 
 // Universal POST untuk insert/update (dengan file support)
 app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
@@ -600,7 +720,11 @@ app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
 
   } catch (err) {
     console.error(`POST error on /${page}:`, err);
-    res.status(500).send('Gagal menyimpan data.');
+    res.status(500).json({
+      success: false,
+      message: err.message,
+      code: err.code
+    });
   }
 });
 
@@ -735,7 +859,11 @@ app.post('/api/data/:modelName', async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: ' Error Bro' });
+    res.status(500).json({
+      success: false,
+      message: err.message,
+      code: err.code
+    });
   }
 });
 
@@ -816,6 +944,46 @@ app.get('/pdf/:modelName/:pdfFunc?', async (req, res) => {
   }
 });
 
+// Route universal GET untuk Codular & Postman
+app.get('/api/:modelName', async (req, res) => {
+  const { modelName } = req.params;
+
+  // GET biasanya pakai query string
+  const params = { ...req.query };
+
+  if (req.session && req.session.userId) {
+    params.userId = req.session.userId;
+  }
+
+  // Cek model di custom dulu, lalu core
+  let modelPath = path.resolve(__dirname, 'models/api', modelName + '.js');
+  if (!fs.existsSync(modelPath)) {
+    return res.status(404).json({ success: false, error: 'Model tidak ditemukan' });
+  }
+
+  try {
+    const Model = require(modelPath);
+
+    if (typeof Model.sendApi !== 'function') {
+      return res.status(400).json({ success: false, error: `Model ${modelName} tidak punya method sendApi` });
+    }
+
+    const result = await Model.sendApi(params);
+
+    // Jika hasilnya object → kirim JSON
+    // Jika hasilnya angka/string → kirim plain text biar Codular aman
+    if (typeof result === 'object') {
+      res.json(result);
+    } else {
+      res.type('text/plain').send(String(result));
+    }
+
+  } catch (err) {
+    console.error('API Error:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // Route universal untuk Codular & Postman
 app.post('/api/:modelName', async (req, res) => {
   const { modelName } = req.params;
@@ -854,6 +1022,43 @@ app.post('/api/:modelName', async (req, res) => {
   }
 });
 
+
+// Tambahkan body parser limit besar agar file >1MB bisa masuk
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+app.post('/api/upload/:modelName', upload.single('file'), async (req, res) => {
+  const { modelName } = req.params;
+  const params = { ...req.body, ...req.query };
+
+  if (req.session && req.session.userId) params.userId = req.session.userId;
+
+  if (req.file) {
+    params.file = req.file; // buffer, originalname, mimetype
+  } else {
+    return res.status(400).json({ success: false, message: 'File belum dipilih' });
+  }
+
+  const modelPath = path.resolve(__dirname, 'models/api', modelName + '.js');
+  if (!fs.existsSync(modelPath)) {
+    return res.status(404).json({ success: false, error: 'Model tidak ditemukan' });
+  }
+
+  try {
+    const Model = require(modelPath);
+
+    if (typeof Model.sendApi !== 'function') {
+      return res.status(400).json({ success: false, error: `Model ${modelName} tidak punya method sendApi` });
+    }
+
+    const result = await Model.sendApi(params);
+    res.json(result);
+
+  } catch (err) {
+    console.error('Upload API Error:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
 
 // Jalankan server
 app.listen(5001, () => {

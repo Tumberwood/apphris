@@ -1,4 +1,62 @@
+<script>
+function renderNumber(data) {
+    return `<div class="text-right">${(parseFloat(data) || 0).toLocaleString('id-ID')}</div>`;
+}
+</script>
+
 <script> 
+    function notifyLoadingJerapah() {
+        let startTime = Date.now();
+        let timerInterval;
+
+        Swal.fire({
+            title: 'Processing...',
+            html: `
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;">
+
+                <div style="font-size:15px;">
+                    Jangan tutup halaman sampai proses selesai
+                </div>
+
+                <div style="font-size:18px;font-weight:bold;margin:10px 0 15px;">
+                    ⏱️ Waktu: <span id="elapsed">0</span> detik
+                </div>
+
+                <div style="width:100%;display:flex;justify-content:center;align-items:center;overflow:hidden;">
+                    <img
+                        src="https://media1.tenor.com/m/5NspfDPCF6UAAAAC/no-dont.gif"
+                        alt="Running Sheep"
+                        style="
+                            width:100px;
+                            height:auto;
+                            display:block;
+                            transform:translate(-20px, 0px);
+                        "
+                    />
+                </div>
+
+            </div>
+            `,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            didOpen: () => {
+
+                timerInterval = setInterval(() => {
+                    const seconds = Math.floor((Date.now() - startTime) / 1000);
+                    const el = Swal.getHtmlContainer().querySelector('#elapsed');
+                    if (el) {
+                        el.textContent = seconds;
+                    }
+                }, 1000);
+
+            },
+            willClose: () => {
+                clearInterval(timerInterval);
+            }
+        });
+    }
+
     function initFlatpickr($form) {
         $form.find('.datePicker').each(function() {
             if (this._flatpickr) {
@@ -57,31 +115,51 @@
         }
     }
 
-    function getCRUD(userId, id_menus_pages) {
+    var hak_create = 0;
+    var hak_update = 0;
+    var hak_delete = 0;
+    var hak_print = 0;
+    var hak_approve = 0;
+    var hak_disapprove = 0;
+    var hak_reject = 0;
+
+    function loadHakCRUD(userId, id_menus_pages, callback) {
         $.ajax({
             url: '/api/data/menus_permissions',
             method: 'POST',
             contentType: 'application/json',
             data: JSON.stringify({ method: 'getCRUD', id_users: userId, id_menus_pages: id_menus_pages }),
             success: function(res) {
-                //console.log(res.data.getCRUD);
-                var hak_create = res.data.getCRUD.hak_create
-                var hak_update = res.data.getCRUD.hak_update
-                var hak_delete = res.data.getCRUD.hak_delete
-                var hak_print = res.data.getCRUD.hak_print
-                var hak_approve = res.data.getCRUD.hak_approve
-                var hak_disapprove = res.data.getCRUD.hak_disapprove
-                var hak_reject = res.data.getCRUD.hak_reject
+                var hakakses_user = res.data.getCRUD;
+                hak_create = hakakses_user.hak_create;
+                hak_update = hakakses_user.hak_update;
+                hak_delete = hakakses_user.hak_delete;
+                hak_print = hakakses_user.hak_print;
+                hak_approve = hakakses_user.hak_approve;
+                hak_disapprove = hakakses_user.hak_disapprove;
+                hak_reject = hakakses_user.hak_reject;
 
-                // Hide tombol Create jika hak_create = 0, show jika >0
-                $('.btnCreate').toggle(hak_create != 0);
-                $('.btnEdit').toggle(hak_update != 0);
-                $('.btnNonaktif').toggle(hak_delete != 0);
+                console.log('hak_create:', hak_create);
+                console.log('hak_update:', hak_update);
+                console.log('hak_delete:', hak_delete);
+
+                if(callback) callback(); // panggil callback jika perlu
             },
             error: function(err) {
                 console.error("AJAX error:", err);
             }
         });
+    }
+
+    // Panggil sekali saat load halaman
+    loadHakCRUD({{userId}}, {{id_menus_pages}}, function() {
+        getCRUD(); // hanya show/hide tombol setelah data server siap
+    });
+
+    function getCRUD() {
+        $('.btnCreate').toggle(hak_create != 0);
+        $('.btnEdit').toggle(hak_update != 0);
+        $('.btnNonaktif').toggle(hak_delete != 0);
     }
     
     function generateSearchModals(name, filter = []) {
@@ -243,7 +321,7 @@
                 text: `<i class="fas fa-filter"></i> Filter`,
                 className: 'btn btn-info btn-sm',
                 action: function (e, dt, node, configBtn) {
-                    $(`#${nama_table}FilterModal`).modal('show');
+                    $(`#${config.name || ''}FilterModal`).modal('show');
                 }
             });
         }
@@ -298,6 +376,11 @@
             : false;
 
         var param_data = config.param_data || {};
+
+        $(config.tableSelector).on('preXhr.dt', function () {
+            notifyLoadingJerapah();
+        });
+
         // Init DataTable
         const table = $(config.tableSelector).DataTable({
             ajax: {
@@ -320,6 +403,11 @@
                 dataSrc: `data.${nama_table}_table`
             },
             columns: config.columns,
+
+            //Drag n drop col
+            colReorder: true,
+            orderMulti: true,
+            
             pageLength: 10,
             lengthMenu: [5, 10, 25, 50, 100],
             order: config.order ? config.order : [[1, 'asc']],
@@ -351,7 +439,22 @@
             },
             drawCallback: function(settings) {
                 //hak akses CRUD
-                getCRUD({{userId}}, {{id_menus_pages}});
+                getCRUD();
+                var api = this.api();
+
+                api.rows({ page: 'current' }).every(function () {
+                    var rowData = this.data();
+
+                    if (rowData.is_confirm == 1 || rowData.is_approve >= (config?.is_approve ?? 1) || rowData.is_approve == -9) {
+                        $(this.node())
+                            .find(`.btnEdit${capitalize(config.name)}`)
+                            .hide();
+                            
+                        $(this.node())
+                            .find(`.btnNonaktif`)
+                            .hide();
+                    }
+                });
             },
 			rowCallback: function( row, data, index ) {
 				if ( data.is_active == 0 ) {
@@ -362,6 +465,31 @@
 
         $(config.tableSelector).on('draw.dt', function() {
             $('[data-toggle="tooltip"]').tooltip();
+            Swal.close();
+        });
+
+        // Atur layout Search Panes menjadi grid saat modal dibuka
+        const searchPanesColumn = config.search_panes_column || 2;
+        table.on('init.dt', function () {
+            const applySearchPaneLayout = () => {
+                const $container = $(`#customSearchPanesContainer${nama_table} .dtsp-searchPanes`);
+
+                if ($container.length) {
+                    $container.css({
+                        display: 'grid',
+                        gridTemplateColumns: `repeat(${searchPanesColumn}, 1fr)`,
+                        gap: '10px'
+                    });
+
+                    $container.find('.dtsp-searchPane').css({
+                        width: '100%',
+                        margin: '0'
+                    });
+                }
+            };
+
+            // Saat modal Search Panes dibuka
+            $(`#SPModal${nama_table}`).on('shown.bs.modal', applySearchPaneLayout);
         });
 
         return table;
@@ -442,7 +570,12 @@
             });
 
             // Jika field tanggal, format ke "28 Apr 2025"
-            if ($input.hasClass('datepicker') || field.toLowerCase().includes('tanggal')) {
+            // Format tanggal dan datetime secara terpisah
+            if ($input.hasClass('dateTimePicker')) {
+                if (value) {
+                    value = moment(value).format('DD MMM YYYY HH:mm');
+                }
+            } else if ($input.hasClass('datePicker') || field.toLowerCase().includes('tanggal')) {
                 if (value) {
                     value = moment(value).format('DD MMM YYYY');
                 }
@@ -450,36 +583,172 @@
             
             // SELECT input
             if ($input.is('select')) {
-                const isMulti = field.endsWith('[]');
+                const isMulti   = field.endsWith('[]');
+                const isSelect2 = $input.hasClass('select2') || $input.hasClass('select2bs4');
 
+
+                // ✅ RESET — jangan reset multi!
+                if (isSelect2 && !isMulti) {
+                    $input.val(null).trigger('change');
+                }
+
+
+                // ================= MULTI =================
                 if (isMulti) {
-                    // Handle SELECT2 MULTI
+
                     const key = field.replace('[]', '');
                     let arr = data[key];
 
                     if (!Array.isArray(arr)) {
-                        // Dinamis fallback ke data.selected + Capitalize(key)
                         const fallbackKey = 'selected' + capitalize(key);
                         arr = data[fallbackKey] || [];
                     }
 
-                    $input.val(arr.map(String));
-                    $input.prop('disabled', mode === 'view');
+                    if (isSelect2) {
 
-                    if (mode === 'view' || mode === 'edit') {
-                        $input.trigger('change');
+                        const url = $input.data('url');
+
+                        // ================= FALLBACK TANPA AJAX =================
+                        if (!url) {
+
+                            $input.val(arr.map(v => (v.id ?? v).toString()));
+                            $input.prop('disabled', mode === 'view');
+
+                            if (mode === 'view' || mode === 'edit') {
+                                $input.trigger('change');
+                            }
+
+                            return; // 🔥 PENTING → stop disini
+                        }
+
+                        // ================= ADA URL → AJAX =================
+                        const parts   = url.split('/');
+                        const method  = parts.pop();
+                        const baseUrl = parts.join('/');
+
+                        $input.empty(); // lebih aman dari remove()
+
+                        Promise.all(
+
+                            arr.map(val => {
+
+                                const id = (val.id ?? val).toString().trim();
+
+                                return $.ajax({
+                                    url: baseUrl,
+                                    type: 'POST',
+                                    contentType: 'application/json',
+                                    dataType: 'json',
+                                    data: JSON.stringify({
+                                        method: method,
+                                        search: id,
+                                        id: id,
+                                        page: 1
+                                    })
+                                }).then(res => {
+
+                                    const key  = res.data
+                                        ? Object.keys(res.data)[0]
+                                        : Object.keys(res)[0];
+
+                                    const rows = res.data
+                                        ? res.data[key]
+                                        : res[key];
+
+                                    const found = rows.find(r =>
+                                        String(r.id).trim() === id
+                                    );
+
+                                    return {
+                                        id,
+                                        text: found ? found.nama : id
+                                    };
+                                });
+
+                            })
+
+                        ).then(results => {
+
+                            results.forEach(({id, text}) => {
+                                const option = new Option(text, id, true, true);
+                                $input.append(option);
+                            });
+
+                            $input.trigger('change');
+
+                        });
+
+                    } else {
+
+                        $input.val(arr.map(v => v.id ?? v));
+
                     }
-                } else {
-                    // Handle SELECT biasa
-                    const exists = $input.find(`option[value="${value}"]`).length > 0;
-                    $input.val(exists ? value : '');
-                    $input.prop('disabled', mode === 'view');
+                }
+                // ================= SINGLE =================
+                else {
 
-                    if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
-                        setTimeout(() => $input.trigger('change'), 0);
+                    if (isSelect2) {
+
+                        if (value !== undefined && value !== null && value !== '') {
+
+                            const id = value.toString().trim();
+
+                            const url = $input.data('url');
+                            if (!url) {
+                                const exists = $input.find(`option[value="${value}"]`).length > 0;
+                                $input.val(exists ? value : '');
+                                $input.prop('disabled', mode === 'view');
+
+                                if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
+                                    setTimeout(() => $input.trigger('change'), 0);
+                                }
+                                return;
+                            }
+                            const parts = url.split('/');
+                            const method = parts.pop();
+                            const baseUrl = parts.join('/');
+
+                            $.ajax({
+                                url: baseUrl,
+                                type: 'POST',
+                                contentType: 'application/json',
+                                dataType: 'json',
+                                async: false, // 🔥 penting
+                                data: JSON.stringify({
+                                    method: method,
+                                    search: id,
+                                    id: id,
+                                    page: 1
+                                }),
+                                success: function(res){
+
+                                    const key  = Object.keys(res.data)[0];
+                                    const rows = res.data[key] || [];
+
+                                    const found = rows.find(r =>
+                                        String(r.id).trim() === id
+                                    );
+
+                                    const text = found ? found.nama : id;
+
+                                    if (!$input.find(`option[value="${id}"]`).length) {
+                                        $input.append(new Option(text, id, true, true));
+                                    }
+
+                                    $input.val(id).trigger('change');
+                                }
+                            });
+
+                        } else {
+                            $input.val(null).trigger('change');
+                        }
+
+                    } else {
+                        $input.val(value ?? '');
                     }
                 }
 
+                $input.prop('disabled', mode === 'view');
             } else if ($input.is(':radio')) {
                 // RADIO input
                 const $radio = $form.find(`[name="${field}"][type="radio"]`);
@@ -1002,6 +1271,26 @@
             if (idx === 0) return; // skip index 0
             let filter_is_active_d = '1';
 
+            // Append custom row actions using the detail config passed to createChild.
+            const actionColumn = config.columns_detail.find(col => col.data === null);
+            if (actionColumn && config.custom_button_row && !actionColumn.customButtonWrapped) {
+                const originalRender = actionColumn.render;
+                actionColumn.render = function(data, type, rowData, meta) {
+                    let html = originalRender
+                        ? originalRender.call(this, data, type, rowData, meta)
+                        : '';
+                    const customHtml = typeof config.custom_button_row === 'function'
+                        ? config.custom_button_row(rowData)
+                        : config.custom_button_row;
+
+                    if (customHtml) {
+                        html = html.replace('</div></div>', `${customHtml}</div></div>`);
+                    }
+                    return html;
+                };
+                actionColumn.customButtonWrapped = true;
+            }
+
             let dtButtons = [
                 {
                     extend: 'collection',
@@ -1129,8 +1418,8 @@
                 buttons: dtButtons,
                 drawCallback: function(settings) {
                     //hak akses CRUD
-                    if(data_header.is_active == 1) {
-                        getCRUD({{userId}}, {{id_menus_pages}});
+                    if(data_header.is_active == 1 && data_header.is_approve != 1) {
+                        getCRUD();
                     } else {
                         $(`.btnCreate${capitalize(config.name)}`).hide(0 != 0);
                         $(`.btnEdit${capitalize(config.name)}`).hide(0 != 0);
@@ -1490,9 +1779,13 @@
     }
 
 // Fungsi validasi
+// Fungsi validasi
 function validateForm($form) {
     let firstInvalid = null;
     let isValid = true;
+
+    // 🔥 TAMBAHAN: penampung tab yang kena error
+    let invalidTabs = new Set();
 
     $form.find(':input[required]').each(function() {
         const $input = $(this);
@@ -1506,13 +1799,27 @@ function validateForm($form) {
         // Tentukan value sesuai tipe
         if ($input.is(':checkbox, :radio')) {
             hasValue = $(`input[name="${$input.attr('name')}"]:checked`).length > 0;
+
         } else if ($input.is('select')) {
-            //hasValue = val !== null && val.length > 0;
-             if ($input.hasClass('select2-hidden-accessible')) {
-                hasValue = val !== null && val.length > 0 && val !== '0';
+            if ($input.hasClass('select2-hidden-accessible')) {
+                //hasValue = val !== null && val.length > 0 && val !== '0';
+                hasValue = val !== null && val !== '';
             } else {
-                hasValue = val !== null && val.length > 0;
+                //hasValue = val !== null && val.length > 0;
+                hasValue = val !== null && val !== '';
             }
+
+        } else if ($input.attr('type') === 'file') {
+            // 🔥 KHUSUS DROPZONE FILE
+            const previewId = $input
+                .closest('.drop-zone')
+                .find('img[id^="previewImg"]');
+
+            const hasPreview = previewId.length && previewId.is(':visible');
+            const hasFile = $input[0].files.length > 0;
+
+            hasValue = hasFile || hasPreview;
+
         } else if (typeof val === 'string') {
             val = val.trim();
             hasValue = val !== '';
@@ -1524,9 +1831,36 @@ function validateForm($form) {
         if (!hasValue) {
             isValid = false;
             $input.addClass('is-invalid');
-            $input.after('<div class="invalid-feedback">Wajib diisi</div>');
+
+            let $target;
+
+            // 🔥 SELECT2
+            if ($input.hasClass('select2-hidden-accessible')) {
+                $target = $input.next('.select2-container');
+            }
+            // 🔥 INPUT-GROUP
+            else if ($input.closest('.input-group').length) {
+                $target = $input.closest('.input-group');
+            }
+            // 🔥 INPUT BIASA
+            else {
+                $target = $input;
+            }
+
+            // hapus error lama di area yg sama
+            $target.next('.invalid-feedback').remove();
+
+            // tampilkan error
+            $target.after('<div class="invalid-feedback d-block">Wajib diisi</div>');
+
+            // 🔥 TAMBAHAN: simpan tab-pane yang kena error
+            const $tabPane = $input.closest('.tab-pane');
+            if ($tabPane.length) {
+                invalidTabs.add($tabPane.attr('id'));
+            }
+
             if (!firstInvalid) firstInvalid = $input;
-            return; // skip validasi lain
+            return;
         }
 
         // ✅ Number check
@@ -1539,20 +1873,34 @@ function validateForm($form) {
                 isValid = false;
                 $input.addClass('is-invalid');
                 $input.after('<div class="invalid-feedback">Inputan harus berupa angka</div>');
+
+                const $tabPane = $input.closest('.tab-pane');
+                if ($tabPane.length) invalidTabs.add($tabPane.attr('id'));
+
                 if (!firstInvalid) firstInvalid = $input;
                 return;
             }
+
             if (min !== null && numVal < min) {
                 isValid = false;
                 $input.addClass('is-invalid');
                 $input.after(`<div class="invalid-feedback">Inputan minimal ${min}</div>`);
+
+                const $tabPane = $input.closest('.tab-pane');
+                if ($tabPane.length) invalidTabs.add($tabPane.attr('id'));
+
                 if (!firstInvalid) firstInvalid = $input;
                 return;
             }
+
             if (max !== null && numVal > max) {
                 isValid = false;
                 $input.addClass('is-invalid');
                 $input.after(`<div class="invalid-feedback">Inputan maksimal ${max}</div>`);
+
+                const $tabPane = $input.closest('.tab-pane');
+                if ($tabPane.length) invalidTabs.add($tabPane.attr('id'));
+
                 if (!firstInvalid) firstInvalid = $input;
                 return;
             }
@@ -1566,9 +1914,28 @@ function validateForm($form) {
                 isValid = false;
                 $input.addClass('is-invalid');
                 $input.after('<div class="invalid-feedback">Format input tidak sesuai</div>');
+
+                const $tabPane = $input.closest('.tab-pane');
+                if ($tabPane.length) invalidTabs.add($tabPane.attr('id'));
+
                 if (!firstInvalid) firstInvalid = $input;
                 return;
             }
+        }
+    });
+
+    // 🔥 TAMBAHAN: reset semua warna tab
+    $('#tabFormNav .nav-link')
+        .removeClass('text-danger border-danger font-weight-bold')
+        .removeAttr('title');
+
+    // 🔥 TAMBAHAN: warnai tab yang mengandung error
+    invalidTabs.forEach(tabId => {
+        const $tabLink = $(`#tabFormNav a[href="#${tabId}"]`);
+        if ($tabLink.length) {
+            $tabLink
+                .addClass('text-danger border-danger font-weight-bold')
+                .attr('title', 'Ada field wajib diisi');
         }
     });
 
@@ -1577,7 +1944,7 @@ function validateForm($form) {
         const $tabPane = firstInvalid.closest('.tab-pane');
         if ($tabPane.length) {
             const tabId = $tabPane.attr('id');
-            $(`#${$tabPane.closest('.tab-content').attr('id').replace('Content','Tab')} a[href="#${tabId}"]`).tab('show');
+            $(`#tabFormNav a[href="#${tabId}"]`).tab('show');
         }
 
         $('html, body').animate({ scrollTop: firstInvalid.offset().top - 100 }, 300);
@@ -1850,3 +2217,518 @@ function viewLog(id, table){
 
 })();
 </script>
+
+
+{{!-- select2 BARU AJAX / SELECT2 AJAX--}}
+<script>
+
+window.select2ExtraParams = function (el) {
+    return {}; // default kosong
+};
+
+async function setSelect2Value(input, value, field = '') {
+
+    // ✅ NORMALIZE (anti error hasClass)
+    const $input = input instanceof jQuery
+        ? input
+        : $(input);
+
+    if (!$input.length) {
+        console.warn('[Select2] Element tidak ditemukan:', field || input);
+        return;
+    }
+
+    const isSelect2 =
+        $input.hasClass('select2') ||
+        $input.hasClass('select2bs4');
+
+    // ✅ NON SELECT2
+    if (!isSelect2) {
+        $input.val(value ?? '');
+        return;
+    }
+
+    // ✅ EMPTY VALUE
+    if (value === undefined || value === null || value === '') {
+        $input.val(null).trigger('change.select2');
+        return;
+    }
+
+    const id = String(value).trim();
+
+    // ✅ SUDAH ADA OPTION
+    if ($input.find(`option[value="${id}"]`).length) {
+
+        $input.val(id).trigger('change.select2');
+
+        return;
+    }
+
+    const url = $input.data('url');
+
+    if (!url) {
+        console.warn('[Select2] Missing data-url:', field);
+        return;
+    }
+
+    const parts   = url.split('/');
+    const method  = parts.pop();
+    const baseUrl = parts.join('/');
+
+    try {
+
+        // 🔥 FETCH LABEL
+        const res = await $.ajax({
+            url: baseUrl,
+            type: 'POST',
+            contentType: 'application/json',
+            dataType: 'json',
+            data: JSON.stringify({
+                method,
+                search: id, // idealnya nanti by_id
+                id: id, // idealnya nanti by_id
+                page: 1
+            })
+        });
+
+        const key = res.data
+            ? Object.keys(res.data)[0]
+            : Object.keys(res)[0];
+
+        const rows = res.data
+            ? res.data[key]
+            : res[key];
+
+        const found = rows?.find(r =>
+            String(r.id).trim() === id
+        );
+
+        const text = found?.nama ?? id;
+
+        // ✅ JANGAN DUPLIKAT
+        if (!$input.find(`option[value="${id}"]`).length) {
+
+            const option = new Option(text, id, true, true);
+
+            $input.append(option);
+        }
+
+        // 🔥 trigger sekali saja
+        $input.trigger('change.select2');
+
+    } catch (err) {
+
+        console.error('[Select2] Load error:', field, err);
+
+    }
+}
+
+
+$(document).on('shown.bs.modal', '.modal', function () {
+
+  const $modal = $(this);
+  let mode = $(this).data('mode');
+
+  autoPlaceholder($modal, mode);
+
+});
+
+$(document).on('hidden.bs.modal', '.modal', function () {
+
+  $(this).find('.drop-zone img').attr('src', '').hide();
+  $(this).find('.dropText').text('');
+
+});
+
+function autoPlaceholder(container, mode) {
+
+  $(container).find('input:not([type="hidden"]), textarea, select').each(function () {
+
+    const $el = $(this);
+
+    if (mode == 'view') {
+
+        if ($el.is('input, textarea')) {
+            $el.removeAttr('placeholder');
+        }
+
+        else if ($el.is('select')) {
+
+            const $opt = $el.find('option[value=""]').first();
+            if ($opt.length) {
+                $opt.text('');
+            }
+
+            $el.removeAttr('data-placeholder');
+
+            if ($el.data('select2')) {
+                $el.trigger('change');
+            }
+        }
+
+        return;
+    }
+
+    // skip readonly / disabled
+    if (
+      $el.prop('readonly') || 
+      $el.prop('disabled') || 
+      $el.hasClass('readonly')
+    ) return;
+
+    // ambil label
+    const id = $el.attr('id');
+    let label = $(`label[for="${id}"]`).text().trim()
+      || $el.closest('.form-group').find('label').first().text().trim();
+
+    if (!label) return;
+
+    let text = label.replace(/[:*]/g, '').trim();
+
+    const placeholderInput = 'Input ' + text;
+    const placeholderSelect = 'Pilih ' + text;
+
+    // ================= INPUT & TEXTAREA =================
+    if ($el.is('input, textarea')) {
+
+        if ($el.attr('placeholder')) return;
+
+        if ($el.hasClass('datePicker') || 
+            $el.hasClass('monthPicker') || 
+            $el.hasClass('monthPickerString')) {
+            $el.attr('placeholder', 'Pilih ' + text);
+            return;
+        }
+
+        $el.attr('placeholder', placeholderInput);
+    }
+
+    // ================= SELECT =================
+    else if ($el.is('select')) {
+
+        if (
+            $el.attr('data-placeholder') || 
+            (! $el.prop('multiple') && $el.find('option[value=""]').length)
+        ) return;
+
+        // SELECT BIASA
+        if (!$el.hasClass('select2') && !$el.hasClass('select2bs4')) {
+
+            $el.prepend(`<option value="">${placeholderSelect}</option>`);
+        }
+
+        // SELECT2
+        else {
+
+            const isMultiple = $el.prop('multiple');
+            const currentVal = $el.val();
+            const hasValue = Array.isArray(currentVal) ? currentVal.length > 0 : !!currentVal;
+
+            // 🔥 Jika multiple dan sudah ada isinya, kosongkan placeholdernya
+            let placeholder = isMultiple
+                ? 'Pilih salah satu atau lebih'
+                : 'Pilih salah satu';
+
+            if (isMultiple && hasValue) {
+                placeholder = '';
+            }
+
+            // 🔥 KONTROL OPTION KOSONG:
+            // Single Select wajib punya option kosong, Multiple Select HARUS HAPUS option kosong
+            if (isMultiple) {
+                $el.find('option[value=""]').remove();
+            } else {
+                if (!$el.find('option[value=""]').length) {
+                    $el.prepend('<option value=""></option>');
+                }
+            }
+
+            // destroy dulu biar gak double init
+            if ($el.data('select2')) {
+                $el.select2('destroy');
+            }
+
+            const url = $el.data('url');
+
+            // ================= ADA AJAX =================
+            if (url) {
+
+                const parts = url.split('/');
+                const method = parts.pop();
+                const baseUrl = parts.join('/');
+
+                $el.select2({
+                    theme: 'bootstrap4',
+                    width: '100%',
+                    placeholder: placeholder,
+                    allowClear: !isMultiple,
+                    minimumInputLength: 0,
+
+                    ajax: {
+                        url: baseUrl,
+                        type: 'POST',
+                        contentType: 'application/json',
+                        dataType: 'json',
+                        delay: 250,
+
+                        data: function (params) {
+                            const el = this.$element || this;
+                            const extra = select2ExtraParams(el);
+
+                            return JSON.stringify({
+                                method: method,
+                                search: params.term || '',
+                                page: params.page || 1,
+                                ...extra
+                            });
+                        },
+
+                        processResults: function (res, params) {
+
+                            params.page = params.page || 1;
+
+                            const key = Object.keys(res.data)[0];
+                            const rows = res.data[key] || [];
+
+                            return {
+                                results: rows.map(item => ({
+                                    id: String(item.id).trim(),
+                                    text: item.nama
+                                })),
+                                pagination: {
+                                    more: rows.length === 20
+                                }
+                            };
+                        },
+
+                        cache: true
+                    }
+                });
+
+            } 
+            
+            // ================= TANPA AJAX =================
+            else {
+
+                $el.select2({
+                    theme: 'bootstrap4',
+                    width: '100%',
+                    placeholder: placeholder,
+                    allowClear: !isMultiple
+                });
+
+            }
+        }
+    }
+
+  });
+
+}
+</script>
+
+<script>
+var query_data = {}; // global atau di scope yang sesuai
+function autofillQuery(query){
+    $.ajax({
+        url: '/api/data/settings',
+        method: 'POST',
+        contentType: 'application/json',
+        async: false, // <--- synchronous
+        data: JSON.stringify({
+            method: 'query_data',
+            userId: {{userId}},
+            query: query,
+        }),
+        success: function(res) {
+            if(res.data.status_code == 200){
+                query_data = res.data.rs_autofill;
+            } else {
+                query_data = {};
+            }
+        },
+        error: function(err) {
+            console.error('Error AJAX:', err);
+            query_data = {};
+        }
+    });
+}
+</script>
+
+{{!-- <script>
+function autoPlaceholder(container, mode) {
+
+  $(container).find('input:not([type="hidden"]), textarea, select').each(function () {
+
+    const $el = $(this);
+
+    if (mode == 'view') {
+
+        if ($el.is('input, textarea')) {
+            $el.removeAttr('placeholder');
+        }
+
+        else if ($el.is('select')) {
+
+            // 🔥 JANGAN hapus option, cukup kosongkan textnya
+            const $opt = $el.find('option[value=""]').first();
+            if ($opt.length) {
+                $opt.text('');
+            }
+
+            // hapus select2 placeholder
+            $el.removeAttr('data-placeholder');
+
+            if ($el.data('select2')) {
+                $el.trigger('change');
+            }
+        }
+
+        return;
+    }
+
+    // skip readonly / disabled (property + class)
+    if (
+      $el.prop('readonly') || 
+      $el.prop('disabled') || 
+      $el.hasClass('readonly')
+    ) return;
+
+    // ambil label
+    const id = $el.attr('id');
+    let label = $(`label[for="${id}"]`).text().trim()
+      || $el.closest('.form-group').find('label').first().text().trim();
+
+    if (!label) return;
+
+    let text = label.replace(/[:*]/g, '').trim();
+
+    const placeholderInput = 'Input ' + text;
+    const placeholderSelect = 'Pilih ' + text;
+
+    // ================= INPUT & TEXTAREA =================
+    if ($el.is('input, textarea')) {
+
+        // 🔥 kalau sudah ada placeholder → skip total
+        if ($el.attr('placeholder')) return;
+
+        if ($el.hasClass('datePicker') || 
+            $el.hasClass('monthPicker') || 
+            $el.hasClass('monthPickerString')) {
+            $el.attr('placeholder', 'Pilih ' + text);
+            return;
+        }
+
+        $el.attr('placeholder', placeholderInput);
+    }
+
+    // ================= SELECT =================
+    else if ($el.is('select')) {
+
+        // 🔥 kalau sudah ada option kosong / placeholder → skip
+        if (
+            $el.attr('data-placeholder') || 
+            $el.find('option[value=""]').length
+        ) return;
+
+        // SELECT BIASA
+        if (!$el.hasClass('select2') && !$el.hasClass('select2bs4')) {
+
+            $el.prepend(`<option value="">${placeholderSelect}</option>`);
+        }
+
+        // SELECT2
+        else {
+
+            const isMultiple = $el.prop('multiple');
+
+            const placeholder = isMultiple
+            ? 'Pilih salah satu atau lebih'
+            : 'Pilih salah satu';
+
+            // 🔥 wajib ada option kosong
+            if (!$el.find('option[value=""]').length) {
+                $el.prepend('<option value=""></option>');
+            }
+
+            // 🔥 destroy dulu biar gak double init
+            if ($el.data('select2')) {
+                $el.select2('destroy');
+            }
+
+            const url = $el.data('url');
+
+            // ================= ADA AJAX =================
+            if (url) {
+
+                const parts = url.split('/');
+                const method = parts.pop();
+                const baseUrl = parts.join('/');
+
+                $el.select2({
+                    theme: 'bootstrap4',
+                    width: '100%',
+                    placeholder: placeholder,
+                    allowClear: !isMultiple,
+                    minimumInputLength: 0,
+
+                    ajax: {
+                        url: baseUrl,
+                        type: 'POST',
+                        contentType: 'application/json',
+                        dataType: 'json',
+                        delay: 250,
+
+                        data: function (params) {
+                            const el = this.$element || this;
+                            const extra = select2ExtraParams(el);
+
+                            return JSON.stringify({
+                                method: method,
+                                search: params.term || '',
+                                page: params.page || 1,
+                                ...extra
+                            });
+                        },
+
+                        processResults: function (res, params) {
+
+                            params.page = params.page || 1;
+
+                            const key = Object.keys(res.data)[0];
+                            const rows = res.data[key] || [];
+
+                            return {
+                                results: rows.map(item => ({
+                                    id: String(item.id).trim(),
+                                    text: item.nama
+                                })),
+                                pagination: {
+                                    more: rows.length === 20
+                                }
+                            };
+                        },
+
+                        cache: true
+                    }
+                });
+
+            } 
+            
+            // ================= TANPA AJAX =================
+            else {
+
+                $el.select2({
+                    theme: 'bootstrap4',
+                    width: '100%',
+                    placeholder: placeholder,
+                    allowClear: !isMultiple
+                });
+
+            }
+        }
+    }
+
+  });
+
+}
+</script> --}}

@@ -197,3 +197,45 @@ exports.getLog = async ({ id, table }) => {
     };
   }
 };
+
+
+exports.query_data = async ({ query }) => {
+    try {
+        // Pastikan fields_name valid, bisa berupa string "col1, col2"
+        // Dan tbl_name juga harus aman (hindari SQL injection)
+        const sql = `
+            ${query}
+        `;
+
+        const rows = await queryAsync(sql);
+
+        let status_code, message, type_message, rs_autofill;
+
+        if (rows.length > 0) {
+            rs_autofill = rows[0]; // Ambil row pertama
+            status_code  = 200;
+            message      = 'Autofill Data Berhasil';
+            type_message = 'success';
+        } else {
+            rs_autofill = null;
+            status_code  = 500;
+            message      = 'Autofill Data Gagal 1';
+            type_message = 'error';
+        }
+
+        return {
+            status_code,
+            message,
+            type_message,
+            rs_autofill
+        };
+
+    } catch (error) {
+        return {
+            status_code: 500,
+            message: 'Autofill Data Gagal! ' + error.message,
+            type_message: 'error',
+            rs_autofill: null
+        };
+    }
+};
