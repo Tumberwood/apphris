@@ -3,3 +3,6 @@
 
 # Abaikan semua isi folder public/files
 /public/files/*
+
+# Abaikan file konfigurasi rahasia
+/.env
